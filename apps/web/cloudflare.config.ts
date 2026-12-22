@@ -33,8 +33,9 @@ export default defineConfig(({ isPreview, mode }) => {
       // Naming a domain turns these off by default. Previews and the first address still need them.
       workersDev: true,
       previewUrls: true,
-      // 03:00 in Lagos. See src/server/services/clean-storage.ts.
-      triggers: [triggers.scheduled({ schedule: '0 2 * * *' })],
+      // 03:00 in Lagos. See src/server/services/clean-storage.ts. Cloudflare refuses a preview that
+      // has a schedule.
+      triggers: isPreview ? [] : [triggers.scheduled({ schedule: '0 2 * * *' })],
       env: {
         DB: bindings.d1(database),
         MEDIA: bindings.r2({ name: isProduction ? 'oo27-media' : 'oo27-media-preview' }),
