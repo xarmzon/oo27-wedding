@@ -1,8 +1,8 @@
 import { createFileRoute } from '@tanstack/react-router';
 import { adminHead } from '@/features/admin/admin-head.ts';
-import { ComingSoon } from '@/features/admin/coming-soon.tsx';
+import { DashboardPage } from '@/features/admin/dashboard-page.tsx';
 
 export const Route = createFileRoute('/admin/')({
   head: adminHead('Dashboard'),
-  component: () => <ComingSoon>The guest numbers and charts will be here.</ComingSoon>,
+  component: DashboardPage,
 });
