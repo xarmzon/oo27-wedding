@@ -6,7 +6,7 @@
   },
   "overrides": [
     {
-      "includes": ["**/*.config.ts", "apps/web/src/routes/**"],
+      "includes": ["**/*.config.ts", "apps/web/src/routes/**", "apps/web/src/server.ts"],
       "linter": { "rules": { "style": { "noDefaultExport": "off" } } }
     },
     {

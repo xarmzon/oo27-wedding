@@ -1,10 +1,9 @@
 import { type ContentBlock, contentBlockSchema, travelSearchSchema } from '@oo27/core/content';
-import { buttonVariants } from '@oo27/ui/components/button';
 import { Skeleton } from '@oo27/ui/components/skeleton';
 import { useQuery } from '@tanstack/react-query';
-import { Link, Navigate, useNavigate, useParams, useSearch } from '@tanstack/react-router';
-import { ArrowLeftIcon } from 'lucide-react';
+import { Navigate, useNavigate, useParams, useSearch } from '@tanstack/react-router';
 import type { ReactNode } from 'react';
+import { BlockHeader } from './block-header.tsx';
 import { blocks } from './blocks.ts';
 import { ColoursBlock, FaqBlock, MomentsBlock, NotesBlock, SquadBlock } from './list-blocks.tsx';
 import { MemoriesBlock } from './memories-block.tsx';
@@ -21,16 +20,7 @@ export function BlockPage() {
 
   return (
     <div className="grid max-w-4xl gap-4">
-      <div className="flex items-center gap-2">
-        <Link
-          to="/admin/content"
-          aria-label="Back to all content"
-          className={buttonVariants({ variant: 'ghost', size: 'icon', className: '-ml-2' })}
-        >
-          <ArrowLeftIcon />
-        </Link>
-        <h2 className="font-semibold text-lg">{blocks[block].title}</h2>
-      </div>
+      <BlockHeader title={blocks[block].title} />
       {data ? <Block block={block} content={data} /> : <Skeleton className="h-96 rounded-2xl" />}
     </div>
   );

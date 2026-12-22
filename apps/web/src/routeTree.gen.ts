@@ -21,8 +21,10 @@ import { Route as AdminModerationRouteImport } from './routes/admin/moderation'
 import { Route as AdminPublishRouteImport } from './routes/admin/publish'
 import { Route as AdminSettingsRouteImport } from './routes/admin/settings'
 import { Route as ApiHealthRouteImport } from './routes/api/health'
+import { Route as MediaSplatRouteImport } from './routes/media.$'
 import { Route as AdminContentIndexRouteImport } from './routes/admin/content/index'
 import { Route as AdminContentBlockRouteImport } from './routes/admin/content/$block'
+import { Route as AdminContentPhotosRouteImport } from './routes/admin/content/photos'
 
 const PublicRouteRoute = PublicRouteRouteImport.update({
   id: '/_public',
@@ -83,6 +85,11 @@ const ApiHealthRoute = ApiHealthRouteImport.update({
   path: '/api/health',
   getParentRoute: () => rootRouteImport,
 } as any)
+const MediaSplatRoute = MediaSplatRouteImport.update({
+  id: '/media/$',
+  path: '/media/$',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AdminContentIndexRoute = AdminContentIndexRouteImport.update({
   id: '/content/',
   path: '/content/',
@@ -91,6 +98,11 @@ const AdminContentIndexRoute = AdminContentIndexRouteImport.update({
 const AdminContentBlockRoute = AdminContentBlockRouteImport.update({
   id: '/content/$block',
   path: '/content/$block',
+  getParentRoute: () => AdminRouteRoute,
+} as any)
+const AdminContentPhotosRoute = AdminContentPhotosRouteImport.update({
+  id: '/content/photos',
+  path: '/content/photos',
   getParentRoute: () => AdminRouteRoute,
 } as any)
 
@@ -105,8 +117,10 @@ export interface FileRoutesByFullPath {
   '/admin/publish': typeof AdminPublishRoute
   '/admin/settings': typeof AdminSettingsRoute
   '/api/health': typeof ApiHealthRoute
+  '/media/$': typeof MediaSplatRoute
   '/admin/': typeof AdminIndexRoute
   '/admin/content/$block': typeof AdminContentBlockRoute
+  '/admin/content/photos': typeof AdminContentPhotosRoute
   '/admin/content/': typeof AdminContentIndexRoute
 }
 export interface FileRoutesByTo {
@@ -118,9 +132,11 @@ export interface FileRoutesByTo {
   '/admin/publish': typeof AdminPublishRoute
   '/admin/settings': typeof AdminSettingsRoute
   '/api/health': typeof ApiHealthRoute
+  '/media/$': typeof MediaSplatRoute
   '/': typeof PublicIndexRoute
   '/admin': typeof AdminIndexRoute
   '/admin/content/$block': typeof AdminContentBlockRoute
+  '/admin/content/photos': typeof AdminContentPhotosRoute
   '/admin/content': typeof AdminContentIndexRoute
 }
 export interface FileRoutesById {
@@ -135,9 +151,11 @@ export interface FileRoutesById {
   '/admin/publish': typeof AdminPublishRoute
   '/admin/settings': typeof AdminSettingsRoute
   '/api/health': typeof ApiHealthRoute
+  '/media/$': typeof MediaSplatRoute
   '/_public/': typeof PublicIndexRoute
   '/admin/': typeof AdminIndexRoute
   '/admin/content/$block': typeof AdminContentBlockRoute
+  '/admin/content/photos': typeof AdminContentPhotosRoute
   '/admin/content/': typeof AdminContentIndexRoute
 }
 export interface FileRouteTypes {
@@ -153,8 +171,10 @@ export interface FileRouteTypes {
     | '/admin/publish'
     | '/admin/settings'
     | '/api/health'
+    | '/media/$'
     | '/admin/'
     | '/admin/content/$block'
+    | '/admin/content/photos'
     | '/admin/content/'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -166,9 +186,11 @@ export interface FileRouteTypes {
     | '/admin/publish'
     | '/admin/settings'
     | '/api/health'
+    | '/media/$'
     | '/'
     | '/admin'
     | '/admin/content/$block'
+    | '/admin/content/photos'
     | '/admin/content'
   id:
     | '__root__'
@@ -182,9 +204,11 @@ export interface FileRouteTypes {
     | '/admin/publish'
     | '/admin/settings'
     | '/api/health'
+    | '/media/$'
     | '/_public/'
     | '/admin/'
     | '/admin/content/$block'
+    | '/admin/content/photos'
     | '/admin/content/'
   fileRoutesById: FileRoutesById
 }
@@ -192,6 +216,7 @@ export interface RootRouteChildren {
   PublicRouteRoute: typeof PublicRouteRouteWithChildren
   AdminRouteRoute: typeof AdminRouteRouteWithChildren
   ApiHealthRoute: typeof ApiHealthRoute
+  MediaSplatRoute: typeof MediaSplatRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -280,6 +305,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiHealthRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/media/$': {
+      id: '/media/$'
+      path: '/media/$'
+      fullPath: '/media/$'
+      preLoaderRoute: typeof MediaSplatRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/admin/content/': {
       id: '/admin/content/'
       path: '/content'
@@ -292,6 +324,13 @@ declare module '@tanstack/react-router' {
       path: '/content/$block'
       fullPath: '/admin/content/$block'
       preLoaderRoute: typeof AdminContentBlockRouteImport
+      parentRoute: typeof AdminRouteRoute
+    }
+    '/admin/content/photos': {
+      id: '/admin/content/photos'
+      path: '/content/photos'
+      fullPath: '/admin/content/photos'
+      preLoaderRoute: typeof AdminContentPhotosRouteImport
       parentRoute: typeof AdminRouteRoute
     }
   }
@@ -319,6 +358,7 @@ interface AdminRouteRouteChildren {
   AdminSettingsRoute: typeof AdminSettingsRoute
   AdminIndexRoute: typeof AdminIndexRoute
   AdminContentBlockRoute: typeof AdminContentBlockRoute
+  AdminContentPhotosRoute: typeof AdminContentPhotosRoute
   AdminContentIndexRoute: typeof AdminContentIndexRoute
 }
 
@@ -332,6 +372,7 @@ const AdminRouteRouteChildren: AdminRouteRouteChildren = {
   AdminSettingsRoute: AdminSettingsRoute,
   AdminIndexRoute: AdminIndexRoute,
   AdminContentBlockRoute: AdminContentBlockRoute,
+  AdminContentPhotosRoute: AdminContentPhotosRoute,
   AdminContentIndexRoute: AdminContentIndexRoute,
 }
 
@@ -343,6 +384,7 @@ const rootRouteChildren: RootRouteChildren = {
   PublicRouteRoute: PublicRouteRouteWithChildren,
   AdminRouteRoute: AdminRouteRouteWithChildren,
   ApiHealthRoute: ApiHealthRoute,
+  MediaSplatRoute: MediaSplatRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

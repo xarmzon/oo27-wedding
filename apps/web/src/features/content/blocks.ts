@@ -11,7 +11,7 @@ import {
   UsersRoundIcon,
 } from 'lucide-react';
 
-type Block = { title: string; about: string; icon: LucideIcon };
+export type Block = { title: string; about: string; icon: LucideIcon };
 
 export const blocks: Record<ContentBlock, Block> = {
   story: { title: 'Our story', about: 'The milestones and the quote', icon: HeartIcon },
@@ -20,7 +20,11 @@ export const blocks: Record<ContentBlock, Block> = {
     about: 'Six memories that open month by month',
     icon: LockKeyholeIcon,
   },
-  moments: { title: 'Moments', about: 'Captions for the photo strip', icon: GalleryHorizontalIcon },
+  moments: {
+    title: 'Moments',
+    about: 'The photo strip and its captions',
+    icon: GalleryHorizontalIcon,
+  },
   squad: { title: 'Squad', about: 'The people standing with you', icon: UsersRoundIcon },
   faq: { title: 'Questions', about: 'What guests ask most', icon: CircleHelpIcon },
   travel: { title: 'Travel', about: 'Getting to Akure and staying there', icon: MapPinnedIcon },

@@ -8,7 +8,7 @@ export const MomentsBlock = ({ rows }: { rows: Item<'moments'>[] }) => (
     kind="moments"
     rows={rows}
     noun="moment"
-    help="Captions for the photo strip. You’ll add the photos here soon."
+    help="The photo strip. Upright photos work best."
     nameOf={({ caption }) => caption}
     form={(row, close) => <MomentForm row={row} close={close} />}
   >

@@ -1,4 +1,4 @@
-import { bindings, defineConfig } from 'cf/config';
+import { bindings, defineConfig, triggers } from 'cf/config';
 
 /** Database IDs are not secret. The migration scripts in package.json use the same ones. */
 const databases = {
@@ -25,7 +25,7 @@ export default defineConfig(({ isPreview, mode }) => {
   return {
     worker: {
       name: 'oo27-wedding',
-      entrypoint: '@tanstack/react-start/server-entry',
+      entrypoint: './src/server.ts',
       compatibilityDate: '2026-12-22',
       compatibilityFlags: ['nodejs_compat'],
       observability: { enabled: true },
@@ -33,9 +33,14 @@ export default defineConfig(({ isPreview, mode }) => {
       // Naming a domain turns these off by default. Previews and the first address still need them.
       workersDev: true,
       previewUrls: true,
+      // 03:00 in Lagos. See src/server/services/clean-storage.ts. Cloudflare refuses a preview that
+      // has a schedule.
+      triggers: isPreview ? [] : [triggers.scheduled({ schedule: '0 2 * * *' })],
       env: {
         DB: bindings.d1(database),
         MEDIA: bindings.r2({ name: isProduction ? 'oo27-media' : 'oo27-media-preview' }),
+        IMAGES: bindings.images(),
+        STORAGE_PLAN: bindings.text(isProduction ? 'production' : 'preview'),
         RL_PUBLIC: bindings.rateLimit({
           namespace: isProduction ? '2701' : '2702',
           simple: { limit: 10, period: 60 },

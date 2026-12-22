@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { travelTabKeys } from './enums.ts';
+import { photoPurposes, photoSchema } from './photos.ts';
 import { fromLagos } from './time.ts';
 
 const text = (what: string, max: number) =>
@@ -9,14 +10,19 @@ export const storyFormSchema = z.object({
   eyebrow: text('the time or place', 60),
   title: text('a title', 60),
   text: text('the story', 600),
+  photo: photoSchema,
 });
 
-export const momentFormSchema = z.object({ caption: text('a caption', 80) });
+export const momentFormSchema = z.object({
+  caption: text('a caption', 80),
+  photo: photoSchema,
+});
 
 export const squadFormSchema = z.object({
   role: text('a role', 40),
   name: text('a name', 60),
   line: text('a line about them', 120),
+  photo: photoSchema,
   visible: z.boolean(),
 });
 
@@ -49,6 +55,7 @@ export const noteFormSchema = z.object({ text: text('a note', 160), visible: z.b
 export const memoryFormSchema = z.object({
   title: text('a title', 60),
   text: text('the memory', 300),
+  photo: photoSchema,
   day: z.iso.date('Enter a date'),
   time: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, 'Enter a time'),
 });
@@ -124,6 +131,15 @@ export const setVisibleSchema = z.object({
 });
 
 export const saveMemorySchema = z.object({ id, form: memoryFormSchema });
+/** Photos can also be set from the checklist. The hero is a setting, so it has no id. */
+export const photoFormSchema = z.object({ photo: photoSchema });
+export const savePhotoSchema = z.object({
+  target: z.enum(photoPurposes),
+  id: id.optional(),
+  form: photoFormSchema,
+});
+export type SavePhoto = z.output<typeof savePhotoSchema>;
+
 export const saveTabSchema = z.object({ id, form: tabFormSchema });
 
 export const unlockTime = ({ day, time }: Pick<MemoryForm, 'day' | 'time'>) => fromLagos(day, time);

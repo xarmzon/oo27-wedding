@@ -10,11 +10,12 @@ import {
 import { EllipsisIcon, EyeIcon, EyeOffIcon, PencilIcon, PlusIcon, Trash2Icon } from 'lucide-react';
 import { type ReactNode, useState } from 'react';
 import { MoveButtons } from '../admin/move-buttons.tsx';
+import { Thumb } from '../photos/thumb.tsx';
 import { EditDrawer } from './edit-drawer.tsx';
 import { PlaceholderBadge } from './placeholder-badge.tsx';
 import { useItemMutations } from './queries.ts';
 
-type Row = { id: string; visible?: boolean };
+type Row = { id: string; visible?: boolean; imageKey?: string | null; imageAlt?: string };
 
 type Props<Item extends Row> = {
   kind: ListKind;
@@ -61,7 +62,10 @@ export function ItemList<Item extends Row>(props: Props<Item>) {
               key={row.id}
               className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-2xl border bg-card p-4"
             >
-              <div className="grid min-w-0 flex-1 basis-60 gap-1 break-words">
+              {row.imageKey !== undefined && (
+                <Thumb row={{ imageKey: row.imageKey, imageAlt: row.imageAlt ?? '' }} />
+              )}
+              <div className="grid min-w-0 flex-1 basis-40 gap-1 break-words">
                 {props.children(row)}
                 <div className="flex flex-wrap gap-2 empty:hidden">
                   <PlaceholderBadge row={row} />

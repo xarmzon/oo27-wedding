@@ -5,6 +5,7 @@ import {
   reorderItemsSchema,
   saveItemSchema,
   saveMemorySchema,
+  savePhotoSchema,
   saveTabSchema,
   setVisibleSchema,
 } from '@oo27/core/content';
@@ -57,6 +58,13 @@ export const saveMemory = createServerFn({ method: 'POST' })
   .handler(async ({ data, context }) => {
     const db = createDb(env.DB);
     if (!(await service.saveMemory(db, context.adminEmail, data.id, data.form))) throw notFound();
+  });
+
+export const savePhoto = createServerFn({ method: 'POST' })
+  .middleware([requireAdmin])
+  .validator(savePhotoSchema)
+  .handler(async ({ data, context }) => {
+    if (!(await service.savePhoto(createDb(env.DB), context.adminEmail, data))) throw notFound();
   });
 
 export const saveTab = createServerFn({ method: 'POST' })

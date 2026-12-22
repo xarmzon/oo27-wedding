@@ -17,7 +17,7 @@ export async function createTestDb() {
             mainModule: 'index.js',
             modules: { 'index.js': { type: 'esm', contents: 'export default {}' } },
           },
-          env: { DB: { type: 'd1', id: 'test' } },
+          env: { DB: { type: 'd1', id: 'test' }, MEDIA: { type: 'r2', name: 'test' } },
         },
       },
     ],
@@ -33,5 +33,7 @@ export async function createTestDb() {
     if (statements.length === 0) continue;
     await d1.batch(statements.map((statement) => d1.prepare(statement)));
   }
-  return { db: createDb(d1 as unknown as D1Database), close: () => worker.dispose() };
+  const bucket = (await worker.getR2Bucket('MEDIA')) as unknown as R2Bucket;
+  const database = d1 as unknown as D1Database;
+  return { db: createDb(database), database, bucket, close: () => worker.dispose() };
 }

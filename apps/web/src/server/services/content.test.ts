@@ -1,4 +1,5 @@
 import { type ListKind, listKinds, type SaveItem, saveItemSchema } from '@oo27/core/content';
+import { noPhoto } from '@oo27/core/photos';
 import { type Db, schema } from '@oo27/db';
 import { eq } from 'drizzle-orm';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
@@ -10,6 +11,7 @@ import {
   restoreItem,
   saveItem,
   saveMemory,
+  savePhoto,
   saveQuote,
   saveTab,
   setVisible,
@@ -42,9 +44,9 @@ beforeEach(async () => {
 });
 
 const forms = {
-  story: { eyebrow: '2025', title: 'The question', text: 'She said yes.' },
-  moments: { caption: 'Lagos' },
-  squad: { role: 'Best man', name: 'Tobi', line: 'Day one', visible: true },
+  story: { eyebrow: '2025', title: 'The question', text: 'She said yes.', photo: noPhoto },
+  moments: { caption: 'Lagos', photo: noPhoto },
+  squad: { role: 'Best man', name: 'Tobi', line: 'Day one', photo: noPhoto, visible: true },
   faq: { question: 'When?', answer: 'June', visible: true },
   travel: { tabKey: 'road', cityKey: '', icon: 'LA', title: 'Lagos', meta: '5 hrs', text: 'Go' },
   colours: { role: 'Guests', name: 'Blue', hexes: ['#B7D3EC'] },
@@ -53,6 +55,8 @@ const forms = {
 const item = (kind: ListKind, id?: string, change = {}): SaveItem =>
   saveItemSchema.parse({ kind, id, form: { ...forms[kind], ...change } });
 
+const withoutPhoto = (form: object) =>
+  Object.fromEntries(Object.entries(form).filter(([key]) => key !== 'photo'));
 const rows = async (kind: ListKind) => (await listContent(db))[kind];
 const actions = async () => (await db.select().from(auditLog)).map(({ action }) => action);
 
@@ -65,7 +69,7 @@ describe.each(listKinds)('%s', (kind) => {
 
     expect(await saveItem(db, actor, item(kind, first))).toBe(true);
     expect((await rows(kind))[0]).toMatchObject(
-      kind === 'travel' ? { ...forms.travel, cityKey: null } : forms[kind],
+      kind === 'travel' ? { ...forms.travel, cityKey: null } : withoutPhoto(forms[kind]),
     );
 
     await reorderItems(db, actor, kind, [second, first]);
@@ -109,7 +113,13 @@ it('saves when a memory opens in Lagos time', async () => {
     .insert(memories)
     .values({ n: 1, title: 'A', text: 'B', unlockAt: '2026-12-14T23:00:00.000Z' })
     .returning({ id: memories.id });
-  const form = { title: 'The night class', text: 'Small GLT', day: '2027-01-26', time: '08:00' };
+  const form = {
+    title: 'The night class',
+    text: 'Small GLT',
+    day: '2027-01-26',
+    time: '08:00',
+    photo: noPhoto,
+  };
   expect(await saveMemory(db, actor, row?.id ?? '', form)).toBe(true);
   expect(await saveMemory(db, actor, 'nope', form)).toBe(false);
   expect((await listContent(db)).memories[0]).toMatchObject({
@@ -133,11 +143,35 @@ it('saves a travel tab and the quote', async () => {
   expect(await db.select().from(settings).where(eq(settings.key, 'storyQuote'))).toHaveLength(1);
 });
 
+it('sets a photo on an item, a puzzle slot and the hero', async () => {
+  const photo = { key: 'content/story/01MAFR6215SE95MC8TEC0CVH5F.webp', alt: 'Us by the lake' };
+  const row = { imageKey: photo.key, imageAlt: photo.alt };
+  await saveItem(db, actor, item('story', undefined, { photo }));
+  const [story] = (await listContent(db)).story;
+  expect(story).toMatchObject(row);
+
+  const save = (target: 'story' | 'puzzle' | 'hero', id?: string, value = photo) =>
+    savePhoto(db, actor, { target, id, form: { photo: value } });
+  await save('story', story?.id, noPhoto);
+  expect((await listContent(db)).story[0]).toMatchObject({ imageKey: null, imageAlt: '' });
+
+  const [slot] = await db.insert(schema.puzzleImages).values({ slot: 1 }).returning();
+  await save('puzzle', slot?.id);
+  await save('hero');
+  expect(await save('puzzle', 'nope')).toBe(false);
+  const content = await listContent(db);
+  expect(content.puzzle[0]).toMatchObject(row);
+  expect(content.hero).toEqual(photo);
+});
+
 it('accepts everything in the approved design', () => {
   const all = [
-    ...seed.storyMilestones.map((form) => ({ kind: 'story', form })),
-    ...seed.moments.map((form) => ({ kind: 'moments', form })),
-    ...seed.squad.map((form) => ({ kind: 'squad', form: { ...form, visible: true } })),
+    ...seed.storyMilestones.map((form) => ({ kind: 'story', form: { ...form, photo: noPhoto } })),
+    ...seed.moments.map((form) => ({ kind: 'moments', form: { ...form, photo: noPhoto } })),
+    ...seed.squad.map((form) => ({
+      kind: 'squad',
+      form: { ...form, photo: noPhoto, visible: true },
+    })),
     ...seed.faq.map((form) => ({ kind: 'faq', form: { ...form, visible: true } })),
     ...seed.loveNotes.map((form) => ({ kind: 'notes', form: { ...form, visible: true } })),
     ...seed.colours.map((form) => ({ kind: 'colours', form: { ...form, hexes: form.hex } })),

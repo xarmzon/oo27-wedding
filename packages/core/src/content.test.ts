@@ -1,5 +1,6 @@
 import { expect, it } from 'vitest';
 import { hasPlaceholder, isOpenOn, memoryFormSchema, unlockTime } from './content.ts';
+import { noPhoto } from './photos.ts';
 import { formatDayTime, toClock, toIsoDay } from './time.ts';
 
 it.each([
@@ -25,7 +26,7 @@ it('opens a memory on its own day', () => {
 });
 
 it('refuses a time that doesn’t exist', () => {
-  const memory = { title: 'A', text: 'B', day: '2027-01-26' };
+  const memory = { title: 'A', text: 'B', day: '2027-01-26', photo: noPhoto };
   expect(memoryFormSchema.safeParse({ ...memory, time: '24:00' }).success).toBe(false);
   expect(memoryFormSchema.safeParse({ ...memory, time: '09:05' }).success).toBe(true);
 });
