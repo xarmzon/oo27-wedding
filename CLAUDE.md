@@ -69,7 +69,7 @@ docs/  design/       specs and design reference (read-only)
 
 - `pnpm typecheck && pnpm lint && pnpm test` are green. Playwright passes for the phase's flows.
 - Public routes: Lighthouse **100** in Performance, Accessibility, Best Practices and SEO on the **mobile** preset (Lighthouse CI assertions, run on the built output).
-- Public JS budget: ≤ 120 KB gzip on first load for `/`. CLS 0, LCP < 1.8 s on simulated mobile, no layout shift from fonts or images.
+- Public JS budget: ≤ 150 KB gzip on first load for `/`. CLS 0, LCP < 1.8 s on simulated mobile, no layout shift from fonts or images.
 - Works at 320 px width up to 1920 px. No horizontal scroll. Touch targets ≥ 44 px.
 - Admin: fully usable on a phone (tables become cards under `md`; sidebar becomes a Sheet).
 

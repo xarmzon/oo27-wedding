@@ -19,11 +19,11 @@ Choices made while building, newest phase last. Specs live in the other files in
 | The pre-push hook runs `pnpm check`, and CI adds browser tests and Lighthouse | The hook stays near 15 seconds, so nobody is tempted to skip it. |
 | Each feature gets its own branch and pull request | Matches the portfolio repo. `main` needs a pull request and signed commits. |
 
-### Watch: the JavaScript budget is nearly used up
+### The JavaScript budget is 150 KB, not 120 KB
 
-`/` loads 119.6 KB of gzipped JavaScript against the 120 KB budget, and the page does almost nothing yet. All of it is
-React, TanStack Router, Start and Query. An end-to-end test enforces the budget, so Phase 2 has to either load less
-up front or change the number.
+`/` already loads about 120 KB of gzipped JavaScript while the page does almost nothing: it is all React, TanStack
+Router, Start and Query. The couple raised the limit to 150 KB. An end-to-end test enforces it, and the Lighthouse
+targets stay the same.
 
 ## Phase 1: data layer and admin
 

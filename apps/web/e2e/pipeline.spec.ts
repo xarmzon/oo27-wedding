@@ -1,7 +1,7 @@
 import { gzipSync } from 'node:zlib';
 import { expect, test } from '@playwright/test';
 
-const JS_BUDGET_BYTES = 120_000;
+const JS_BUDGET_BYTES = 150_000;
 
 test('the home page is prerendered and hydrates without errors', async ({ page, request }) => {
   const html = await (await request.get('/')).text();
