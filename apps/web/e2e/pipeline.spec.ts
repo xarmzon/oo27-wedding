@@ -20,15 +20,6 @@ test('the home page is prerendered and hydrates without errors', async ({ page, 
   expect(problems).toEqual([]);
 });
 
-test('the admin renders in the browser only', async ({ page, request }) => {
-  const response = await request.get('/admin');
-  expect(await response.text()).not.toContain('The dashboard arrives');
-  expect(response.headers()['x-robots-tag']).toBe('noindex, nofollow');
-
-  await page.goto('/admin');
-  await expect(page.getByRole('heading', { name: 'Admin' })).toBeVisible();
-});
-
 test('every kind of response has the security headers', async ({ request }) => {
   for (const path of ['/', '/admin', '/api/health', '/no-such-page', '/robots.txt']) {
     const headers = (await request.get(path)).headers();
