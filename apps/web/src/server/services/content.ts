@@ -1,0 +1,237 @@
+import {
+  type ListKind,
+  type MemoryForm,
+  type SaveItem,
+  type TabForm,
+  unlockTime,
+  type VisibleKind,
+} from '@oo27/core/content';
+import { type Db, schema, ulid } from '@oo27/db';
+import { and, asc, eq, inArray, isNull, max } from 'drizzle-orm';
+import { audit } from './audit.ts';
+
+const {
+  colours,
+  faqs,
+  loveNotes,
+  memories,
+  moments,
+  settings,
+  squadMembers,
+  storyMilestones,
+  travelItems,
+  travelTabs,
+} = schema;
+
+const tables = {
+  story: storyMilestones,
+  moments,
+  squad: squadMembers,
+  faq: faqs,
+  travel: travelItems,
+  colours,
+  notes: loveNotes,
+};
+
+const entities: Record<ListKind, string> = {
+  story: 'story_milestone',
+  moments: 'moment',
+  squad: 'squad_member',
+  faq: 'faq',
+  travel: 'travel_item',
+  colours: 'colour',
+  notes: 'love_note',
+};
+
+/** Every list has id, sort and deletedAt. The zod schema for each kind checks its own fields. */
+const tableOf = (kind: ListKind) => tables[kind] as unknown as typeof faqs;
+type Values = Partial<typeof faqs.$inferInsert>;
+type NewValues = typeof faqs.$inferInsert;
+
+const live = (kind: ListKind, id: string) => {
+  const table = tableOf(kind);
+  return and(eq(table.id, id), isNull(table.deletedAt));
+};
+
+/** All of it at once: it is under a hundred short rows, and the overview needs every one. */
+export async function listContent(db: Db) {
+  const [story, vault, moment, squad, faq, tabs, travel, colour, notes, texts] = await db.batch([
+    db
+      .select()
+      .from(storyMilestones)
+      .where(isNull(storyMilestones.deletedAt))
+      .orderBy(asc(storyMilestones.sort), asc(storyMilestones.id)),
+    db.select().from(memories).orderBy(asc(memories.n)),
+    db
+      .select()
+      .from(moments)
+      .where(isNull(moments.deletedAt))
+      .orderBy(asc(moments.sort), asc(moments.id)),
+    db
+      .select()
+      .from(squadMembers)
+      .where(isNull(squadMembers.deletedAt))
+      .orderBy(asc(squadMembers.sort), asc(squadMembers.id)),
+    db.select().from(faqs).where(isNull(faqs.deletedAt)).orderBy(asc(faqs.sort), asc(faqs.id)),
+    db.select().from(travelTabs).orderBy(asc(travelTabs.sort)),
+    db
+      .select()
+      .from(travelItems)
+      .where(isNull(travelItems.deletedAt))
+      .orderBy(asc(travelItems.sort), asc(travelItems.id)),
+    db
+      .select()
+      .from(colours)
+      .where(isNull(colours.deletedAt))
+      .orderBy(asc(colours.sort), asc(colours.id)),
+    db
+      .select()
+      .from(loveNotes)
+      .where(isNull(loveNotes.deletedAt))
+      .orderBy(asc(loveNotes.sort), asc(loveNotes.id)),
+    db
+      .select({ key: settings.key, value: settings.value })
+      .from(settings)
+      .where(inArray(settings.key, ['storyQuote', 'signup'])),
+  ]);
+  const setting = (key: string) => texts.find((row) => row.key === key)?.value;
+  const quote = setting('storyQuote');
+  const signup = setting('signup') as { fromOptions?: string[] } | undefined;
+  return {
+    story,
+    memories: vault,
+    moments: moment,
+    squad,
+    faq,
+    travel,
+    travelTabs: tabs,
+    colours: colour,
+    notes,
+    quote: typeof quote === 'string' ? quote : '',
+    cities: signup?.fromOptions ?? [],
+  };
+}
+
+export async function saveItem(db: Db, actor: string, { kind, id, form }: SaveItem) {
+  const table = tableOf(kind);
+  const entity = entities[kind];
+  const after = 'cityKey' in form ? { ...form, cityKey: form.cityKey || null } : form;
+  if (id) {
+    const [before] = await db.select().from(table).where(live(kind, id));
+    if (!before) return false;
+    await db.batch([
+      db
+        .update(table)
+        .set(after as Values)
+        .where(live(kind, id)),
+      audit(db, { actor, action: 'update', entity, entityId: id, before, after }),
+    ]);
+    return true;
+  }
+  const [last] = await db.select({ sort: max(table.sort) }).from(table);
+  const created = ulid();
+  await db.batch([
+    db
+      .insert(table)
+      .values({ ...after, id: created, sort: (last?.sort ?? -1) + 1 } as unknown as NewValues),
+    audit(db, { actor, action: 'create', entity, entityId: created, after }),
+  ]);
+  return true;
+}
+
+/** The ids are one whole list, or one travel tab. They swap places only with each other. */
+export async function reorderItems(db: Db, actor: string, kind: ListKind, ids: string[]) {
+  const table = tableOf(kind);
+  const before = await db
+    .select({ id: table.id, sort: table.sort })
+    .from(table)
+    .where(and(inArray(table.id, ids), isNull(table.deletedAt)))
+    .orderBy(asc(table.sort), asc(table.id));
+  const known = new Set(before.map(({ id }) => id));
+  const after = [...new Set(ids)].filter((id) => known.has(id));
+  const first = after.find((id, i) => before[i]?.id !== id);
+  if (!first) return;
+  await db.batch([
+    audit(db, {
+      actor,
+      action: 'reorder',
+      entity: entities[kind],
+      entityId: first,
+      before: before.map(({ id }) => id),
+      after,
+    }),
+    ...after.map((id, sort) => db.update(table).set({ sort }).where(eq(table.id, id))),
+  ]);
+}
+
+export async function setVisible(
+  db: Db,
+  actor: string,
+  { kind, id, visible }: { kind: VisibleKind; id: string; visible: boolean },
+) {
+  await db.batch([
+    db.update(tableOf(kind)).set({ visible }).where(live(kind, id)),
+    audit(db, { actor, action: visible ? 'show' : 'hide', entity: entities[kind], entityId: id }),
+  ]);
+}
+
+export async function removeItem(db: Db, actor: string, kind: ListKind, id: string) {
+  const table = tableOf(kind);
+  const [before] = await db.select().from(table).where(live(kind, id));
+  if (!before) return;
+  await db.batch([
+    db.update(table).set({ deletedAt: new Date().toISOString() }).where(live(kind, id)),
+    audit(db, { actor, action: 'delete', entity: entities[kind], entityId: id, before }),
+  ]);
+}
+
+export async function restoreItem(db: Db, actor: string, kind: ListKind, id: string) {
+  const table = tableOf(kind);
+  await db.batch([
+    db.update(table).set({ deletedAt: null }).where(eq(table.id, id)),
+    audit(db, { actor, action: 'restore', entity: entities[kind], entityId: id }),
+  ]);
+}
+
+export async function saveMemory(db: Db, actor: string, id: string, form: MemoryForm) {
+  const [before] = await db.select().from(memories).where(eq(memories.id, id));
+  if (!before) return false;
+  const after = { title: form.title, text: form.text, unlockAt: unlockTime(form) };
+  await db.batch([
+    db.update(memories).set(after).where(eq(memories.id, id)),
+    audit(db, { actor, action: 'update', entity: 'memory', entityId: id, before, after }),
+  ]);
+  return true;
+}
+
+export async function saveTab(db: Db, actor: string, id: string, form: TabForm) {
+  const [before] = await db.select().from(travelTabs).where(eq(travelTabs.id, id));
+  if (!before) return false;
+  await db.batch([
+    db.update(travelTabs).set(form).where(eq(travelTabs.id, id)),
+    audit(db, { actor, action: 'update', entity: 'travel_tab', entityId: id, before, after: form }),
+  ]);
+  return true;
+}
+
+export async function saveQuote(db: Db, actor: string, quote: string) {
+  const [before] = await db
+    .select({ value: settings.value })
+    .from(settings)
+    .where(eq(settings.key, 'storyQuote'));
+  const value = { value: quote, updatedBy: actor };
+  await db.batch([
+    db
+      .insert(settings)
+      .values({ key: 'storyQuote', ...value })
+      .onConflictDoUpdate({ target: settings.key, set: value }),
+    audit(db, {
+      actor,
+      action: 'update',
+      entity: 'setting',
+      entityId: 'storyQuote',
+      before: before?.value,
+      after: quote,
+    }),
+  ]);
+}

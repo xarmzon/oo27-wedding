@@ -2,6 +2,7 @@ const lagos = (options: Intl.DateTimeFormatOptions) =>
   new Intl.DateTimeFormat('en-GB', { timeZone: 'Africa/Lagos', ...options });
 
 const day = lagos({ day: 'numeric', month: 'short', year: 'numeric' });
+const clock = lagos({ hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
 const isoDay = lagos({ year: 'numeric', month: '2-digit', day: '2-digit' });
 
 export const formatDay = (iso: string) => day.format(new Date(iso));
@@ -17,3 +18,12 @@ const DAY = 86_400_000;
 /** Counts calendar days in Lagos: 0 is today, and a day that has passed is negative. */
 export const daysUntil = (iso: string, now = new Date()) =>
   Math.round((Date.parse(toIsoDay(new Date(iso))) - Date.parse(toIsoDay(now))) / DAY);
+
+/** `08:30` in Lagos, for time inputs. */
+export const toClock = (iso: string) => clock.format(new Date(iso));
+
+export const formatDayTime = (iso: string) => `${formatDay(iso)}, ${toClock(iso)}`;
+
+/** Lagos has no summer time, so it is always an hour ahead of UTC. */
+export const fromLagos = (isoDay: string, time: string) =>
+  new Date(`${isoDay}T${time}:00+01:00`).toISOString();

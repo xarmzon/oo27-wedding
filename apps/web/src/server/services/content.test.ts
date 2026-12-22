@@ -1,0 +1,153 @@
+import { type ListKind, listKinds, type SaveItem, saveItemSchema } from '@oo27/core/content';
+import { type Db, schema } from '@oo27/db';
+import { eq } from 'drizzle-orm';
+import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import seed from '../../../../../docs/seed/seed.json' with { type: 'json' };
+import {
+  listContent,
+  removeItem,
+  reorderItems,
+  restoreItem,
+  saveItem,
+  saveMemory,
+  saveQuote,
+  saveTab,
+  setVisible,
+} from './content.ts';
+import { createTestDb } from './test-db.ts';
+
+const { auditLog, memories, settings, travelTabs } = schema;
+const actor = 'kayode@example.com';
+
+let db: Db;
+let close: () => Promise<void>;
+beforeAll(async () => {
+  ({ db, close } = await createTestDb());
+});
+afterAll(() => close());
+beforeEach(async () => {
+  await db.batch([
+    db.delete(schema.storyMilestones),
+    db.delete(schema.moments),
+    db.delete(schema.squadMembers),
+    db.delete(schema.faqs),
+    db.delete(schema.travelItems),
+    db.delete(schema.colours),
+    db.delete(schema.loveNotes),
+    db.delete(memories),
+    db.delete(travelTabs),
+    db.delete(settings),
+    db.delete(auditLog),
+  ]);
+});
+
+const forms = {
+  story: { eyebrow: '2025', title: 'The question', text: 'She said yes.' },
+  moments: { caption: 'Lagos' },
+  squad: { role: 'Best man', name: 'Tobi', line: 'Day one', visible: true },
+  faq: { question: 'When?', answer: 'June', visible: true },
+  travel: { tabKey: 'road', cityKey: '', icon: 'LA', title: 'Lagos', meta: '5 hrs', text: 'Go' },
+  colours: { role: 'Guests', name: 'Blue', hexes: ['#B7D3EC'] },
+  notes: { text: 'Laugh often', visible: true },
+};
+const item = (kind: ListKind, id?: string, change = {}): SaveItem =>
+  saveItemSchema.parse({ kind, id, form: { ...forms[kind], ...change } });
+
+const rows = async (kind: ListKind) => (await listContent(db))[kind];
+const actions = async () => (await db.select().from(auditLog)).map(({ action }) => action);
+
+describe.each(listKinds)('%s', (kind) => {
+  it('can be added, edited, moved, deleted and brought back', async () => {
+    await saveItem(db, actor, item(kind));
+    await saveItem(db, actor, item(kind));
+    const [first, second] = (await rows(kind)).map(({ id }) => id);
+    if (!first || !second) throw new Error('Nothing was added');
+
+    expect(await saveItem(db, actor, item(kind, first))).toBe(true);
+    expect((await rows(kind))[0]).toMatchObject(
+      kind === 'travel' ? { ...forms.travel, cityKey: null } : forms[kind],
+    );
+
+    await reorderItems(db, actor, kind, [second, first]);
+    expect((await rows(kind)).map(({ id }) => id)).toEqual([second, first]);
+
+    await removeItem(db, actor, kind, second);
+    expect(await rows(kind)).toHaveLength(1);
+    expect(await saveItem(db, actor, item(kind, second))).toBe(false);
+    await restoreItem(db, actor, kind, second);
+    expect((await rows(kind)).map(({ id }) => id)).toEqual([second, first]);
+
+    expect(await actions()).toEqual(['create', 'create', 'update', 'reorder', 'delete', 'restore']);
+  });
+});
+
+it('moves one travel tab without touching another', async () => {
+  for (const tabKey of ['road', 'air', 'road']) {
+    await saveItem(db, actor, item('travel', undefined, { tabKey, title: `${tabKey} item` }));
+  }
+  const before = await listContent(db);
+  const road = before.travel.filter(({ tabKey }) => tabKey === 'road').map(({ id }) => id);
+  const air = before.travel.find(({ tabKey }) => tabKey === 'air');
+  await reorderItems(db, actor, 'travel', road.toReversed());
+  const after = (await listContent(db)).travel;
+  expect(after.filter(({ tabKey }) => tabKey === 'road').map(({ id }) => id)).toEqual(
+    road.toReversed(),
+  );
+  expect(after.find(({ id }) => id === air?.id)?.sort).toBe(air?.sort);
+});
+
+it('hides and shows an item', async () => {
+  await saveItem(db, actor, item('faq'));
+  const [faq] = (await listContent(db)).faq;
+  await setVisible(db, actor, { kind: 'faq', id: faq?.id ?? '', visible: false });
+  expect((await listContent(db)).faq[0]?.visible).toBe(false);
+  expect(await actions()).toEqual(['create', 'hide']);
+});
+
+it('saves when a memory opens in Lagos time', async () => {
+  const [row] = await db
+    .insert(memories)
+    .values({ n: 1, title: 'A', text: 'B', unlockAt: '2026-12-14T23:00:00.000Z' })
+    .returning({ id: memories.id });
+  const form = { title: 'The night class', text: 'Small GLT', day: '2027-01-26', time: '08:00' };
+  expect(await saveMemory(db, actor, row?.id ?? '', form)).toBe(true);
+  expect(await saveMemory(db, actor, 'nope', form)).toBe(false);
+  expect((await listContent(db)).memories[0]).toMatchObject({
+    n: 1,
+    title: 'The night class',
+    unlockAt: '2027-01-26T07:00:00.000Z',
+  });
+});
+
+it('saves a travel tab and the quote', async () => {
+  const [tab] = await db
+    .insert(travelTabs)
+    .values({ key: 'road', label: 'By road', tip: 'Go early' })
+    .returning({ id: travelTabs.id });
+  await saveTab(db, actor, tab?.id ?? '', { label: 'Driving', tip: 'Go on Friday' });
+  await saveQuote(db, actor, 'Two names.');
+  await saveQuote(db, actor, 'Two names. One Oluwa.');
+  const content = await listContent(db);
+  expect(content.travelTabs[0]).toMatchObject({ label: 'Driving', tip: 'Go on Friday' });
+  expect(content.quote).toBe('Two names. One Oluwa.');
+  expect(await db.select().from(settings).where(eq(settings.key, 'storyQuote'))).toHaveLength(1);
+});
+
+it('accepts everything in the approved design', () => {
+  const all = [
+    ...seed.storyMilestones.map((form) => ({ kind: 'story', form })),
+    ...seed.moments.map((form) => ({ kind: 'moments', form })),
+    ...seed.squad.map((form) => ({ kind: 'squad', form: { ...form, visible: true } })),
+    ...seed.faq.map((form) => ({ kind: 'faq', form: { ...form, visible: true } })),
+    ...seed.loveNotes.map((form) => ({ kind: 'notes', form: { ...form, visible: true } })),
+    ...seed.colours.map((form) => ({ kind: 'colours', form: { ...form, hexes: form.hex } })),
+    ...seed.travel.flatMap(({ items }) =>
+      items.map((form) => ({
+        kind: 'travel',
+        form: { ...form, tabKey: 'road', cityKey: form.key },
+      })),
+    ),
+  ];
+  for (const entry of all)
+    expect(saveItemSchema.safeParse(entry).error, entry.kind).toBeUndefined();
+});

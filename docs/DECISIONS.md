@@ -43,6 +43,8 @@ targets stay the same.
 | Banned words match whole words, and only flag wishes and songs | “ass” must not catch “class”. The couple still decides; only a matching nickname is hidden at once. |
 | Merging songs counts each voter once, and approves the song if any of them was approved | Adding the totals would count someone who voted for both twice. |
 | Moderation has a Rules tab, and no Guest photos tab yet | It keeps the approval setting and banned words one tap away. Guest uploads arrive in Phase 8. |
+| Content is loaded in one request for the whole section | It is under a hundred short rows, and the overview counts the placeholders in all of them. |
+| Photos and their checklist come after the text, on their own branch | They need the whole upload system from STORAGE.md. |
 | A setting that is null in `seed.json` has no row | A missing setting and an empty one mean the same. |
 | `ACCESS_AUD` is in `cloudflare.config.ts`, not a secret | It shows up in the login address anyway, and a value in the config reaches every preview. Only `ADMIN_EMAILS` stays secret. |
 | One Access application covers `/admin` on the live site and every preview | Previews share one database, so the same people may open them. |
