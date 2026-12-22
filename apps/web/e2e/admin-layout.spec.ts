@@ -49,11 +49,27 @@ test('the account menu shows who is signed in and offers a way out', async ({ pa
 test('the account menu works from the keyboard', async ({ page }) => {
   await page.getByRole('button', { name: 'Your account' }).focus();
   await page.keyboard.press('Enter');
-  await expect(page.getByRole('menuitem', { name: 'View the site' })).toBeFocused();
+  await expect(page.getByRole('menuitem', { name: 'View site' })).toBeFocused();
   await page.keyboard.press('End');
   await expect(page.getByRole('menuitem', { name: 'Sign out' })).toBeFocused();
   await page.keyboard.press('Enter');
   await page.waitForURL('**/cdn-cgi/access/logout');
+});
+
+test('the site links to the admin, but only for someone who has signed in', async ({
+  page,
+  browser,
+}) => {
+  await expect(page.locator('main').getByRole('link', { name: 'View site' })).toBeVisible();
+  await page.goto('/');
+  await page.getByRole('link', { name: 'View admin' }).click();
+  await expect(page.getByRole('heading', { level: 1, name: 'Dashboard' })).toBeVisible();
+
+  const guest = await browser.newPage();
+  await guest.goto(new URL('/', page.url()).href, { waitUntil: 'networkidle' });
+  await expect(guest.getByRole('heading', { level: 1 })).toBeVisible();
+  await expect(guest.getByRole('link', { name: 'View admin' })).toBeHidden();
+  await guest.close();
 });
 
 test('a folded menu stays folded after a reload', async ({ page, isMobile }) => {

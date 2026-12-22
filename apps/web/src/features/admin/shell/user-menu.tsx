@@ -9,6 +9,7 @@ import {
   DropdownMenuTrigger,
 } from '@oo27/ui/components/dropdown-menu';
 import { ExternalLinkIcon, LogOutIcon } from 'lucide-react';
+import { rememberAdmin } from '../remember-admin.ts';
 
 export function UserMenu({ email }: { email: string }) {
   return (
@@ -26,13 +27,16 @@ export function UserMenu({ email }: { email: string }) {
         </DropdownMenuGroup>
         <DropdownMenuSeparator />
         <DropdownMenuItem
-          render={<a href="/" target="_blank" rel="noreferrer" aria-label="View the site" />}
+          render={<a href="/" target="_blank" rel="noreferrer" aria-label="View site" />}
         >
           <ExternalLinkIcon />
-          View the site
+          View site
         </DropdownMenuItem>
         {/* Cloudflare serves this address, so it needs a full page load. */}
-        <DropdownMenuItem render={<a href="/cdn-cgi/access/logout" aria-label="Sign out" />}>
+        <DropdownMenuItem
+          onClick={() => rememberAdmin(false)}
+          render={<a href="/cdn-cgi/access/logout" aria-label="Sign out" />}
+        >
           <LogOutIcon />
           Sign out
         </DropdownMenuItem>
