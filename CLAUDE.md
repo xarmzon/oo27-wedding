@@ -15,18 +15,18 @@ Read before any work:
 
 ## Stack (fixed: don't swap anything out)
 
-| Concern | Choice |
-|---|---|
-| Framework | TanStack Start (React), file-based routes, server functions, static prerendering for public routes |
-| Data fetching | TanStack Query (with the Start/Router SSR integration) |
-| Forms / tables | TanStack Form + zod, TanStack Table |
-| UI | shadcn/ui on Tailwind CSS v4. Use its primitives (Sidebar, Sheet, Dialog, Drawer, Table, Tabs, Field, Chart, Sonner…) directly; don't hand-roll equivalents |
-| Runtime / deploy | Cloudflare Workers via the Cloudflare Vite plugin; Workers Static Assets; Workers Builds (Git) for CI deploys |
-| Data | D1 (SQLite) through Drizzle ORM + drizzle-kit migrations |
-| Files | R2 (photos), served through the Worker; Cloudflare Images transformations for resizing |
-| Admin auth | Cloudflare Access (Zero Trust) in front of `/admin*`, **plus** JWT verification in every admin server function |
-| Abuse protection | Turnstile on public forms; Workers Rate Limiting binding on public write endpoints |
-| Tooling | pnpm workspaces, TypeScript strict, Biome (lint+format), Vitest, Playwright, Lighthouse CI |
+| Concern          | Choice                                                                                                                                                      |
+| ---------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Framework        | TanStack Start (React), file-based routes, server functions, static prerendering for public routes                                                          |
+| Data fetching    | TanStack Query (with the Start/Router SSR integration)                                                                                                      |
+| Forms / tables   | TanStack Form + zod, TanStack Table                                                                                                                         |
+| UI               | shadcn/ui on Tailwind CSS v4. Use its primitives (Sidebar, Sheet, Dialog, Drawer, Table, Tabs, Field, Chart, Sonner…) directly; don't hand-roll equivalents |
+| Runtime / deploy | Cloudflare Workers via the Cloudflare Vite plugin; Workers Static Assets; Workers Builds (Git) for CI deploys                                               |
+| Data             | D1 (SQLite) through Drizzle ORM + drizzle-kit migrations                                                                                                    |
+| Files            | R2 (photos), served through the Worker; Cloudflare Images transformations for resizing                                                                      |
+| Admin auth       | Cloudflare Access (Zero Trust) in front of `/admin*`, **plus** JWT verification in every admin server function                                              |
+| Abuse protection | Turnstile on public forms; Workers Rate Limiting binding on public write endpoints                                                                          |
+| Tooling          | pnpm workspaces, TypeScript strict, Biome (lint+format), Vitest, Playwright, Lighthouse CI                                                                  |
 
 **Versions:** don't rely on memory for setup details. Before scaffolding, read the current docs:
 
