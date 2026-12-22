@@ -12,6 +12,12 @@ const slots = <Item extends Row>(
 ): PhotoSlot[] =>
   rows.map((row) => ({ target, id: row.id, name: nameOf(row), photo: toPhoto(row) }));
 
+export const puzzleGroup = (content: Content): Group => ({
+  title: 'Photo puzzle',
+  hint: 'Upright photos, with faces near the top.',
+  slots: slots('puzzle', content.puzzle, ({ slot }) => `Puzzle ${slot}`),
+});
+
 /** Every place on the site that shows one of the couple's photos. */
 export const photoGroups = (content: Content): Group[] => [
   {
@@ -39,11 +45,7 @@ export const photoGroups = (content: Content): Group[] => [
     hint: 'Upright photos work best.',
     slots: slots('squad', content.squad, ({ name, role }) => `${name}, ${role}`),
   },
-  {
-    title: 'Photo puzzle',
-    hint: 'Upright photos, with faces near the top.',
-    slots: slots('puzzle', content.puzzle, ({ slot }) => `Puzzle ${slot}`),
-  },
+  puzzleGroup(content),
 ];
 
 export const countPhotos = (content: Content) => {

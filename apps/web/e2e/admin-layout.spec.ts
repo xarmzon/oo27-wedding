@@ -13,7 +13,7 @@ test.beforeEach(async ({ page }) => {
 test('every section opens from the menu', async ({ page, isMobile }) => {
   const sections = ['Guests', 'Aso-ebi', 'Moderation', 'Content', 'Games', 'Settings', 'Activity'];
   for (const name of sections) {
-    if (isMobile) await page.getByRole('button', { name: 'More' }).click();
+    if (isMobile) await page.getByRole('button', { name: 'More', exact: true }).click();
     const menu = page.getByRole('navigation', { name: 'Admin sections' });
     await menu.getByRole('link', { name }).click();
     await expect(page.getByRole('heading', { level: 1, name })).toBeVisible();

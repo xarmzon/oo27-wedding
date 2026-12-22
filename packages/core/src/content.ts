@@ -52,6 +52,31 @@ export const colourFormSchema = z.object({
 
 export const noteFormSchema = z.object({ text: text('a note', 160), visible: z.boolean() });
 
+const options = z
+  .array(text('an answer', 60))
+  .min(2, 'Add at least 2 answers')
+  .max(4, 'Use 4 answers or fewer')
+  .refine((all) => {
+    const filled = all.filter(Boolean).map((option) => option.toLowerCase());
+    return new Set(filled).size === filled.length;
+  }, 'Two answers are the same');
+
+export const quizFormSchema = z
+  .object({
+    question: text('a question', 120),
+    options,
+    correctIndex: z.number().int().min(0, 'Mark the right answer'),
+    feedback: text('what they see after answering', 200),
+  })
+  .refine(({ options: all, correctIndex }) => correctIndex < all.length, {
+    path: ['correctIndex'],
+    message: 'Mark the right answer',
+  });
+
+export const likelyFormSchema = z.object({ question: text('a question', 80) });
+
+export const predictionFormSchema = z.object({ question: text('a question', 120), options });
+
 export const memoryFormSchema = z.object({
   title: text('a title', 60),
   text: text('the memory', 300),
@@ -86,6 +111,9 @@ export const listKinds = [
   'travel',
   'colours',
   'notes',
+  'quiz',
+  'likely',
+  'predictions',
 ] as const;
 export type ListKind = (typeof listKinds)[number];
 
@@ -115,6 +143,9 @@ export const saveItemSchema = z.discriminatedUnion('kind', [
   item('travel', travelFormSchema),
   item('colours', colourFormSchema),
   item('notes', noteFormSchema),
+  item('quiz', quizFormSchema),
+  item('likely', likelyFormSchema),
+  item('predictions', predictionFormSchema),
 ]);
 export type SaveItem = z.output<typeof saveItemSchema>;
 
@@ -122,7 +153,7 @@ const kind = z.enum(listKinds);
 export const itemSchema = z.object({ kind, id });
 export const reorderItemsSchema = z.object({ kind, ids: z.array(id).min(1).max(200) });
 
-export const visibleKinds = ['squad', 'faq', 'notes'] as const;
+export const visibleKinds = ['squad', 'faq', 'notes', 'quiz', 'likely'] as const;
 export type VisibleKind = (typeof visibleKinds)[number];
 export const setVisibleSchema = z.object({
   kind: z.enum(visibleKinds),
@@ -150,7 +181,9 @@ export const isOpenOn = (unlockAt: string, day: string) =>
 
 /** Text in [brackets] still needs the couple. */
 export const hasPlaceholder = (row: object): boolean =>
-  Object.values(row).some((value) => typeof value === 'string' && /\[[^\]]+\]/.test(value));
+  Object.values(row)
+    .flat()
+    .some((value) => typeof value === 'string' && /\[[^\]]+\]/.test(value));
 
 export const travelSearchSchema = z.object({ tab: z.enum(travelTabKeys).catch('road') });
 export type TravelSearch = z.output<typeof travelSearchSchema>;

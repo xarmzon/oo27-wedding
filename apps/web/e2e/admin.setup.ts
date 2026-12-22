@@ -3,7 +3,7 @@ import { expect, test } from '@playwright/test';
 // The dev server compiles the admin on its first visit, and reloads the page when it finds new
 // packages. Do that once here, so it can't time out the real tests.
 test('the dev server compiles the admin', async ({ page }) => {
-  test.setTimeout(60_000);
+  test.setTimeout(90_000);
   await page.goto('/admin');
   await expect(page.getByRole('heading', { level: 1, name: 'Dashboard' })).toBeVisible({
     timeout: 25_000,
@@ -18,6 +18,10 @@ test('the dev server compiles the admin', async ({ page }) => {
   });
   await page.goto('/admin/content/photos');
   await expect(page.getByRole('button', { name: /Main photo/ })).toBeVisible({ timeout: 25_000 });
+  await page.goto('/admin/games');
+  await expect(page.getByRole('button', { name: 'Add question' })).toBeVisible({
+    timeout: 25_000,
+  });
   await page.goto('/admin/guests');
   await expect(page.getByRole('checkbox').first()).toBeVisible({ timeout: 25_000 });
 });

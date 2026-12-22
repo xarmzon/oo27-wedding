@@ -23,7 +23,7 @@ it('stores banned words in lower case', () => {
 });
 
 it('says what a score means', () => {
-  expect(formatScore('quiz', 4)).toBe('4 of 5');
+  expect(formatScore('quiz', 4)).toBe('4 right');
   expect(formatScore('puzzle', 1)).toBe('1 move');
   expect(formatScore('memory', 38)).toBe('38 seconds');
 });

@@ -1,4 +1,4 @@
-import type { ContentBlock, ListKind } from '@oo27/core/content';
+import type { ListKind } from '@oo27/core/content';
 import { queryOptions, useMutation, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { isRefused } from '@/features/admin/is-refused.ts';
@@ -16,7 +16,7 @@ import {
 } from '@/server/admin/content.ts';
 
 export type Content = Awaited<ReturnType<typeof listContent>>;
-export type Item<Kind extends ContentBlock | 'travelTabs'> = Content[Kind][number];
+export type Item<Kind extends ListKind | 'memories' | 'travelTabs'> = Content[Kind][number];
 
 const contentKey = ['content'] as const;
 
@@ -30,7 +30,7 @@ export const contentOptions = () =>
 
 const failed = () => toast.error('That didn’t save. Check your connection and try again.');
 
-function useSave<Data>(mutationFn: (data: Data) => Promise<unknown>, saved: string) {
+export function useSave<Data>(mutationFn: (data: Data) => Promise<unknown>, saved: string) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn,
