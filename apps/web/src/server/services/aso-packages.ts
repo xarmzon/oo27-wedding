@@ -1,4 +1,4 @@
-import { type PackageForm, toKobo } from '@oo27/core/aso-ebi';
+import { type PackageValues, toKobo } from '@oo27/core/aso-ebi';
 import { orderStatuses } from '@oo27/core/enums';
 import { type Db, schema, ulid } from '@oo27/db';
 import { and, asc, count, eq, isNull, max, sql, sum } from 'drizzle-orm';
@@ -76,7 +76,7 @@ export async function savePackage(
   db: Db,
   actor: string,
   id: string | undefined,
-  form: PackageForm,
+  form: PackageValues,
 ) {
   const { price, ...rest } = form;
   const after = { ...rest, priceKobo: toKobo(price) };

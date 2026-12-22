@@ -20,7 +20,6 @@
     "@oo27/core": "workspace:*",
     "@oo27/db": "workspace:*",
     "@oo27/ui": "workspace:*",
-    "@tanstack/react-form": "^1.33.6",
     "@tanstack/react-query": "^5.108.9",
     "@tanstack/react-router": "^1.171.0",
     "@tanstack/react-router-ssr-query": "^1.167.3",

@@ -1,7 +1,7 @@
 import { toCsv } from '@oo27/core/csv';
 import type { SignupStatus } from '@oo27/core/enums';
 import { formatPhone, normalisePhone } from '@oo27/core/phone';
-import { SIGNUPS_PER_PAGE, type SignupForm, type SignupSearch } from '@oo27/core/signups';
+import { SIGNUPS_PER_PAGE, type SignupSearch, type SignupValues } from '@oo27/core/signups';
 import { toIsoDay } from '@oo27/core/time';
 import { type Db, schema } from '@oo27/db';
 import { and, asc, count, desc, eq, inArray, isNull, or, type SQL, sql, sum } from 'drizzle-orm';
@@ -84,7 +84,7 @@ const active = (ids: string[]) => and(inArray(signups.id, ids), isNull(signups.d
 const find = (db: Db, where: SQL | undefined) =>
   db.select(columns).from(signups).where(where).orderBy(desc(signups.createdAt), desc(signups.id));
 
-export async function updateSignup(db: Db, actor: string, id: string, form: SignupForm) {
+export async function updateSignup(db: Db, actor: string, id: string, form: SignupValues) {
   const [before] = await find(db, active([id]));
   if (!before) return false;
   const { phone, adminNote, ...rest } = form;

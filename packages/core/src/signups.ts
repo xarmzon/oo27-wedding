@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { signupStatuses } from './enums.ts';
+import { numberText } from './numbers.ts';
 import { normalisePhone } from './phone.ts';
 
 export const signupSorts = ['date', 'name', 'party'] as const;
@@ -28,11 +29,13 @@ export const signupFormSchema = z
       .string()
       .trim()
       .refine((value) => value === '' || normalisePhone(value) !== null, 'Enter a full number'),
-    partySize: z
-      .number('Enter a number')
-      .int('Enter a whole number')
-      .min(1, 'At least 1 person')
-      .max(20, 'No more than 20 people'),
+    partySize: numberText(
+      z
+        .number('Enter a number')
+        .int('Enter a whole number')
+        .min(1, 'At least 1 person')
+        .max(20, 'No more than 20 people'),
+    ),
     fromCity: z.string().trim().min(1, 'Enter a city').max(80, 'Use 80 characters or fewer'),
     whatsappOptIn: z.boolean(),
     status: z.enum(signupStatuses),
@@ -43,6 +46,7 @@ export const signupFormSchema = z
     message: 'WhatsApp updates need a phone number',
   });
 export type SignupForm = z.input<typeof signupFormSchema>;
+export type SignupValues = z.output<typeof signupFormSchema>;
 
 export const updateSignupSchema = z.object({ id, form: signupFormSchema });
 export const setSignupStatusSchema = z.object({

@@ -1,6 +1,6 @@
 import { Field, FieldLabel } from '@oo27/ui/components/field';
+import { OptionSelect } from '@oo27/ui/components/option-select';
 import { useId } from 'react';
-import { OptionSelect } from './option-select.tsx';
 
 type Props<Value extends string> = {
   label: string;

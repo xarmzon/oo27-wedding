@@ -34,6 +34,7 @@ targets stay the same.
 | Content tables have `deletedAt` too, not only guest data | ADMIN.md asks for Undo on every delete. |
 | Fixed choices, such as order status, are checked by zod and TypeScript, not by the database | SQLite can't change a check without rebuilding the table. |
 | Production gets the seeded content but never sample guests | It would otherwise start empty. DATA.md only covers local and preview. |
+| Forms use `useAppForm` from `packages/ui`, with ready-made fields | A field is one line, and labels, errors and number formatting work the same in every form. Required fields have an asterisk, so labels never say “optional”. |
 | An aso-ebi order moves on only when it is fully paid, and Undo or Reopen puts it back | It stops fabric leaving before the money arrives. A typing mistake is corrected in “Paid so far”. |
 | A package that has been ordered can be hidden, not deleted | Orders need its name and price. |
 | The payment message has a `{balance}` token as well as `{total}` | Someone who has paid part should only be asked for the rest. |

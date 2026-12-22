@@ -1,7 +1,7 @@
 import type { SignupSearch } from '@oo27/core/signups';
 import { Button } from '@oo27/ui/components/button';
+import { OptionSelect } from '@oo27/ui/components/option-select';
 import { CopyIcon, DownloadIcon, Trash2Icon, XIcon } from 'lucide-react';
-import { OptionSelect } from '../admin/option-select.tsx';
 import type { OpenDialog } from './dialogs.tsx';
 import { statusOptions } from './guest-status.tsx';
 import { useGuestMutations } from './queries.ts';

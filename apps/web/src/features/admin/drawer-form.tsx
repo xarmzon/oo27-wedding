@@ -1,46 +1,30 @@
 import { Button } from '@oo27/ui/components/button';
 import {
+  DrawerClose,
   DrawerDescription,
   DrawerFooter,
   DrawerHeader,
   DrawerTitle,
 } from '@oo27/ui/components/drawer';
 import { FieldGroup } from '@oo27/ui/components/field';
+import { Form, SubmitButton } from '@oo27/ui/components/form-fields';
 import type { ReactNode } from 'react';
 
-type Props = {
-  title: string;
-  description?: string;
-  save?: string;
-  isSaving: boolean;
-  onSubmit: () => void;
-  close: () => void;
-  children: ReactNode;
-};
+type Props = { title: string; description?: string; save?: string; children: ReactNode };
 
-export function DrawerForm({ save = 'Save', ...props }: Props) {
+/** Goes inside `<form.AppForm>`. */
+export function DrawerForm({ title, description, save = 'Save', children }: Props) {
   return (
-    <form
-      noValidate
-      className="flex min-h-0 flex-1 flex-col"
-      onSubmit={(event) => {
-        event.preventDefault();
-        props.onSubmit();
-      }}
-    >
+    <Form className="flex min-h-0 flex-1 flex-col">
       <DrawerHeader>
-        <DrawerTitle>{props.title}</DrawerTitle>
-        {props.description && <DrawerDescription>{props.description}</DrawerDescription>}
+        <DrawerTitle>{title}</DrawerTitle>
+        {description && <DrawerDescription>{description}</DrawerDescription>}
       </DrawerHeader>
-      <FieldGroup className="min-h-0 flex-1 overflow-y-auto p-4">{props.children}</FieldGroup>
+      <FieldGroup className="min-h-0 flex-1 overflow-y-auto p-4">{children}</FieldGroup>
       <DrawerFooter className="flex-row border-t pt-4">
-        <Button type="submit" className="flex-1" disabled={props.isSaving}>
-          {props.isSaving ? 'Saving…' : save}
-        </Button>
-        <Button variant="outline" onClick={props.close}>
-          Cancel
-        </Button>
+        <SubmitButton className="flex-1">{save}</SubmitButton>
+        <DrawerClose render={<Button variant="outline" />}>Cancel</DrawerClose>
       </DrawerFooter>
-    </form>
+    </Form>
   );
 }

@@ -16,7 +16,7 @@ describe('signupFormSchema', () => {
   const guest = {
     name: 'Ada',
     phone: '0803 123 4567',
-    partySize: 2,
+    partySize: '2',
     fromCity: 'Lagos',
     whatsappOptIn: true,
     status: 'interested',
@@ -27,8 +27,8 @@ describe('signupFormSchema', () => {
     [{ phone: '', whatsappOptIn: false }, true],
     [{ phone: '' }, false],
     [{ phone: '0803' }, false],
-    [{ partySize: 0 }, false],
-    [{ partySize: Number.NaN }, false],
+    [{ partySize: '0' }, false],
+    [{ partySize: '' }, false],
     [{ name: '  ' }, false],
   ])('%o is valid: %s', (change, valid) => {
     expect(signupFormSchema.safeParse({ ...guest, ...change }).success).toBe(valid);
