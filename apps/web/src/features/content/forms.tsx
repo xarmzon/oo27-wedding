@@ -7,8 +7,10 @@ import {
   squadFormSchema,
   storyFormSchema,
 } from '@oo27/core/content';
+import { toPhoto } from '@oo27/core/photos';
 import { useAppForm } from '@oo27/ui/hooks/use-app-form';
 import { DrawerForm } from '../admin/drawer-form.tsx';
+import { useUpload } from '../photos/queries.ts';
 import { type Item, useSaveItem } from './queries.ts';
 
 type Props<Kind extends ListKind> = { row: Item<Kind> | undefined; close: () => void };
@@ -17,8 +19,14 @@ const title = (row: object | undefined, noun: string) => `${row ? 'Edit' : 'Add'
 
 export function StoryForm({ row, close }: Props<'story'>) {
   const save = useSaveItem();
+  const upload = useUpload('story');
   const form = useAppForm({
-    defaultValues: { eyebrow: row?.eyebrow ?? '', title: row?.title ?? '', text: row?.text ?? '' },
+    defaultValues: {
+      eyebrow: row?.eyebrow ?? '',
+      title: row?.title ?? '',
+      text: row?.text ?? '',
+      photo: toPhoto(row),
+    },
     validators: { onChange: storyFormSchema },
     onSubmit: async ({ value }) => {
       await save.mutateAsync({ kind: 'story', id: row?.id, form: value }).then(close, () => {});
@@ -42,6 +50,9 @@ export function StoryForm({ row, close }: Props<'story'>) {
         <form.AppField name="text">
           {(field) => <field.TextareaField label="Story" required rows={8} />}
         </form.AppField>
+        <form.AppField name="photo">
+          {(field) => <field.PhotoField label="Photo" upload={upload} />}
+        </form.AppField>
       </DrawerForm>
     </form.AppForm>
   );
@@ -49,8 +60,9 @@ export function StoryForm({ row, close }: Props<'story'>) {
 
 export function MomentForm({ row, close }: Props<'moments'>) {
   const save = useSaveItem();
+  const upload = useUpload('moments');
   const form = useAppForm({
-    defaultValues: { caption: row?.caption ?? '' },
+    defaultValues: { caption: row?.caption ?? '', photo: toPhoto(row) },
     validators: { onChange: momentFormSchema },
     onSubmit: async ({ value }) => {
       await save.mutateAsync({ kind: 'moments', id: row?.id, form: value }).then(close, () => {});
@@ -62,6 +74,9 @@ export function MomentForm({ row, close }: Props<'moments'>) {
         <form.AppField name="caption">
           {(field) => <field.TextField label="Caption" required />}
         </form.AppField>
+        <form.AppField name="photo">
+          {(field) => <field.PhotoField label="Photo" upload={upload} />}
+        </form.AppField>
       </DrawerForm>
     </form.AppForm>
   );
@@ -69,12 +84,14 @@ export function MomentForm({ row, close }: Props<'moments'>) {
 
 export function SquadForm({ row, close }: Props<'squad'>) {
   const save = useSaveItem();
+  const upload = useUpload('squad');
   const form = useAppForm({
     defaultValues: {
       role: row?.role ?? '',
       name: row?.name ?? '',
       line: row?.line ?? '',
       visible: row?.visible ?? true,
+      photo: toPhoto(row),
     },
     validators: { onChange: squadFormSchema },
     onSubmit: async ({ value }) => {
@@ -92,6 +109,9 @@ export function SquadForm({ row, close }: Props<'squad'>) {
         </form.AppField>
         <form.AppField name="line">
           {(field) => <field.TextareaField label="A line about them" required />}
+        </form.AppField>
+        <form.AppField name="photo">
+          {(field) => <field.PhotoField label="Photo" upload={upload} />}
         </form.AppField>
         <form.AppField name="visible">
           {(field) => <field.SwitchField label="Show on the site" />}

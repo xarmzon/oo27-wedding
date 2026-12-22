@@ -1,4 +1,4 @@
-import type { ListKind } from '@oo27/core/content';
+import type { ContentBlock, ListKind } from '@oo27/core/content';
 import { queryOptions, useMutation, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { isRefused } from '@/features/admin/is-refused.ts';
@@ -9,13 +9,14 @@ import {
   restoreItem,
   saveItem,
   saveMemory,
+  savePhoto,
   saveQuote,
   saveTab,
   setVisible,
 } from '@/server/admin/content.ts';
 
 export type Content = Awaited<ReturnType<typeof listContent>>;
-export type Item<Kind extends keyof Content> = Content[Kind][number];
+export type Item<Kind extends ContentBlock | 'travelTabs'> = Content[Kind][number];
 
 const contentKey = ['content'] as const;
 
@@ -44,6 +45,8 @@ type SaveData = Parameters<typeof saveItem>[0]['data'];
 export const useSaveItem = () => useSave((data: SaveData) => saveItem({ data }), 'Saved');
 export const useSaveMemory = () =>
   useSave((data: Parameters<typeof saveMemory>[0]['data']) => saveMemory({ data }), 'Memory saved');
+export const useSavePhoto = () =>
+  useSave((data: Parameters<typeof savePhoto>[0]['data']) => savePhoto({ data }), 'Photo saved');
 export const useSaveTab = () =>
   useSave((data: Parameters<typeof saveTab>[0]['data']) => saveTab({ data }), 'Tab saved');
 export const useSaveQuote = () =>
