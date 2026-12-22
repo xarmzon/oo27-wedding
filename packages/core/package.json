@@ -11,6 +11,7 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "libphonenumber-js": "^1.13.19",
     "zod": "catalog:"
   },
   "devDependencies": {
