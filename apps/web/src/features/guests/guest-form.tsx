@@ -3,43 +3,14 @@ import { type SignupForm, signupFormSchema } from '@oo27/core/signups';
 import { Button } from '@oo27/ui/components/button';
 import { Checkbox } from '@oo27/ui/components/checkbox';
 import { DrawerFooter, DrawerHeader, DrawerTitle } from '@oo27/ui/components/drawer';
-import { Field, FieldError, FieldGroup, FieldLabel } from '@oo27/ui/components/field';
+import { FieldGroup, FieldLabel } from '@oo27/ui/components/field';
 import { Input } from '@oo27/ui/components/input';
 import { Textarea } from '@oo27/ui/components/textarea';
-import { type AnyFieldApi, useForm } from '@tanstack/react-form';
-import { type ReactNode, useId } from 'react';
+import { useForm } from '@tanstack/react-form';
+import { FormField } from '../admin/form-field.tsx';
 import { OptionSelect } from '../admin/option-select.tsx';
 import { statusOptions } from './guest-status.tsx';
 import { type Guest, useGuestMutations } from './queries.ts';
-
-function FormField(props: {
-  field: AnyFieldApi;
-  label: string;
-  children: (control: {
-    id: string;
-    name: string;
-    onBlur: () => void;
-    'aria-invalid': boolean;
-    'aria-describedby': string | undefined;
-  }) => ReactNode;
-}) {
-  const id = useId();
-  const { errors } = props.field.state.meta;
-  const invalid = errors.length > 0;
-  return (
-    <Field data-invalid={invalid}>
-      <FieldLabel htmlFor={id}>{props.label}</FieldLabel>
-      {props.children({
-        id,
-        name: props.field.name,
-        onBlur: props.field.handleBlur,
-        'aria-invalid': invalid,
-        'aria-describedby': invalid ? `${id}-error` : undefined,
-      })}
-      {invalid && <FieldError id={`${id}-error`} errors={errors} />}
-    </Field>
-  );
-}
 
 export function GuestForm({ guest, close }: { guest: Guest; close: () => void }) {
   const { update } = useGuestMutations();

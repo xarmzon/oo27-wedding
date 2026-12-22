@@ -7,6 +7,7 @@ import { useNavigate, useSearch } from '@tanstack/react-router';
 import type { RowSelectionState } from '@tanstack/react-table';
 import { CopyIcon, DownloadIcon } from 'lucide-react';
 import { useState } from 'react';
+import { Pages } from '../admin/pages.tsx';
 import { BulkActions } from './bulk-actions.tsx';
 import { type GuestDialog, GuestDialogs } from './dialogs.tsx';
 import { GuestCards } from './guest-cards.tsx';
@@ -41,6 +42,7 @@ export function GuestsPage() {
       <GuestFilters
         text={text}
         onText={setText}
+        onClear={clearFilters}
         search={search}
         cities={data?.cities ?? []}
         onChange={change}
@@ -80,9 +82,11 @@ export function GuestsPage() {
         ) : (
           <GuestTable guests={data.rows} search={search} onSort={change} {...shared} />
         ))}
-      {data && data.guests > SIGNUPS_PER_PAGE && (
-        <Pages page={search.page} guests={data.guests} go={(page) => change({ page })} />
-      )}
+      <Pages
+        page={search.page}
+        last={Math.ceil((data?.guests ?? 0) / SIGNUPS_PER_PAGE)}
+        go={(page) => change({ page })}
+      />
       <GuestDialogs dialog={dialog} close={() => setDialog(null)} isMobile={isMobile} />
     </div>
   );
@@ -108,26 +112,5 @@ function Empty({ search, clear }: { search: SignupSearch; clear: () => void }) {
       </p>
       {filtered && <Button onClick={clear}>Show everyone</Button>}
     </div>
-  );
-}
-
-function Pages(props: { page: number; guests: number; go: (page: number) => void }) {
-  const last = Math.ceil(props.guests / SIGNUPS_PER_PAGE);
-  return (
-    <nav aria-label="Pages" className="flex items-center justify-center gap-4">
-      <Button variant="outline" disabled={props.page <= 1} onClick={() => props.go(props.page - 1)}>
-        Previous
-      </Button>
-      <p>
-        Page {props.page} of {last}
-      </p>
-      <Button
-        variant="outline"
-        disabled={props.page >= last}
-        onClick={() => props.go(props.page + 1)}
-      >
-        Next
-      </Button>
-    </nav>
   );
 }
