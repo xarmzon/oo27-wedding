@@ -15,6 +15,8 @@ import { createServerFn } from '@tanstack/react-start';
 import { requireAdmin } from '../auth/require-admin.ts';
 import * as service from '../services/content.ts';
 
+const tooFew = () => new Error('The quiz would have too few questions');
+
 export const listContent = createServerFn()
   .middleware([requireAdmin])
   .handler(() => service.listContent(createDb(env.DB)));
@@ -36,14 +38,17 @@ export const reorderItems = createServerFn({ method: 'POST' })
 export const setVisible = createServerFn({ method: 'POST' })
   .middleware([requireAdmin])
   .validator(setVisibleSchema)
-  .handler(({ data, context }) => service.setVisible(createDb(env.DB), context.adminEmail, data));
+  .handler(async ({ data, context }) => {
+    if (!(await service.setVisible(createDb(env.DB), context.adminEmail, data))) throw tooFew();
+  });
 
 export const removeItem = createServerFn({ method: 'POST' })
   .middleware([requireAdmin])
   .validator(itemSchema)
-  .handler(({ data, context }) =>
-    service.removeItem(createDb(env.DB), context.adminEmail, data.kind, data.id),
-  );
+  .handler(async ({ data, context }) => {
+    const db = createDb(env.DB);
+    if (!(await service.removeItem(db, context.adminEmail, data.kind, data.id))) throw tooFew();
+  });
 
 export const restoreItem = createServerFn({ method: 'POST' })
   .middleware([requireAdmin])

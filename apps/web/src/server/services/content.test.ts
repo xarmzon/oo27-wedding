@@ -29,6 +29,9 @@ beforeAll(async () => {
 afterAll(() => close());
 beforeEach(async () => {
   await db.batch([
+    db.delete(schema.quizQuestions),
+    db.delete(schema.likelyQuestions),
+    db.delete(schema.predictions),
     db.delete(schema.storyMilestones),
     db.delete(schema.moments),
     db.delete(schema.squadMembers),
@@ -51,6 +54,9 @@ const forms = {
   travel: { tabKey: 'road', cityKey: '', icon: 'LA', title: 'Lagos', meta: '5 hrs', text: 'Go' },
   colours: { role: 'Guests', name: 'Blue', hexes: ['#B7D3EC'] },
   notes: { text: 'Laugh often', visible: true },
+  quiz: { question: 'Where?', options: ['Ilorin', 'Akure'], correctIndex: 1, feedback: 'Akure!' },
+  likely: { question: '…be late?' },
+  predictions: { question: 'The cake?', options: ['Vanilla', 'Chocolate', 'Red velvet'] },
 };
 const item = (kind: ListKind, id?: string, change = {}): SaveItem =>
   saveItemSchema.parse({ kind, id, form: { ...forms[kind], ...change } });
@@ -60,7 +66,8 @@ const withoutPhoto = (form: object) =>
 const rows = async (kind: ListKind) => (await listContent(db))[kind];
 const actions = async () => (await db.select().from(auditLog)).map(({ action }) => action);
 
-describe.each(listKinds)('%s', (kind) => {
+// The quiz refuses to go under one game's worth of questions. See games.test.ts.
+describe.each(listKinds.filter((kind) => kind !== 'quiz'))('%s', (kind) => {
   it('can be added, edited, moved, deleted and brought back', async () => {
     await saveItem(db, actor, item(kind));
     await saveItem(db, actor, item(kind));
@@ -174,6 +181,12 @@ it('accepts everything in the approved design', () => {
     })),
     ...seed.faq.map((form) => ({ kind: 'faq', form: { ...form, visible: true } })),
     ...seed.loveNotes.map((form) => ({ kind: 'notes', form: { ...form, visible: true } })),
+    ...seed.quiz.map((form) => ({
+      kind: 'quiz',
+      form: { ...form, correctIndex: form.options.indexOf(form.correct) },
+    })),
+    ...seed.likely.map((form) => ({ kind: 'likely', form })),
+    ...seed.predictions.map((form) => ({ kind: 'predictions', form })),
     ...seed.colours.map((form) => ({ kind: 'colours', form: { ...form, hexes: form.hex } })),
     ...seed.travel.flatMap(({ items }) =>
       items.map((form) => ({

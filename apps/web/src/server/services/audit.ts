@@ -12,7 +12,9 @@ type Entry = {
     | 'payment'
     | 'reorder'
     | 'hide'
-    | 'show';
+    | 'show'
+    | 'reveal'
+    | 'reset_votes';
   entity: string;
   entityId?: string;
   before?: unknown;

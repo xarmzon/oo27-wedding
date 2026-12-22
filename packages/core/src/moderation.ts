@@ -64,7 +64,7 @@ export function hasBannedTerm(text: string, terms: readonly string[]): boolean {
 }
 
 export function formatScore(game: Game, value: number): string {
-  if (game === 'quiz') return `${value} of 5`;
+  if (game === 'quiz') return `${value} right`;
   const unit = game === 'puzzle' ? 'move' : 'second';
   return `${value} ${unit}${value === 1 ? '' : 's'}`;
 }

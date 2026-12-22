@@ -111,7 +111,7 @@ export const quizQuestions = sqliteTable('quiz_questions', {
   options: text({ mode: 'json' }).$type<string[]>().notNull(),
   correctIndex: integer().notNull(),
   feedback: text().notNull(),
-  active: flag(true),
+  visible: integer('active', { mode: 'boolean' }).notNull().default(true),
   ...sortable,
   ...softDelete,
 });
@@ -119,7 +119,7 @@ export const quizQuestions = sqliteTable('quiz_questions', {
 export const likelyQuestions = sqliteTable('likely_questions', {
   ...base,
   question: text().notNull(),
-  active: flag(true),
+  visible: integer('active', { mode: 'boolean' }).notNull().default(true),
   ...sortable,
   ...softDelete,
 });
