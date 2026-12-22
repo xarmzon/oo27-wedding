@@ -43,23 +43,22 @@ The full plan is in [docs/PLAN.md](docs/PLAN.md).
 
 ## Tech stack
 
-| Part       | What we use                                                                                                                                                    |
-| ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| App        | [TanStack Start](https://tanstack.com/start) with TanStack Router and TanStack Query, on [React 19](https://react.dev)                                         |
-| Interface  | [Tailwind CSS 4](https://tailwindcss.com), [shadcn/ui](https://ui.shadcn.com) on Base UI, Lucide icons, self-hosted Inter                                      |
-| Language   | [TypeScript 6](https://www.typescriptlang.org) in strict mode, with [Zod 4](https://zod.dev) to check input                                                    |
-| Hosting    | One [Cloudflare Worker](https://developers.cloudflare.com/workers/) with static assets                                                                         |
-| Database   | [Cloudflare D1](https://developers.cloudflare.com/d1/) (SQLite) through [Drizzle ORM](https://orm.drizzle.team)                                                |
-| Photos     | [Cloudflare R2](https://developers.cloudflare.com/r2/), held inside the free 10 GB by a [storage budget](docs/STORAGE.md)                                      |
-| Admin lock | [Cloudflare Access](https://developers.cloudflare.com/cloudflare-one/access-controls/), checked again on the server with [jose](https://github.com/panva/jose) |
-| Security   | A strict content security policy, and Cloudflare rate limits for public forms                                                                                  |
-| Build      | [Vite 8](https://vite.dev), Cloudflare’s `cf` CLI and [pnpm](https://pnpm.io) workspaces                                                                       |
-| Tests      | [Vitest](https://vitest.dev), [Playwright](https://playwright.dev) and [Lighthouse CI](https://github.com/GoogleChrome/lighthouse-ci)                          |
-| Quality    | [Biome](https://biomejs.dev) for formatting and linting, [Husky](https://typicode.github.io/husky/) for git hooks, GitHub Actions for CI                       |
-| Deploys    | [Workers Builds](https://developers.cloudflare.com/workers/ci-cd/builds/), with a preview for every branch                                                     |
+| Part       | What we use                                                                                                                                                                                              |
+| ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| App        | [TanStack Start](https://tanstack.com/start) with TanStack Router, Query, Form and Table, on [React 19](https://react.dev)                                                                               |
+| Interface  | [Tailwind CSS 4](https://tailwindcss.com), [shadcn/ui](https://ui.shadcn.com) on Base UI, Lucide icons, self-hosted Inter                                                                                |
+| Language   | [TypeScript 6](https://www.typescriptlang.org) in strict mode, with [Zod 4](https://zod.dev) to check input                                                                                              |
+| Hosting    | One [Cloudflare Worker](https://developers.cloudflare.com/workers/) with static assets                                                                                                                   |
+| Database   | [Cloudflare D1](https://developers.cloudflare.com/d1/) (SQLite) through [Drizzle ORM](https://orm.drizzle.team)                                                                                          |
+| Photos     | [Cloudflare R2](https://developers.cloudflare.com/r2/), held inside the free 10 GB by a [storage budget](docs/STORAGE.md), and resized by [Cloudflare Images](https://developers.cloudflare.com/images/) |
+| Admin lock | [Cloudflare Access](https://developers.cloudflare.com/cloudflare-one/access-controls/), checked again on the server with [jose](https://github.com/panva/jose)                                           |
+| Security   | A strict content security policy, and Cloudflare rate limits for public forms                                                                                                                            |
+| Build      | [Vite 8](https://vite.dev), Cloudflare’s `cf` CLI and [pnpm](https://pnpm.io) workspaces                                                                                                                 |
+| Tests      | [Vitest](https://vitest.dev), [Playwright](https://playwright.dev) and [Lighthouse CI](https://github.com/GoogleChrome/lighthouse-ci)                                                                    |
+| Quality    | [Biome](https://biomejs.dev) for formatting and linting, [Husky](https://typicode.github.io/husky/) for git hooks, GitHub Actions for CI                                                                 |
+| Deploys    | [Workers Builds](https://developers.cloudflare.com/workers/ci-cd/builds/), with a preview for every branch                                                                                               |
 
-Coming with the features that need them: TanStack Form and TanStack Table in the admin, Cloudflare Images for resizing
-photos, and Turnstile against spam on public forms.
+Coming with the feature that needs it: Turnstile against spam on public forms.
 
 ## Get started
 

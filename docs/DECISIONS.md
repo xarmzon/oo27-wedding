@@ -44,7 +44,10 @@ targets stay the same.
 | Merging songs counts each voter once, and approves the song if any of them was approved | Adding the totals would count someone who voted for both twice. |
 | Moderation has a Rules tab, and no Guest photos tab yet | It keeps the approval setting and banned words one tap away. Guest uploads arrive in Phase 8. |
 | Content is loaded in one request for the whole section | It is under a hundred short rows, and the overview counts the placeholders in all of them. |
-| Photos and their checklist come after the text, on their own branch | They need the whole upload system from STORAGE.md. |
+| Photos are resized by the Images binding in the Worker, not `/cdn-cgi/image` | It works the same on the live site, on previews and locally, and the Worker can refuse a photo of a locked memory. |
+| A file nothing points to is deleted by the nightly job, not when it is replaced | Undo and the published site may still need it. It goes a day later, and if it was ever published, only after a later publish. |
+| The main photo is the `heroPhoto` setting | There is only one, so it doesn't need a table. The share image comes with Settings. |
+| Every photo needs a description | Guests who can't see it hear the description instead. |
 | A setting that is null in `seed.json` has no row | A missing setting and an empty one mean the same. |
 | `ACCESS_AUD` is in `cloudflare.config.ts`, not a secret | It shows up in the login address anyway, and a value in the config reaches every preview. Only `ADMIN_EMAILS` stays secret. |
 | One Access application covers `/admin` on the live site and every preview | Previews share one database, so the same people may open them. |
