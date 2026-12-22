@@ -34,6 +34,7 @@ targets stay the same.
 | Content tables have `deletedAt` too, not only guest data | ADMIN.md asks for Undo on every delete. |
 | Fixed choices, such as order status, are checked by zod and TypeScript, not by the database | SQLite can't change a check without rebuilding the table. |
 | Production gets the seeded content but never sample guests | It would otherwise start empty. DATA.md only covers local and preview. |
+| Nigerian phone numbers are checked in full, others only for a possible length | A strict check turned away valid-length numbers from abroad. |
 | Sample guests use +44 7700 900000 to 900999 | Those numbers are reserved for fiction, so nobody real gets a message. |
 | A setting that is null in `seed.json` has no row | A missing setting and an empty one mean the same. |
 | `ACCESS_AUD` is in `cloudflare.config.ts`, not a secret | It shows up in the login address anyway, and a value in the config reaches every preview. Only `ADMIN_EMAILS` stays secret. |
