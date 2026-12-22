@@ -1,6 +1,7 @@
 import {
   Sidebar,
   SidebarContent,
+  SidebarFooter,
   SidebarGroup,
   SidebarGroupContent,
   SidebarGroupLabel,
@@ -11,6 +12,8 @@ import {
   useSidebar,
 } from '@oo27/ui/components/sidebar';
 import { Link } from '@tanstack/react-router';
+import { ExternalLinkIcon } from 'lucide-react';
+import logo from '@/assets/oo27-plum.webp';
 import { type NavItem, navGroups } from './nav.ts';
 
 export function AdminSidebar({ current }: { current: NavItem }) {
@@ -18,10 +21,16 @@ export function AdminSidebar({ current }: { current: NavItem }) {
 
   return (
     <Sidebar collapsible="icon">
-      <SidebarHeader className="h-16 justify-center border-b px-4 group-data-[collapsible=icon]:px-0">
-        <p className="truncate font-bold text-lg tracking-tight group-data-[collapsible=icon]:text-center group-data-[collapsible=icon]:text-sm">
-          O & O
-        </p>
+      <SidebarHeader className="h-16 justify-center border-b px-4 group-data-[collapsible=icon]:px-1">
+        <Link to="/admin" onClick={() => setOpenMobile(false)} className="w-fit rounded-md">
+          <img
+            src={logo}
+            alt="O & O 2027, go to the dashboard"
+            width={84}
+            height={54}
+            className="h-auto w-21 max-w-full"
+          />
+        </Link>
       </SidebarHeader>
       <SidebarContent>
         <nav aria-label="Admin sections">
@@ -55,6 +64,20 @@ export function AdminSidebar({ current }: { current: NavItem }) {
           ))}
         </nav>
       </SidebarContent>
+      <SidebarFooter className="border-t">
+        <SidebarMenu>
+          <SidebarMenuItem>
+            <SidebarMenuButton
+              tooltip="View site"
+              className="h-11 hover:bg-sidebar-accent/50"
+              render={<a href="/" target="_blank" rel="noreferrer" aria-label="View site" />}
+            >
+              <ExternalLinkIcon />
+              <span>View site</span>
+            </SidebarMenuButton>
+          </SidebarMenuItem>
+        </SidebarMenu>
+      </SidebarFooter>
     </Sidebar>
   );
 }
