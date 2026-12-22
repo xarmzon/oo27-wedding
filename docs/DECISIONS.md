@@ -36,6 +36,8 @@ targets stay the same.
 | Production gets the seeded content but never sample guests | It would otherwise start empty. DATA.md only covers local and preview. |
 | Sample guests use +44 7700 900000 to 900999 | Those numbers are reserved for fiction, so nobody real gets a message. |
 | A setting that is null in `seed.json` has no row | A missing setting and an empty one mean the same. |
+| `ACCESS_AUD` is in `cloudflare.config.ts`, not a secret | It shows up in the login address anyway, and a value in the config reaches every preview. Only `ADMIN_EMAILS` stays secret. |
+| One Access application covers `/admin` on the live site and every preview | Previews share one database, so the same people may open them. |
 | The seed file's "check Yoruba" and "confirm" notes are not stored | They are reminders for the couple. The admin shows them as help text. |
 
 ## Open questions for the couple

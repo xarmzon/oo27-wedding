@@ -4,13 +4,11 @@ import { getRequest } from '@tanstack/react-start/server';
 import { createRemoteJWKSet, type JWTVerifyGetKey } from 'jose';
 import { devAdminEmail, verifyAdmin } from './verify-admin.ts';
 
-/** Set on Cloudflare once Access exists. Until then they are missing, and everyone is refused. */
-type AccessEnv = {
-  ACCESS_TEAM_DOMAIN?: string;
-  ACCESS_AUD?: string;
-  ADMIN_EMAILS?: string;
-  DEV_ADMIN_EMAIL?: string;
-};
+/**
+ * ADMIN_EMAILS is a secret on Cloudflare only, and DEV_ADMIN_EMAIL is local only. Without either,
+ * everyone is refused. (`typeof env` here would pull the server-only import into the browser build.)
+ */
+type AdminEnv = Cloudflare.Env & { ADMIN_EMAILS?: string; DEV_ADMIN_EMAIL?: string };
 
 const keySets = new Map<string, JWTVerifyGetKey>();
 
@@ -29,7 +27,7 @@ function accessKeys(teamDomain: string): JWTVerifyGetKey {
  * login page in front of /admin doesn't protect them.
  */
 export const requireAdmin = createMiddleware({ type: 'function' }).server(async ({ next }) => {
-  const config = env as AccessEnv;
+  const config = env as AdminEnv;
 
   const devEmail = devAdminEmail(import.meta.env.DEV, config.DEV_ADMIN_EMAIL);
   if (devEmail) return next({ context: { adminEmail: devEmail } });

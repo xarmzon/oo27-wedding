@@ -6,22 +6,33 @@ Two locks protect the admin:
 2. **`requireAdmin`** checks that sign-in again inside every admin server function. Those requests don't go to `/admin`,
    so the login page alone would leave them open.
 
-Until the settings below exist, `requireAdmin` refuses everyone.
+If a setting below is missing, `requireAdmin` refuses everyone.
 
-## Set it up on Cloudflare
+## What is set up on Cloudflare
 
-1. In **Zero Trust → Access → Applications**, add a self-hosted application for `/admin*` on the site's hostname.
-2. Add a policy that allows the admins' email addresses, with **One-time PIN** as the login method.
-3. Give the Worker these values:
+- **Zero Trust → Access → Applications → O & O wedding admin** covers `/admin` on the live site and on every preview.
+  Its policy lists the admins' email addresses. A sign-in lasts seven days.
+- The Worker has these values:
 
-| Name | Value |
-|---|---|
-| `ACCESS_TEAM_DOMAIN` | `https://<team>.cloudflareaccess.com`, with no slash at the end |
-| `ACCESS_AUD` | The application's AUD tag |
-| `ADMIN_EMAILS` | The same email addresses, separated by commas |
+| Name | Where it is set | Value |
+|---|---|---|
+| `ACCESS_TEAM_DOMAIN` | `cloudflare.config.ts` | `https://<team>.cloudflareaccess.com`, with no slash at the end |
+| `ACCESS_AUD` | `cloudflare.config.ts` | The application's AUD tag |
+| `ADMIN_EMAILS` | Secret, for production and for the Previews Base | The same email addresses, separated by commas |
 
-To add or remove an admin, change both the Access policy and `ADMIN_EMAILS`. Never put the addresses in this repository:
-it is public.
+Deploys keep the secret. A preview copies it when it is first created, so a change reaches new previews only.
+
+## Add or remove an admin
+
+1. Edit the policy on the Access application.
+2. Change `ADMIN_EMAILS` under **Workers → oo27-wedding → Settings**, for both **Production** and **Previews Base**.
+
+Never put the addresses in this repository: it is public.
+
+## Move to another domain
+
+Add `<domain>/admin` to the Access application **before** the domain goes live. If the team name changes, update
+`ACCESS_TEAM_DOMAIN` too.
 
 ## On your own machine
 

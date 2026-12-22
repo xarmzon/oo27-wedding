@@ -15,7 +15,7 @@ Vars and secrets (`.dev.vars` locally, dashboard/`wrangler secret` in prod):
 |---|---|---|
 | `SITE_URL` | var | canonical origin, e.g. `https://[domain]` |
 | `ACCESS_TEAM_DOMAIN` | var | `https://<team>.cloudflareaccess.com` |
-| `ACCESS_AUD` | secret | Access application AUD tag |
+| `ACCESS_AUD` | var | Access application AUD tag |
 | `ADMIN_EMAILS` | secret | comma list. A second check on top of the Access policy |
 | `TURNSTILE_SECRET` / `VITE_TURNSTILE_SITE_KEY` | secret / public var | |
 | `HASH_SALT` | secret | HMAC salt for voter/device hashes and IP hashes |
