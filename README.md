@@ -57,19 +57,31 @@ The admin is at `/admin`. To check that the database and photo storage respond, 
 
 ## Commands
 
-| Command                                      | What it does                                                          |
-| -------------------------------------------- | --------------------------------------------------------------------- |
-| `pnpm dev`                                   | Runs the site locally in the Workers runtime                          |
-| `pnpm build`                                 | Builds for production and prerenders the public pages                 |
-| `pnpm preview`                               | Serves the last build at http://localhost:4173                        |
-| `pnpm typecheck` · `pnpm lint` · `pnpm test` | Types, Biome and unit tests                                           |
-| `pnpm check`                                 | Types, lint, unit tests and the build, as the pre-push hook runs them |
-| `pnpm format`                                | Fixes formatting and simple lint problems                             |
-| `pnpm test:e2e`                              | Browser tests on desktop and phone. Build first                       |
-| `pnpm lhci`                                  | Lighthouse on the mobile preset. Build first                          |
-| `pnpm db:generate`                           | Creates a migration from the Drizzle schema                           |
-| `pnpm db:migrate:local`                      | Applies migrations to the local database                              |
-| `pnpm cf-typegen`                            | Regenerates types after a change to `cloudflare.config.ts`            |
+| Command                                            | What it does                                                          |
+| -------------------------------------------------- | --------------------------------------------------------------------- |
+| `pnpm dev`                                         | Runs the site locally in the Workers runtime                          |
+| `pnpm build`                                       | Builds for production and prerenders the public pages                 |
+| `pnpm preview`                                     | Serves the last build at http://localhost:4173                        |
+| `pnpm typecheck` · `pnpm lint` · `pnpm test`       | Types, Biome and unit tests                                           |
+| `pnpm check`                                       | Types, lint, unit tests and the build, as the pre-push hook runs them |
+| `pnpm format`                                      | Fixes formatting and simple lint problems                             |
+| `pnpm test:e2e`                                    | Browser tests on desktop and phone. Build first                       |
+| `pnpm lhci`                                        | Lighthouse on the mobile preset. Build first                          |
+| `pnpm db:generate`                                 | Creates a migration from the Drizzle schema                           |
+| `pnpm db:migrate:local`                            | Applies migrations to the local database                              |
+| `pnpm db:migrate:preview` · `pnpm db:migrate:prod` | Applies migrations on Cloudflare. Needs `cf auth login`               |
+| `pnpm cf-typegen`                                  | Regenerates types after a change to `cloudflare.config.ts`            |
+
+## Deploys
+
+The site is at https://oo27-wedding.xarmzon.workers.dev until it has its own domain.
+
+- **Merging to `main`** deploys the live site through Cloudflare Workers Builds.
+- **Pushing any other branch** deploys a preview at its own address, with the preview database and photo storage. All
+  previews share that data.
+
+Database migrations don't run on deploy. After merging a change that adds one, run `pnpm db:migrate:prod`. For a preview,
+run `pnpm db:migrate:preview`.
 
 ## Find your way around
 
