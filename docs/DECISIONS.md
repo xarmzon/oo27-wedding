@@ -9,7 +9,7 @@ Choices made while building, newest phase last. Specs live in the other files in
 | Cloudflare's `cf` CLI 1.x with `cloudflare.config.ts`, and no Wrangler file | CLAUDE.md prefers `cf` when it is available, and it supports TanStack Start through the Vite plugin. |
 | One Worker, `oo27-wedding`. Production uses `oo27-prod` and `oo27-media`; Worker Previews use `oo27-preview` and `oo27-media-preview` | Previews replace a second "preview environment" Worker. The switch is `isPreview` in `cloudflare.config.ts`. |
 | Local D1 uses a made-up ID | `cf d1 migrations` finds databases by ID only. The ID exists on no Cloudflare account. |
-| shadcn in monorepo mode, in `packages/ui`, Radix base, Nova style | shadcn supports TanStack Start monorepos, so the package stays. |
+| shadcn in monorepo mode, in `packages/ui`, Base UI, Nova style | shadcn supports TanStack Start monorepos, so the package stays. Base UI is shadcn’s default; we moved from Radix while only the button used it. |
 | No Turborepo | pnpm's own workspace commands are enough for four packages. |
 | TypeScript 6 | It is the version shadcn's current Start template uses. |
 | Prerendered pages allow their inline scripts by hash; Worker responses use a nonce | Static files never run the Worker, so they can't have a fresh nonce. `vite/static-headers.ts` writes the hashes at build time. |
