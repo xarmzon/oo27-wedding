@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Invite</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;-webkit-font-smoothing:antialiased}
+a{color:#FFFFFF}a:hover{color:#FFFFFF}
+</style>
+</helmet>
+<div style="position: relative; width: 390px; height: 844px; overflow: hidden; background: #4A1A33; font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Inter', system-ui, sans-serif; color: #FFFFFF; letter-spacing: -0.01em">
+<img src="../assets/couple-green.jpg" alt="Oluwasayofunmi and Oluwakayode in matching green" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 52% 0%">
+
+<img src="../assets/bouquet-watercolour.webp" alt="" aria-hidden="true" style="position: absolute; left: -18px; top: -14px; width: 120px; height: auto; pointer-events: none"><img src="../assets/bouquet-watercolour.webp" alt="" aria-hidden="true" style="position: absolute; right: -18px; top: -14px; width: 120px; height: auto; transform: scaleX(-1); pointer-events: none"><div style="position: absolute; left: 12px; right: 12px; bottom: 12px; background: rgba(74,26,51,0.78); backdrop-filter: blur(30px) saturate(160%); -webkit-backdrop-filter: blur(30px) saturate(160%); border: 1px solid rgba(255,255,255,0.12); border-radius: 32px; padding: 26px 22px 22px; display: flex; flex-direction: column; gap: 16px">
+<div>
+<img src="../assets/divider-light.svg" alt="" aria-hidden="true" style="display: block; width: 150px; height: auto; margin: -6px 0 6px -10px"><p style="margin: 0; font-size: 15px; font-weight: 600; color: #F6DFE9">Save the date</p>
+<h1 style="margin: 6px 0 0; font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Inter', sans-serif; font-size: 40px; font-weight: 700; letter-spacing: -0.04em; line-height: 1.05">Sayo &amp; Kayode</h1>
+<p style="margin: 8px 0 0; font-size: 15px; line-height: 1.4; color: #F6DFE9">Oluwasayofunmi &amp; Oluwakayode are getting married.</p>
+</div>
+<div style="display: flex; flex-direction: column; gap: 10px; font-size: 15px">
+<p style="margin: 0; display: flex; gap: 10px; align-items: center"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15" rx="3"></rect><path d="M3.5 10h17M8 3v4M16 3v4"></path></svg>Saturday, 26 June 2027 · 10:00 AM</p>
+<p style="margin: 0; display: flex; gap: 10px; align-items: center"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"></path><circle cx="12" cy="9.5" r="2.5"></circle></svg>Akure, Ondo State</p>
+</div>
+
+<a href="Main.dc.html" style="display: block; text-align: center; background: #D8BE93; color: #4A1A33; text-decoration: none; font-size: 17px; font-weight: 600; padding: 15px; border-radius: 16px">See our story</a>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#4A1A33","options":["#4A1A33","#8A3D63","#5B4A8B","#2A2340"]},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { pick: null }; }
+  renderVals() {
+    const accent = this.props.accent ?? '#4A1A33';
+    const p = this.state.pick;
+    const st = (on) => on ? 'background: #D8BE93; color: #4A1A33;' : 'background: rgba(255,255,255,0.14); color: #FFFFFF;';
+    return {
+      goingOn: p === 'going', maybeOn: p === 'maybe', noOn: p === 'no',
+      goingStyle: st(p === 'going'), maybeStyle: st(p === 'maybe'), noStyle: st(p === 'no'),
+      pickGoing: () => this.setState({ pick: 'going' }),
+      pickMaybe: () => this.setState({ pick: 'maybe' }),
+      pickNo: () => this.setState({ pick: 'no' })
+    };
+  }
+}
+</script>
+</body>
+</html>

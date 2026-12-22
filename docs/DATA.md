@@ -1,0 +1,127 @@
+# Data, API and content pipeline
+
+## Cloudflare resources
+
+| Binding | Type | Notes |
+|---|---|---|
+| `DB` | D1 | `oo27-prod`, plus `oo27-preview` for the preview environment and local dev |
+| `MEDIA` | R2 | `oo27-media`, plus `oo27-media-preview`. Private bucket, served only through the Worker |
+| `RL_PUBLIC` | Rate Limiting | e.g. 10 writes / 60 s per key on public endpoints |
+| `ASSETS` | Static Assets | prerendered pages and the client build |
+
+Vars and secrets (`.dev.vars` locally, dashboard/`wrangler secret` in prod):
+
+| Name | Kind | Purpose |
+|---|---|---|
+| `SITE_URL` | var | canonical origin, e.g. `https://[domain]` |
+| `ACCESS_TEAM_DOMAIN` | var | `https://<team>.cloudflareaccess.com` |
+| `ACCESS_AUD` | secret | Access application AUD tag |
+| `ADMIN_EMAILS` | secret | comma list. A second check on top of the Access policy |
+| `TURNSTILE_SECRET` / `VITE_TURNSTILE_SITE_KEY` | secret / public var | |
+| `HASH_SALT` | secret | HMAC salt for voter/device hashes and IP hashes |
+| `BUILD_TOKEN` | secret | lets the build pull the content snapshot |
+| `DEPLOY_HOOK_URL` | secret | Workers Builds deploy hook, used by the admin **Publish** button |
+| `CF_API_TOKEN` + `CF_ACCOUNT_ID` | secret (optional) | read build status for the Publish page |
+| `DEV_ADMIN_EMAIL` | `.dev.vars` only | auth bypass when `import.meta.env.DEV` is true. Never set in prod |
+
+## Schema (Drizzle → D1)
+
+Every table has `id` (text, ULID), `createdAt`, `updatedAt`. Soft-delete via `deletedAt` where user data is involved.
+Write it in `packages/db/src/schema/*.ts`. Indexes are noted per table.
+
+**Settings and content (admin-authored, published via snapshot)**
+
+| Table | Columns |
+|---|---|
+| `settings` | `key` (pk), `value` (json), `updatedBy`. Keys follow `seed.settings` (weddingDateTime, venue, venueVisible, invitationReleased, liveStreamUrl, liveStreamOpensAt, guestUploadsOpenAt, asoEbiDeadline, goingCountOffset, bank{…,visible}, shareText, secretMessage, seo{title,description,ogImageKey}, moderation{wishes:'pre'\|'post', songs:'pre'\|'post'}) |
+| `story_milestones` | eyebrow, title, text, imageKey, imageAlt, sort |
+| `memories` | n (1–6, unique), title, text, imageKey, imageAlt, unlockAt |
+| `moments` | caption, imageKey, imageAlt, sort |
+| `squad_members` | role, name, line, imageKey, imageAlt, sort, visible |
+| `faqs` | question, answer (plain text + links), sort, visible |
+| `travel_tabs` | key (`road`\|`air`\|`stay`\|`around`), label, tip, sort |
+| `travel_items` | tabKey, cityKey (matches a sign-up "coming from" option, nullable), icon, title, meta, text, sort |
+| `colours` | role, name, hexes (json array), sort |
+| `love_notes` | text, sort, visible |
+| `quiz_questions` | question, options (json, 2–4), correctIndex, feedback, active, sort |
+| `likely_questions` | question, active, sort |
+| `predictions` | question, options (json), answerIndex (nullable), revealed (bool), sort |
+| `aso_packages` | name, description, priceKobo, swatches (json), yardsPerUnit (nullable), stockLimit (nullable), active, sort |
+| `puzzle_images` | slot (1–3), imageKey, imageAlt |
+
+**Guest submissions (live, never in the snapshot)**
+
+| Table | Columns | Index |
+|---|---|---|
+| `signups` | name, phoneE164 (nullable), partySize (1–6), fromCity, whatsappOptIn, status (`interested`\|`invited`\|`confirmed`\|`declined`), adminNote, ipHash, deletedAt | phoneE164, createdAt, fromCity |
+| `aso_orders` | signupId (nullable), name, phoneE164, packageId, qty, unitPriceKobo (copied at order time), totalKobo, status (`reserved`\|`paid`\|`ready`\|`collected`\|`cancelled`), amountPaidKobo, paymentRef, paidAt, adminNote, deletedAt | status, packageId |
+| `wishes` | name, message (≤ 280), status (`pending`\|`approved`\|`hidden`), flagged (bool), ipHash | status, createdAt |
+| `songs` | title, artist, suggestedBy, status, votes (denormalised count) | status, votes |
+| `song_votes` | songId, voterHash (unique pair) | |
+| `likely_votes` | questionId, choice (0 = Sayo, 1 = Kayode), voterHash (unique pair) | |
+| `prediction_votes` | predictionId, optionIndex, voterHash (unique pair) | |
+| `scores` | game (`quiz`\|`puzzle`\|`memory`), nickname, value (int), better (`high`\|`low`), voterHash, hidden | game + value |
+| `guest_uploads` | imageKey, uploaderName, status (`pending`\|`approved`\|`hidden`), sizeBytes, contentType | status |
+
+**System**
+
+| Table | Columns |
+|---|---|
+| `audit_log` | actorEmail, action, entity, entityId, before (json), after (json). Every admin write appends one row |
+| `publish_log` | actorEmail, triggeredAt, buildId (nullable), status, note |
+| `banned_terms` | term. Auto-flags wishes, songs and nicknames |
+
+`voterHash = HMAC_SHA256(HASH_SALT, ip + ua + date-bucket)`, used to de-duplicate votes. Store no raw IPs.
+
+## Server functions (admin)
+
+All admin functions go through `requireAdmin` middleware. It reads the Access JWT from the `Cf-Access-Jwt-Assertion` header or the `CF_Authorization` cookie, verifies it with `jose` against `${ACCESS_TEAM_DOMAIN}/cdn-cgi/access/certs`, checks `aud === ACCESS_AUD` and that the email is in `ADMIN_EMAILS`, and puts `adminEmail` on the context. This matters because server-function requests don't go to `/admin/*` paths, so Access alone doesn't cover them.
+
+Naming: `admin.<feature>.<verb>`. One file per feature in `apps/web/src/server/admin/`.
+
+- `dashboard.get` → KPIs, time series, breakdowns (one aggregated query set)
+- `signups.list({ q, city, optIn, status, cursor, limit })`, `signups.update`, `signups.remove`, `signups.export` (CSV), `signups.whatsappNumbers`
+- `asoOrders.list/update/recordPayment/remove/export`, `asoPackages.list/create/update/reorder/remove`, `aso.summary`
+- `moderation.list({ kind: 'wishes'|'songs'|'scores'|'uploads', status })`, `moderation.setStatus({ kind, ids, status })`, `moderation.bulk`
+- `content.<entity>.list/create/update/reorder/remove` for milestones, memories, moments, squad, faqs, travel tabs and items, colours, love notes, puzzle images
+- `games.quiz.*`, `games.likely.*` (+ `resetVotes`), `games.predictions.*` (+ `setAnswer`, `reveal`)
+- `settings.get/update` (zod schema per key)
+- `media.upload({ file, purpose })`: images only (jpeg, png, webp, avif), max 10 MB, stored at `content/<purpose>/<ulid>.<ext>`, returns `{ key, width, height }`. `media.remove`
+- `publish.status`, `publish.trigger` (POST `DEPLOY_HOOK_URL`, insert into `publish_log`), `publish.changesSince` (audit rows since the last publish)
+- `audit.list({ entity, actor, cursor })`
+- `data.exportAll` (JSON of every table), `data.purgeSamples` (removes rows seeded as samples, guarded by typed confirmation)
+
+## Public API (contracts fixed in Phase 1, built in later phases)
+
+Server functions or `/api/*` server routes. Every write: zod → Turnstile verify → rate limit (`RL_PUBLIC` keyed by ipHash) → banned-terms flag → insert.
+
+| Endpoint | Returns / does |
+|---|---|
+| `public.live()` | going count (Σ partySize of active signups + offset), unlocked memory numbers, liveStream {open, url}, uploads {open}, invitationReleased, server time |
+| `public.signup.create` | name, phone?, partySize, fromCity, whatsappOptIn, turnstile → `{ id }` |
+| `public.aso.create` | packageId, qty, name, phone, turnstile → `{ id, totalKobo }`. Rejects after deadline or when stock is exhausted |
+| `public.wishes.list` / `.create` | approved wishes (paged) / create pending or approved, per the moderation setting |
+| `public.songs.list` / `.create` / `.vote` | |
+| `public.likely.vote` / `.results` | |
+| `public.predictions.vote` / `.results` | results hidden until `revealed` |
+| `public.scores.submit` / `.top({ game, limit: 10 })` | server clamps values (quiz 0–5, puzzle ≥ 8 moves, memory ≥ 10 s) and limits to 1 submit per game per voterHash per minute |
+| `GET /media/<key>` | streams from R2 with `Cache-Control: public, max-age=31536000, immutable`. Memory images return 404 before their `unlockAt` |
+| `public.uploads.create` | wedding day onwards only, image ≤ 15 MB, status pending |
+
+## Content snapshot (how prerendering gets admin content)
+
+Public pages are prerendered at build time, so admin-authored content reaches them through a **snapshot**:
+
+1. `GET /api/content/snapshot` (header `x-build-token: BUILD_TOKEN`) returns all published content tables and the public settings as one JSON document. Bank details are included only when `bank.visible` is true.
+2. `pnpm content:pull` (run before `vite build`) fetches it from `SITE_URL` and writes `apps/web/src/content/snapshot.json`. If that fails (first deploy, offline), it falls back to `src/content/fallback.json`, which is generated from `docs/seed/seed.json`.
+3. Route loaders import the snapshot. The prerendered HTML holds all text (good for SEO).
+4. Live, per-visitor data (`public.live`, leaderboards, wishes, songs, votes) is fetched on the client with TanStack Query after hydration. Placeholders reserve their height (no CLS).
+5. Admin **Publish** → deploy hook → Workers Builds runs `pnpm content:pull && pnpm build` → deploy. Typical turnaround: a couple of minutes. The admin shows "Unpublished changes: N" from the audit log.
+
+Workers Builds build command: `pnpm install --frozen-lockfile && pnpm content:pull && pnpm build`. Set `SITE_URL` and `BUILD_TOKEN` as build variables.
+
+## Backups and privacy
+
+- D1 Time Travel gives point-in-time restore (check the current retention window in the docs). Admin `data.exportAll` lets the couple keep their own copy.
+- Phone numbers and order details are visible only in the admin. Public lists show names and messages only.
+- After the wedding, offer a one-click "anonymise guest data" (clear phones and IP hashes) in Settings → Danger zone.
