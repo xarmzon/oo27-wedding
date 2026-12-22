@@ -1,7 +1,8 @@
+import { type Photo, photoUrl, UPLOADING } from '@oo27/core/photos';
 import { Field as FormField, useSelector } from '@tanstack/react-form';
 import { cn } from 'cn';
-import { PlusIcon, XIcon } from 'lucide-react';
-import type * as React from 'react';
+import { ImagePlusIcon, PlusIcon, XIcon } from 'lucide-react';
+import * as React from 'react';
 import {
   fieldContext,
   useFieldContext,
@@ -255,6 +256,142 @@ export function SwitchField({ label }: { label: string }) {
       {label}
       <Switch checked={field.state.value} onCheckedChange={field.handleChange} />
     </FieldLabel>
+  );
+}
+
+function PhotoError() {
+  const errors = useFieldError();
+  return errors && <FieldError errors={errors} />;
+}
+
+type PhotoFieldProps = {
+  label: string;
+  description?: string;
+  /** Resolves to the stored photo's key. The message of an error it throws is shown as it is. */
+  upload: (file: File) => Promise<string>;
+};
+
+/** Holds a `Photo`: the key of the stored file, and its description. */
+export function PhotoField({ label, description, upload }: PhotoFieldProps) {
+  const { name, form, state, handleChange } = useFieldContext<Photo>();
+  const { key } = state.value;
+  const [local, setLocal] = React.useState<string | null>(null);
+  const [problem, setProblem] = React.useState<string | null>(null);
+  const [isOver, setIsOver] = React.useState(false);
+  const uploading = key === UPLOADING;
+  const shown = local ?? (key && !uploading ? photoUrl(key, 480) : null);
+
+  React.useEffect(() => () => URL.revokeObjectURL(local ?? ''), [local]);
+
+  const setKey = (next: string) => handleChange((photo) => ({ ...photo, key: next }));
+  const choose = async (file: File | undefined) => {
+    if (!file || uploading) return;
+    setProblem(null);
+    setLocal(URL.createObjectURL(file));
+    setKey(UPLOADING);
+    try {
+      setKey(await upload(file));
+    } catch (error) {
+      setKey(key);
+      setLocal(null);
+      setProblem(error instanceof Error ? error.message : 'That didn’t upload. Try again.');
+    }
+  };
+
+  return (
+    <fieldset className="grid gap-3">
+      <legend className="mb-2 font-medium text-sm">{label}</legend>
+      {description && <FieldDescription>{description}</FieldDescription>}
+      <label
+        className={cn(
+          'relative grid min-h-32 cursor-pointer place-items-center overflow-hidden rounded-xl border border-dashed bg-background text-center transition-colors hover:border-primary/50 has-focus-visible:border-ring has-focus-visible:ring-3 has-focus-visible:ring-ring/50',
+          isOver && 'border-primary bg-secondary',
+          uploading && 'cursor-wait',
+        )}
+        onDragOver={(event) => {
+          event.preventDefault();
+          setIsOver(true);
+        }}
+        onDragLeave={() => setIsOver(false)}
+        onDrop={(event) => {
+          event.preventDefault();
+          setIsOver(false);
+          choose(event.dataTransfer.files[0]);
+        }}
+      >
+        <input
+          type="file"
+          accept="image/*"
+          className="sr-only"
+          aria-label={shown ? `Replace ${label.toLowerCase()}` : `Add ${label.toLowerCase()}`}
+          disabled={uploading}
+          onChange={(event) => {
+            choose(event.target.files?.[0]);
+            event.target.value = '';
+          }}
+        />
+        {shown ? (
+          <>
+            <img
+              src={shown}
+              alt=""
+              className={cn(
+                'max-h-44 w-full object-contain md:max-h-64',
+                uploading && 'opacity-50',
+              )}
+            />
+            <span className="absolute bottom-2 rounded-full bg-card/95 px-3 py-1 font-medium text-sm shadow-sm">
+              {uploading ? 'Uploading…' : 'Tap to replace'}
+            </span>
+          </>
+        ) : (
+          <span className="grid justify-items-center gap-1 p-6 text-sm">
+            <ImagePlusIcon className="size-6 text-muted-foreground" aria-hidden />
+            <span className="font-medium">Choose a photo</span>
+            <span className="hidden text-muted-foreground md:block">or drop one here</span>
+          </span>
+        )}
+      </label>
+      <span className="sr-only" role="status">
+        {uploading && 'Uploading the photo'}
+      </span>
+      {problem && <FieldError>{problem}</FieldError>}
+      <FormField form={form} name={`${name}.key`}>
+        {(field) => (
+          <fieldContext.Provider value={field}>
+            <PhotoError />
+          </fieldContext.Provider>
+        )}
+      </FormField>
+      {key && (
+        <>
+          <FormField form={form} name={`${name}.alt`}>
+            {(field) => (
+              <fieldContext.Provider value={field}>
+                <TextField
+                  label="Describe the photo"
+                  required
+                  description="For guests who can’t see it, such as “Sayo and Kayode laughing by a lake”."
+                />
+              </fieldContext.Provider>
+            )}
+          </FormField>
+          {!uploading && (
+            <Button
+              variant="outline"
+              className="w-fit"
+              onClick={() => {
+                setLocal(null);
+                setKey('');
+              }}
+            >
+              <XIcon />
+              Remove photo
+            </Button>
+          )}
+        </>
+      )}
+    </fieldset>
   );
 }
 
