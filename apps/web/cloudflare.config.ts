@@ -37,6 +37,11 @@ export default defineConfig(({ isPreview, mode }) => {
           simple: { limit: 10, period: 60 },
         }),
         ASSETS: bindings.assets(),
+        // Neither value is secret: both show up in the login address. See docs/ACCESS.md.
+        ACCESS_TEAM_DOMAIN: bindings.text('https://purple-smoke-da41.cloudflareaccess.com'),
+        ACCESS_AUD: bindings.text(
+          '3c7d4e8fb9e2cd7bc2edc37868c78dfc8e0c22a7064e8b6714788e2303b7bcae',
+        ),
         // The local admin sign-in, from .dev.vars. Deployed Workers never have it.
         DEV_ADMIN_EMAIL: mode === 'development' && bindings.secret(),
       },

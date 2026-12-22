@@ -15,13 +15,18 @@ export function AdminError({ error }: ErrorComponentProps) {
     return (
       <Message title="You can’t open the admin">
         <p className="max-w-md text-balance text-muted-foreground">
-          It’s only for the couple and their planner. If that’s you, sign out and try again with the
-          email address you were invited with.
+          It’s only for the couple and their planner. If that’s you, sign in again. To use another
+          email address, sign out first.
         </p>
-        {/* Cloudflare serves this address, so it needs a full page load. */}
-        <Button asChild className="mx-auto h-11 px-5">
-          <a href="/cdn-cgi/access/logout">Sign out</a>
-        </Button>
+        {/* Cloudflare handles both, so they need a full page load. */}
+        <div className="flex justify-center gap-3">
+          <Button asChild className="h-11 px-5">
+            <a href="/admin">Sign in</a>
+          </Button>
+          <Button asChild variant="outline" className="h-11 px-5">
+            <a href="/cdn-cgi/access/logout">Sign out</a>
+          </Button>
+        </div>
       </Message>
     );
   }

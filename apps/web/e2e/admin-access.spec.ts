@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-// These run against a production build without Access, so nobody should get in.
+// These run against a production build without an admin list, so nobody should get in.
 
 test('the admin renders in the browser only', async ({ request }) => {
   const response = await request.get('/admin');
@@ -13,6 +13,7 @@ test('a visitor without a sign-in is refused', async ({ page }) => {
   await page.goto('/admin');
   expect((await session).status()).toBe(403);
   await expect(page.getByRole('heading', { name: 'You can’t open the admin' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Sign in' })).toHaveAttribute('href', '/admin');
   await expect(page.getByRole('link', { name: 'Sign out' })).toHaveAttribute(
     'href',
     '/cdn-cgi/access/logout',
