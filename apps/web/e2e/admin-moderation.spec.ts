@@ -61,9 +61,9 @@ test('a song’s spelling can be fixed', async ({ page, isMobile }) => {
 
 test('merging offers the song with the most votes', async ({ page }) => {
   await open(page, '?tab=songs&status=approved');
-  await page.getByRole('checkbox', { name: 'Select Assurance' }).click();
+  await page.getByRole('checkbox', { name: 'Select Assurance', exact: true }).click();
   await expect(page.getByRole('button', { name: 'Merge' })).toBeHidden();
-  await page.getByRole('checkbox', { name: 'Select Ada Ada' }).click();
+  await page.getByRole('checkbox', { name: 'Select Ada Ada', exact: true }).click();
   await page.getByRole('button', { name: 'Merge' }).click();
   const drawer = page.getByRole('dialog', { name: 'Merge 2 songs' });
   await expect(drawer.getByRole('combobox')).toContainText('Ada Ada');
