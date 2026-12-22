@@ -1,0 +1,1 @@
+-- Empty on purpose: it proves the migration pipeline. Phase 1 adds the schema.

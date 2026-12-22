@@ -1,0 +1,5 @@
+{
+  "extends": "../../tooling/tsconfig.react.json",
+  "compilerOptions": { "paths": { "@oo27/ui/*": ["./src/*"] } },
+  "include": ["src"]
+}

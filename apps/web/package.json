@@ -1,0 +1,46 @@
+{
+  "name": "@oo27/web",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "cf dev --port 3000",
+    "build": "cf build",
+    "preview": "vite preview --port 4173 --strictPort",
+    "typecheck": "tsc",
+    "test": "vitest run",
+    "test:e2e": "playwright test",
+    "lhci": "lhci autorun",
+    "cf-typegen": "cf workers types",
+    "db:migrate:local": "cf d1 migrations apply 00000000-0000-4000-8000-000000000027 --dir ../../packages/db/migrations --local",
+    "db:migrate:preview": "cf d1 migrations apply ${D1_PREVIEW_ID:?Set D1_PREVIEW_ID to the oo27-preview database ID} --dir ../../packages/db/migrations",
+    "db:migrate:prod": "cf d1 migrations apply ${D1_PROD_ID:?Set D1_PROD_ID to the oo27-prod database ID} --dir ../../packages/db/migrations"
+  },
+  "dependencies": {
+    "@oo27/core": "workspace:*",
+    "@oo27/db": "workspace:*",
+    "@oo27/ui": "workspace:*",
+    "@tanstack/react-query": "^5.108.9",
+    "@tanstack/react-router": "^1.171.0",
+    "@tanstack/react-router-ssr-query": "^1.167.3",
+    "@tanstack/react-start": "^1.170.1",
+    "react": "catalog:",
+    "react-dom": "catalog:"
+  },
+  "devDependencies": {
+    "@cloudflare/vite-plugin": "^2.2.3",
+    "@lhci/cli": "^0.18.0",
+    "@playwright/test": "^1.66.1",
+    "@tailwindcss/vite": "^4.3.5",
+    "@tanstack/react-query-devtools": "^5.108.9",
+    "@types/node": "catalog:",
+    "@types/react": "catalog:",
+    "@types/react-dom": "catalog:",
+    "@vitejs/plugin-react": "^6.4.0",
+    "cf": "^1.3.0",
+    "tailwindcss": "catalog:",
+    "typescript": "catalog:",
+    "vite": "catalog:",
+    "vitest": "catalog:"
+  }
+}
