@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Envelope</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;-webkit-font-smoothing:antialiased}
+a{color:#FFFFFF}a:hover{color:#FFFFFF}
+@keyframes ring{0%{scale:.9;opacity:.7}100%{scale:1.5;opacity:0}}.ring{animation:ring 2s ease-out infinite}@media (prefers-reduced-motion:reduce){.ring{animation:none}}
+@keyframes splashOut{to{opacity:0;visibility:hidden}}
+.splash{inset:0;z-index:60;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:#4A1A33;overflow:hidden;animation:splashOut .8s ease 3.6s forwards}
+@keyframes logoIn{0%{clip-path:circle(0% at 50% 50%);scale:.82;filter:blur(8px);opacity:0}12%{opacity:1}100%{clip-path:circle(75% at 50% 50%);scale:1;filter:blur(0);opacity:1}}
+.splash-logo{animation:logoIn 2s cubic-bezier(.2,.7,.2,1) .2s both}
+@keyframes fadeUp{from{opacity:0;translate:0 12px}to{opacity:1;translate:0 0}}.splash-t1{animation:fadeUp .8s ease 1.7s both}.splash-t2{animation:fadeUp .8s ease 2.2s both}
+@keyframes bgIn{from{opacity:0;rotate:-40deg}to{opacity:.35;rotate:0deg}}.splash-bg{animation:bgIn 3.4s ease-out both}
+@media (prefers-reduced-motion:reduce){.splash{display:none}}
+</style>
+</helmet>
+<div style="position: relative; width: 390px; height: 844px; overflow: hidden; background: #4A1A33; font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Inter', system-ui, sans-serif; color: #FBF3F6; letter-spacing: -0.01em; perspective: 1400px">
+<sc-if value="{{showSplash}}" hint-placeholder-val="{{ false }}">
+<div class="splash" role="presentation" style="position: absolute">
+<img class="splash-bg" src="../assets/spiral-pink.svg" alt="" aria-hidden="true" style="position: absolute; left: 50%; top: 50%; width: 1100px; max-width: none; height: auto; margin: -550px 0 0 -550px; pointer-events: none">
+<img class="splash-logo" src="../assets/oo27-gold.png" alt="O &amp; O 2027" style="position: relative; width: 320px; height: auto">
+<p class="splash-t1" style="position: relative; margin: 0; font-size: 20px; font-weight: 700; letter-spacing: -0.02em; color: #FBF3F6; text-align: center">Oluwasayofunmi &amp; Oluwakayode</p>
+<p class="splash-t2" style="position: relative; margin: 0; font-size: 14px; font-weight: 600; letter-spacing: 0.3em; color: #D8BE93">26 · 06 · 2027</p>
+<button type="button" onClick="{{skipSplash}}" style="position: absolute; bottom: 28px; left: 50%; translate: -50% 0; border: 0; background: rgba(255,255,255,0.1); color: #E7C9D7; border-radius: 999px; padding: 10px 20px; font-size: 14px; cursor: pointer">Skip</button>
+</div>
+</sc-if>
+
+<img src="../assets/spiral-pink.svg" alt="" aria-hidden="true" style="position: absolute; left: -255px; top: -60px; width: 900px; height: auto; opacity: 0.45; pointer-events: none">
+
+<div style="position: absolute; left: 20px; top: 70px; width: 350px; height: 620px; transition: transform .9s cubic-bezier(.6,0,.2,1), opacity .9s; {{envStyle}}">
+<div style="position: absolute; inset: 0; border-radius: 18px; background: #F8E8EE; box-shadow: 0 30px 60px rgba(0,0,0,0.35); overflow: hidden">
+<img src="../assets/bouquet-watercolour.webp" alt="" aria-hidden="true" style="position: absolute; left: -10px; bottom: -10px; width: 200px; height: auto; opacity: 0.35; transform: scaleY(-1)">
+<img src="../assets/bouquet-watercolour.webp" alt="" aria-hidden="true" style="position: absolute; right: -10px; bottom: -10px; width: 200px; height: auto; opacity: 0.35; transform: scale(-1, -1)">
+<div aria-hidden="true" style="position: absolute; inset: 0; background: #F1DCE5; clip-path: polygon(0 100%, 50% 47%, 100% 100%); filter: drop-shadow(0 -2px 3px rgba(0,0,0,0.12))"></div>
+</div>
+<div aria-hidden="true" style="position: absolute; left: 0; top: 0; width: 350px; height: 360px; transform-origin: top center; transition: transform .8s cubic-bezier(.6,0,.2,1); {{flapStyle}}">
+<div style="position: absolute; inset: 0; background: #FCF1F5; clip-path: polygon(0 0, 100% 0, 50% 100%); border-radius: 18px 18px 0 0; filter: drop-shadow(0 3px 4px rgba(0,0,0,0.15))"></div>
+<img src="../assets/bouquet-watercolour.webp" alt="" style="position: absolute; left: 0; top: 0; width: 170px; height: auto; opacity: 0.4">
+<img src="../assets/bouquet-watercolour.webp" alt="" style="position: absolute; right: 0; top: 0; width: 170px; height: auto; opacity: 0.4; transform: scaleX(-1)">
+</div>
+<span class="ring" aria-hidden="true" style="position: absolute; left: 117px; top: 300px; width: 116px; height: 116px; border-radius: 999px; border: 2px solid #D8BE93; z-index: 3; pointer-events: none; {{sealStyle}}"></span>
+<button type="button" onClick="{{open}}" aria-label="Open the invitation" style="position: absolute; left: 117px; top: 300px; width: 116px; height: 116px; border-radius: 999px; border: 0; padding: 0; cursor: pointer; background: #4A1A33; box-shadow: 0 6px 16px rgba(0,0,0,0.35), inset 0 0 0 6px #5E2443, inset 0 0 0 7px #E7C9D7; display: flex; align-items: center; justify-content: center; transition: transform .5s, opacity .5s; {{sealStyle}}"><img src="../assets/oo27-gold.png" alt="" style="width: 82px; height: auto"></button>
+</div>
+
+<p style="position: absolute; left: 0; right: 0; top: 720px; margin: 0; text-align: center; font-size: 15px; color: #E7C9D7; transition: opacity .5s; {{hintStyle}}">Tap the seal to open</p>
+
+<div style="position: absolute; left: 28px; right: 28px; top: 120px; background: #FFFBF5; color: #2A1220; border-radius: 24px; padding: 34px 26px 28px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 12px; box-shadow: 0 24px 50px rgba(0,0,0,0.35); transition: transform 1s cubic-bezier(.2,.8,.2,1) .5s, opacity .8s .5s; {{cardStyle}}">
+<img src="../assets/oo27-plum.png" alt="O &amp; O" style="width: 200px; height: auto">
+<img src="../assets/divider-gold.svg" alt="" aria-hidden="true" style="width: 180px; height: auto">
+<p style="margin: 0; font-size: 13px; font-weight: 600; letter-spacing: 0.18em; text-transform: uppercase; color: #6E5462">Save the date for the wedding of</p>
+<p style="margin: 0; font-size: 30px; font-weight: 700; letter-spacing: -0.03em; line-height: 1.15">Oluwasayofunmi<br>&amp; Oluwakayode</p>
+<p style="margin: 0; font-size: 16px; color: #6E5462">Saturday, 26 June 2027 · Akure</p>
+<a href="SaveTheDate.dc.html" style="margin-top: 8px; background: #4A1A33; color: #FFFFFF; text-decoration: none; font-size: 17px; font-weight: 600; padding: 15px 30px; border-radius: 999px">Open</a>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { open: false, splash: true }; }
+  componentDidMount() { this.st = setTimeout(() => this.setState({ splash: false }), 4500); }
+  componentWillUnmount() { clearTimeout(this.st); }
+  renderVals() {
+    const o = this.state.open;
+    return {
+      showSplash: this.state.splash, skipSplash: () => this.setState({ splash: false }),
+      open: () => this.setState({ open: true }),
+      flapStyle: o ? 'transform: rotateX(180deg); z-index: 0;' : 'transform: rotateX(0deg); z-index: 2;',
+      sealStyle: o ? 'transform: scale(0.4); opacity: 0; pointer-events: none; z-index: 3;' : 'transform: scale(1); opacity: 1; z-index: 3;',
+      envStyle: o ? 'transform: translateY(520px); opacity: 0.0;' : 'transform: translateY(0); opacity: 1;',
+      hintStyle: o ? 'opacity: 0;' : 'opacity: 1;',
+      cardStyle: o ? 'transform: translateY(0); opacity: 1;' : 'transform: translateY(80px); opacity: 0; pointer-events: none;'
+    };
+  }
+}
+</script>
+</body>
+</html>

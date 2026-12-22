@@ -1,0 +1,901 @@
+{
+  "_note": "Sample/seed content taken from the approved design. Values in [brackets] are placeholders the couple must confirm. Money is in kobo (₦1 = 100 kobo). Dates are Africa/Lagos local time unless they end in Z.",
+  "settings": {
+    "weddingDateTime": "2027-06-26T10:00:00+01:00",
+    "timezone": "Africa/Lagos",
+    "city": "Akure, Ondo State",
+    "venue": null,
+    "venueVisible": false,
+    "hashtag": "#OOBecomingAdelolas27",
+    "bride": {
+      "full": "Oluwasayofunmi",
+      "short": "Sayo",
+      "nickname": "Precious"
+    },
+    "groom": {
+      "full": "Oluwakayode",
+      "short": "Kayode"
+    },
+    "siteLaunchedAt": "2026-12-15T00:00:00+01:00",
+    "invitationReleased": false,
+    "liveStreamUrl": null,
+    "liveStreamOpensAt": "2027-06-26T00:00:00+01:00",
+    "guestUploadsOpenAt": "2027-06-26T10:00:00+01:00",
+    "asoEbiDeadline": "2027-03-31T23:59:59+01:00",
+    "goingCountOffset": 0,
+    "bank": {
+      "accountName": "Adelola Kayode Samson",
+      "bankName": "GT Bank",
+      "accountNumber": "0129906048",
+      "visible": true
+    },
+    "shareText": "Save the date! Oluwasayofunmi & Oluwakayode are getting married on Saturday, 26 June 2027 in Akure. See our story: {url} #OOBecomingAdelolas27",
+    "secretMessage": "Before the A’s, before the friendship, there was one phone number passed on by a friend called Wisdom. Thank you for being curious, and for being part of our story. Tell no one where the secret is!"
+  },
+  "storyMilestones": [
+    {
+      "eyebrow": "Night class · Small GLT, Unilorin",
+      "title": "The first hello",
+      "text": "He was buried in his books when she walked in, sat down and looked around, then noticed we were discussing the Mathematics and Computer Science she’d need in 200 Level. He was too busy to answer her, so his friend Wisdom gave her his number that night.",
+      "image": "story-1-first-hello.jpg"
+    },
+    {
+      "eyebrow": "Her 200 Level, his 300 Level",
+      "title": "Straight A’s",
+      "text": "We didn’t talk again until she entered 200 Level and he was in 300 Level. He taught her Mathematics and Computer Science, and she got A’s in all of them.",
+      "image": "story-2-straight-as.jpg"
+    },
+    {
+      "eyebrow": "And then…",
+      "title": "Friends first",
+      "text": "Lessons turned into long conversations. We started as friends, and grew into what we are today.",
+      "image": "story-3-friends.jpg"
+    },
+    {
+      "eyebrow": "2025",
+      "title": "The question",
+      "text": "He asked the big question, and she said yes. [Optional personal line]",
+      "image": "story-4-proposal.jpg"
+    },
+    {
+      "eyebrow": "2026",
+      "title": "The introduction",
+      "text": "Our families met for the introduction, and two families started becoming one. [Optional personal line]",
+      "image": "story-5-introduction.jpg"
+    },
+    {
+      "eyebrow": "2027",
+      "title": "Forever begins",
+      "text": "And we can’t wait to celebrate with you.",
+      "image": "story-6-forever.jpg"
+    }
+  ],
+  "storyQuote": "Two names. One Oluwa. A lifetime of us.",
+  "memories": [
+    {
+      "n": 1,
+      "title": "Welcome to our story",
+      "text": "The site is live. A new memory unlocks every month until the big day.",
+      "unlockAt": "2026-12-15T00:00:00+01:00",
+      "image": "memory-1.jpg"
+    },
+    {
+      "n": 2,
+      "title": "The night class",
+      "text": "Small GLT, and a question he was too busy to answer.",
+      "unlockAt": "2027-01-26T00:00:00+01:00",
+      "image": "memory-2.jpg"
+    },
+    {
+      "n": 3,
+      "title": "The phone number",
+      "text": "Thank you, Wisdom.",
+      "unlockAt": "2027-02-26T00:00:00+01:00",
+      "image": "memory-3.jpg"
+    },
+    {
+      "n": 4,
+      "title": "Study days",
+      "text": "Maths, Computer Science and a lot of A’s.",
+      "unlockAt": "2027-03-26T00:00:00+01:00",
+      "image": "memory-4.jpg"
+    },
+    {
+      "n": 5,
+      "title": "The proposal",
+      "text": "2025. She said yes.",
+      "unlockAt": "2027-04-26T00:00:00+01:00",
+      "image": "memory-5.jpg"
+    },
+    {
+      "n": 6,
+      "title": "The introduction",
+      "text": "2026. Two families, one table.",
+      "unlockAt": "2027-05-26T00:00:00+01:00",
+      "image": "memory-6.jpg"
+    }
+  ],
+  "moments": [
+    {
+      "caption": "Our first photo · 2021 [confirm]",
+      "image": "moment-01.jpg"
+    },
+    {
+      "caption": "Lagos weekend · 2022 [confirm]",
+      "image": "moment-02.jpg"
+    },
+    {
+      "caption": "Her birthday · 2023 [confirm]",
+      "image": "moment-03.jpg"
+    },
+    {
+      "caption": "Sunday best · 2024 [confirm]",
+      "image": "moment-04.jpg"
+    },
+    {
+      "caption": "The proposal · 2025 [confirm]",
+      "image": "moment-05.jpg"
+    },
+    {
+      "caption": "Pre-wedding shoot · 2026 [confirm]",
+      "image": "moment-06.jpg"
+    }
+  ],
+  "quiz": [
+    {
+      "question": "Where did we first meet?",
+      "correct": "At a night class in Small GLT",
+      "options": [
+        "At a night class in Small GLT",
+        "At a friend’s birthday",
+        "In church"
+      ],
+      "feedback": "A night class at the University of Ilorin. He was too busy studying to answer her!"
+    },
+    {
+      "question": "What does GLT stand for?",
+      "correct": "Geology Lecture Theatre",
+      "options": [
+        "Geology Lecture Theatre",
+        "General Lecture Theatre",
+        "Great Lecture Theatre"
+      ],
+      "feedback": "Small GLT, the Geology Lecture Theatre, where it all began."
+    },
+    {
+      "question": "Who gave her his phone number?",
+      "correct": "His friend Wisdom",
+      "options": [
+        "His friend Wisdom",
+        "He did, of course",
+        "She asked a classmate"
+      ],
+      "feedback": "He was too busy with his books, so Wisdom stepped in. Thank you, Wisdom!"
+    },
+    {
+      "question": "Why didn’t he answer her that night?",
+      "correct": "He was too focused on his books",
+      "options": [
+        "He was too focused on his books",
+        "He was too shy",
+        "He didn’t hear her"
+      ],
+      "feedback": "Deep in his maths. She noticed anyway."
+    },
+    {
+      "question": "Which two subjects did he teach her?",
+      "correct": "Mathematics and Computer Science",
+      "options": [
+        "Mathematics and Computer Science",
+        "Physics and Chemistry",
+        "Statistics and Economics"
+      ],
+      "feedback": "Maths and Computer Science, the very topics she overheard that night."
+    },
+    {
+      "question": "What did she score in the courses he taught her?",
+      "correct": "A’s in all of them",
+      "options": [
+        "A’s in all of them",
+        "Mostly B’s",
+        "We don’t talk about it"
+      ],
+      "feedback": "Straight A’s. Best tutor, best student."
+    },
+    {
+      "question": "What did Kayode study at university?",
+      "correct": "Mathematics",
+      "options": [
+        "Mathematics",
+        "Computer Science",
+        "Geology"
+      ],
+      "feedback": "Mathematics at the University of Ilorin."
+    },
+    {
+      "question": "Which university brought us together?",
+      "correct": "University of Ilorin",
+      "options": [
+        "University of Ilorin",
+        "Obafemi Awolowo University",
+        "FUTA"
+      ],
+      "feedback": "Unilorin. Better by far!"
+    },
+    {
+      "question": "What came first?",
+      "correct": "Friendship",
+      "options": [
+        "Friendship",
+        "Dating from day one",
+        "An arranged match"
+      ],
+      "feedback": "Friends first, then forever."
+    },
+    {
+      "question": "In what year did he propose?",
+      "correct": "2025",
+      "options": [
+        "2025",
+        "2024",
+        "2026"
+      ],
+      "feedback": "He asked in 2025, and she said yes."
+    },
+    {
+      "question": "What happened in 2026?",
+      "correct": "Our introduction",
+      "options": [
+        "Our introduction",
+        "The proposal",
+        "The wedding"
+      ],
+      "feedback": "Our families met for the introduction in 2026."
+    },
+    {
+      "question": "Where is the wedding?",
+      "correct": "Akure",
+      "options": [
+        "Akure",
+        "Ilorin",
+        "Lagos"
+      ],
+      "feedback": "Akure, Ondo State. See you there!"
+    },
+    {
+      "question": "Both our names carry “ayọ̀”. What does it mean?",
+      "correct": "Joy",
+      "options": [
+        "Joy",
+        "Love",
+        "Peace"
+      ],
+      "feedback": "Joy! Oluwasayofunmi: God made joy for me. Oluwakayode: God brought joy."
+    },
+    {
+      "question": "What’s our wedding hashtag?",
+      "correct": "#OOBecomingAdelolas27",
+      "options": [
+        "#OOBecomingAdelolas27",
+        "#SayoKay27",
+        "#KayFoundPrecious"
+      ],
+      "feedback": "Use #OOBecomingAdelolas27 on every post!"
+    },
+    {
+      "question": "When is the big day?",
+      "correct": "26 June 2027",
+      "options": [
+        "26 June 2027",
+        "27 June 2027",
+        "26 July 2027"
+      ],
+      "feedback": "Saturday, 26 June 2027. Save the date!"
+    }
+  ],
+  "quizRules": {
+    "poolSize": 15,
+    "perGame": 5,
+    "shuffleOptions": true
+  },
+  "puzzle": {
+    "grid": 3,
+    "images": [
+      "puzzle-1.jpg",
+      "puzzle-2.jpg",
+      "puzzle-3.jpg"
+    ],
+    "rotateImagePerRound": true
+  },
+  "memoryMatch": {
+    "pairs": 6
+  },
+  "likely": [
+    {
+      "question": "…be late to church?",
+      "sampleVotes": [
+        42,
+        58
+      ]
+    },
+    {
+      "question": "…cry first at the altar?",
+      "sampleVotes": [
+        71,
+        29
+      ]
+    },
+    {
+      "question": "…dance the hardest at the reception?",
+      "sampleVotes": [
+        35,
+        65
+      ]
+    },
+    {
+      "question": "…plan the honeymoon?",
+      "sampleVotes": [
+        60,
+        40
+      ]
+    },
+    {
+      "question": "…win an argument?",
+      "sampleVotes": [
+        55,
+        45
+      ]
+    },
+    {
+      "question": "…say sorry first?",
+      "sampleVotes": [
+        38,
+        62
+      ]
+    },
+    {
+      "question": "…forget an anniversary?",
+      "sampleVotes": [
+        64,
+        36
+      ]
+    },
+    {
+      "question": "…cook on a Sunday?",
+      "sampleVotes": [
+        30,
+        70
+      ]
+    }
+  ],
+  "predictions": [
+    {
+      "question": "Our first dance song will be…",
+      "options": [
+        "Afrobeats",
+        "Gospel",
+        "R&B love song"
+      ],
+      "sampleCounts": [
+        14,
+        9,
+        11
+      ],
+      "answer": null,
+      "revealAt": "2027-06-26T00:00:00+01:00"
+    },
+    {
+      "question": "The cake flavour will be…",
+      "options": [
+        "Red velvet",
+        "Vanilla",
+        "Chocolate"
+      ],
+      "sampleCounts": [
+        17,
+        6,
+        10
+      ],
+      "answer": null,
+      "revealAt": "2027-06-26T00:00:00+01:00"
+    },
+    {
+      "question": "Who cries first on the day?",
+      "options": [
+        "Sayo",
+        "Kayode",
+        "Both at once"
+      ],
+      "sampleCounts": [
+        12,
+        15,
+        9
+      ],
+      "answer": null,
+      "revealAt": "2027-06-26T00:00:00+01:00"
+    }
+  ],
+  "loveNotes": [
+    {
+      "text": "Ilé yín á tòrò. May your home always be peaceful.",
+      "checkYoruba": false
+    },
+    {
+      "text": "Ẹ ó dàgbà, ẹ ó dògbó pọ̀. You will grow old together.",
+      "checkYoruba": true
+    },
+    {
+      "text": "Ayọ̀ yín kò ní lópin. Your joy will have no end.",
+      "checkYoruba": true
+    },
+    {
+      "text": "Never go to bed angry. Talk it out, then sleep it off.",
+      "checkYoruba": false
+    },
+    {
+      "text": "Keep dating each other, long after the wedding.",
+      "checkYoruba": false
+    },
+    {
+      "text": "Pray together. It holds everything else together.",
+      "checkYoruba": false
+    },
+    {
+      "text": "Laugh often, especially at yourselves.",
+      "checkYoruba": false
+    },
+    {
+      "text": "Say thank you for the small things.",
+      "checkYoruba": false
+    },
+    {
+      "text": "Be each other’s safest place.",
+      "checkYoruba": false
+    },
+    {
+      "text": "Ìfẹ́ ni ọ̀ṣọ́ ilé. Love is the beauty of a home.",
+      "checkYoruba": true
+    },
+    {
+      "text": "Small kindnesses, every single day.",
+      "checkYoruba": false
+    },
+    {
+      "text": "You started as study partners. Keep learning each other.",
+      "checkYoruba": false
+    }
+  ],
+  "colours": [
+    {
+      "role": "The couple",
+      "name": "Onion pink & deep burgundy",
+      "hex": [
+        "#D9A3BE",
+        "#4A1A33"
+      ],
+      "confirm": true
+    },
+    {
+      "role": "Asoebi girls",
+      "name": "Emerald green",
+      "hex": [
+        "#0E5A4C"
+      ],
+      "confirm": true
+    },
+    {
+      "role": "Groomsmen",
+      "name": "Champagne gold",
+      "hex": [
+        "#D8BE93"
+      ],
+      "confirm": true
+    },
+    {
+      "role": "Groom's parents",
+      "name": "Olive green",
+      "hex": [
+        "#6F7F1F"
+      ],
+      "confirm": true
+    },
+    {
+      "role": "Bride's parents",
+      "name": "Burnt orange",
+      "hex": [
+        "#C0561D"
+      ],
+      "confirm": true
+    },
+    {
+      "role": "Family",
+      "name": "Butter yellow",
+      "hex": [
+        "#F3E9A8"
+      ],
+      "confirm": true
+    },
+    {
+      "role": "Guests",
+      "name": "Powder blue",
+      "hex": [
+        "#B7D3EC"
+      ],
+      "confirm": true
+    }
+  ],
+  "sampleSongs": [
+    {
+      "title": "Ada Ada",
+      "artist": "Flavour",
+      "votes": 23
+    },
+    {
+      "title": "Excess Love",
+      "artist": "Mercy Chinwo",
+      "votes": 19
+    },
+    {
+      "title": "Assurance",
+      "artist": "Davido",
+      "votes": 16
+    },
+    {
+      "title": "Wait for Me",
+      "artist": "Johnny Drille",
+      "votes": 11
+    }
+  ],
+  "sampleScores": {
+    "quiz": [
+      [
+        "Tolu",
+        5
+      ],
+      [
+        "Wisdom",
+        5
+      ],
+      [
+        "Aunty Bisi",
+        4
+      ],
+      [
+        "Dami",
+        3
+      ]
+    ],
+    "puzzle": [
+      [
+        "Wisdom",
+        9
+      ],
+      [
+        "Tolu",
+        12
+      ],
+      [
+        "Femi",
+        15
+      ]
+    ],
+    "memory": [
+      [
+        "Dami",
+        38
+      ],
+      [
+        "Tolu",
+        45
+      ],
+      [
+        "Wisdom",
+        52
+      ]
+    ],
+    "_units": {
+      "quiz": "correct of 5",
+      "puzzle": "moves (lower wins)",
+      "memory": "seconds (lower wins)"
+    }
+  },
+  "sampleWishes": [
+    {
+      "name": "Tolu",
+      "message": "Congratulations! Can't wait to dance at your wedding."
+    },
+    {
+      "name": "Aunty Bisi",
+      "message": "May your home be filled with joy and laughter."
+    }
+  ],
+  "coupleReply": "Thank you for loving us. See you there.",
+  "signup": {
+    "fromOptions": [
+      "Akure",
+      "Lagos",
+      "Ibadan",
+      "Ilorin",
+      "Abuja",
+      "Abroad",
+      "Elsewhere"
+    ],
+    "maxParty": 6,
+    "sampleGoingCount": 214
+  },
+  "travel": [
+    {
+      "tab": "By road",
+      "tip": "Travel on Friday in daylight and avoid night driving. Share your trip with someone before you set out.",
+      "items": [
+        {
+          "key": "Lagos",
+          "icon": "LA",
+          "title": "From Lagos",
+          "meta": "≈ 5–6 hrs",
+          "text": "Lagos–Ibadan Expressway, then through Ife and Ondo to Akure. [Route to confirm]"
+        },
+        {
+          "key": "Ibadan",
+          "icon": "IB",
+          "title": "From Ibadan",
+          "meta": "≈ 3–4 hrs",
+          "text": "Via Ife and Ilesa, or Ife and Ondo. [Route to confirm]"
+        },
+        {
+          "key": "Ilorin",
+          "icon": "IL",
+          "title": "From Ilorin",
+          "meta": "≈ 4 hrs",
+          "text": "Via Osogbo and Ilesa. Unilorin crew, this one’s for you. [Route to confirm]"
+        },
+        {
+          "key": "Abuja",
+          "icon": "AB",
+          "title": "From Abuja",
+          "meta": "≈ 7–8 hrs",
+          "text": "Via Lokoja and Okene. Long drive: consider flying. [Route to confirm]"
+        }
+      ]
+    },
+    {
+      "tab": "By air",
+      "tip": "Flights to Akure are few, so book early. Lagos or Abuja, then a short flight is usually easiest.",
+      "items": [
+        {
+          "key": "Abroad",
+          "icon": "✈",
+          "title": "Akure Airport (AKR)",
+          "meta": "[≈ 25 min to town]",
+          "text": "[Airlines and days to confirm.] We’ll help arrange pickups from the airport."
+        },
+        {
+          "key": "Abuja",
+          "icon": "AB",
+          "title": "From Abuja",
+          "meta": "[≈ 1 hr]",
+          "text": "[Direct flights to confirm.]"
+        },
+        {
+          "key": "Lagos",
+          "icon": "LA",
+          "title": "From Lagos",
+          "meta": "[≈ 50 min]",
+          "text": "[Direct flights to confirm.] Or fly to Ibadan and drive on."
+        },
+        {
+          "key": "Abroad",
+          "icon": "🌍",
+          "title": "Coming from abroad",
+          "meta": "Via Lagos or Abuja",
+          "text": "Land in Lagos or Abuja, then take a domestic flight or a booked car to Akure."
+        }
+      ]
+    },
+    {
+      "tab": "Where to stay",
+      "tip": "Mention #OOBecomingAdelolas27 when you book. [Guest rates to confirm]",
+      "items": [
+        {
+          "key": "",
+          "icon": "1",
+          "title": "[Hotel name]",
+          "meta": "[₦ per night]",
+          "text": "[Area] · [x min] from the venue. Our pick for the wedding party."
+        },
+        {
+          "key": "",
+          "icon": "2",
+          "title": "[Hotel name]",
+          "meta": "[₦ per night]",
+          "text": "[Area] · [x min] from the venue. Good value, book early."
+        },
+        {
+          "key": "",
+          "icon": "3",
+          "title": "[Hotel name]",
+          "meta": "[₦ per night]",
+          "text": "[Area] · [x min] from the venue. Quiet, good for families."
+        },
+        {
+          "key": "",
+          "icon": "4",
+          "title": "Short-let apartments",
+          "meta": "[₦ per night]",
+          "text": "Great for groups travelling together. Ask us for trusted hosts."
+        }
+      ]
+    },
+    {
+      "tab": "Getting around",
+      "tip": "We’ll share a list of trusted drivers on WhatsApp closer to the date.",
+      "items": [
+        {
+          "key": "",
+          "icon": "🚕",
+          "title": "Taxis and ride-hailing",
+          "meta": "Around town",
+          "text": "[Which apps work in Akure, to confirm.] Agree the fare before you go."
+        },
+        {
+          "key": "",
+          "icon": "🛺",
+          "title": "Kẹ̀kẹ́",
+          "meta": "Short trips",
+          "text": "Quick and cheap for short hops around town."
+        },
+        {
+          "key": "",
+          "icon": "🚌",
+          "title": "Wedding shuttle",
+          "meta": "[To confirm]",
+          "text": "[From partner hotels to the venue and back.]"
+        },
+        {
+          "key": "",
+          "icon": "⛰",
+          "title": "While you’re here",
+          "meta": "Make a weekend of it",
+          "text": "Idanre Hills is about an hour away. Worth the climb."
+        }
+      ]
+    }
+  ],
+  "asoPackages": [
+    {
+      "name": "Ladies: lace + gele",
+      "description": "Champagne-gold lace with an onion-pink gele",
+      "priceKobo": 4500000,
+      "swatches": [
+        "#D8BE93",
+        "#D9A3BE"
+      ],
+      "sort": 0
+    },
+    {
+      "name": "Men: fabric + fila",
+      "description": "Champagne-gold fabric with a plum fila",
+      "priceKobo": 3500000,
+      "swatches": [
+        "#D8BE93",
+        "#4A1A33"
+      ],
+      "sort": 1
+    },
+    {
+      "name": "Gele or fila only",
+      "description": "Onion-pink gele or plum fila",
+      "priceKobo": 1200000,
+      "swatches": [
+        "#D9A3BE",
+        "#4A1A33"
+      ],
+      "sort": 2
+    }
+  ],
+  "squad": [
+    {
+      "role": "Maid of honour",
+      "name": "[Name]",
+      "line": "Sayo’s right hand since forever",
+      "image": "squad-1.jpg",
+      "sort": 0
+    },
+    {
+      "role": "Best man",
+      "name": "[Name]",
+      "line": "Kayode’s day-one guy",
+      "image": "squad-2.jpg",
+      "sort": 1
+    },
+    {
+      "role": "The matchmaker",
+      "name": "Wisdom",
+      "line": "Gave her the number. We owe him everything",
+      "image": "squad-3.jpg",
+      "sort": 2
+    },
+    {
+      "role": "Bridesmaid",
+      "name": "[Name]",
+      "line": "[A line about her]",
+      "image": "squad-4.jpg",
+      "sort": 3
+    },
+    {
+      "role": "Groomsman",
+      "name": "[Name]",
+      "line": "[A line about him]",
+      "image": "squad-5.jpg",
+      "sort": 4
+    },
+    {
+      "role": "Bridesmaid",
+      "name": "[Name]",
+      "line": "[A line about her]",
+      "image": "squad-6.jpg",
+      "sort": 5
+    },
+    {
+      "role": "Groomsman",
+      "name": "[Name]",
+      "line": "[A line about him]",
+      "image": "squad-7.jpg",
+      "sort": 6
+    },
+    {
+      "role": "Little bride",
+      "name": "[Name]",
+      "line": "Flower girl in chief",
+      "image": "squad-8.jpg",
+      "sort": 7
+    }
+  ],
+  "faq": [
+    {
+      "question": "Is this the invitation?",
+      "answer": "Not yet. This is our save the date. The formal invitation, with the venue and times, comes [early 2027]. Tap “Count me in” above so we can plan.",
+      "sort": 0
+    },
+    {
+      "question": "What time does it start?",
+      "answer": "The ceremony starts at [10:00 AM] on Saturday, 26 June 2027. The full order of the day comes with the invitation.",
+      "sort": 1
+    },
+    {
+      "question": "Can I bring a plus-one?",
+      "answer": "[Only if your invitation names them.] Tell us how many are coming when you tap “Count me in”.",
+      "sort": 2
+    },
+    {
+      "question": "Are children welcome?",
+      "answer": "[Yes, little ones are welcome.] [To confirm]",
+      "sort": 3
+    },
+    {
+      "question": "What should I wear?",
+      "answer": "Our colours are plum, onion pink and champagne gold. Aso-ebi is optional but very much encouraged. See “Colours of the day”.",
+      "sort": 4
+    },
+    {
+      "question": "How do I get aso-ebi?",
+      "answer": "Reserve it in the Aso-ebi section above before [31 March 2027]. We’ll send payment and pickup details on WhatsApp.",
+      "sort": 5
+    },
+    {
+      "question": "Where should I stay?",
+      "answer": "See “Getting to Akure”. Book early: June weekends in Akure fill up fast.",
+      "sort": 6
+    },
+    {
+      "question": "Can I send a gift?",
+      "answer": "Your presence is the gift. If you’d like to send something, the account details are in “Gifts”.",
+      "sort": 7
+    },
+    {
+      "question": "Who do I call with questions?",
+      "answer": "[Coordinator name], [phone number]. Or message us on WhatsApp.",
+      "sort": 8
+    }
+  ]
+}
