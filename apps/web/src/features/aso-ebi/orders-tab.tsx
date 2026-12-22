@@ -3,7 +3,6 @@ import { type OrderStatus, orderStatuses } from '@oo27/core/enums';
 import { formatNaira } from '@oo27/core/money';
 import { Button } from '@oo27/ui/components/button';
 import { Skeleton } from '@oo27/ui/components/skeleton';
-import { ToggleGroup, ToggleGroupItem } from '@oo27/ui/components/toggle-group';
 import { useQuery } from '@tanstack/react-query';
 import { DownloadIcon } from 'lucide-react';
 import { useState } from 'react';
@@ -11,6 +10,7 @@ import { exportOrders } from '@/server/admin/aso-ebi.ts';
 import { Choice } from '../admin/choice.tsx';
 import { ClearFilters } from '../admin/clear-filters.tsx';
 import { downloadFile } from '../admin/download-file.ts';
+import { FilterButtons } from '../admin/filter-buttons.tsx';
 import { Pages } from '../admin/pages.tsx';
 import { SearchBox } from '../admin/search-box.tsx';
 import { type OrderDialog, OrderDialogs } from './order-dialogs.tsx';
@@ -141,24 +141,11 @@ function StatusFilter(props: {
     })),
   ];
   return (
-    <ToggleGroup
-      aria-label="Status"
-      variant="outline"
-      className="-mx-4 w-auto max-w-[100vw] overflow-x-auto px-4 py-1 md:mx-0 md:flex-wrap md:px-0"
-      value={[props.value ?? 'all']}
-      onValueChange={([chosen]) =>
-        props.onChange(orderStatuses.find((status) => status === chosen))
-      }
-    >
-      {options.map(({ value, label, count }) => (
-        <ToggleGroupItem
-          key={value}
-          value={value}
-          className="bg-card aria-pressed:border-primary aria-pressed:bg-primary aria-pressed:text-primary-foreground"
-        >
-          {label} <span className="tabular-nums opacity-80">{count}</span>
-        </ToggleGroupItem>
-      ))}
-    </ToggleGroup>
+    <FilterButtons
+      label="Status"
+      value={props.value ?? 'all'}
+      options={options}
+      onChange={(chosen) => props.onChange(chosen === 'all' ? undefined : chosen)}
+    />
   );
 }

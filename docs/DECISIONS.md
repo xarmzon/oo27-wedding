@@ -40,6 +40,9 @@ targets stay the same.
 | The payment message has a `{balance}` token as well as `{total}` | Someone who has paid part should only be asked for the rest. |
 | Nigerian phone numbers are checked in full, others only for a possible length | A strict check turned away valid-length numbers from abroad. |
 | Sample guests use +44 7700 900000 to 900999 | Those numbers are reserved for fiction, so nobody real gets a message. |
+| Banned words match whole words, and only flag wishes and songs | “ass” must not catch “class”. The couple still decides; only a matching nickname is hidden at once. |
+| Merging songs counts each voter once, and approves the song if any of them was approved | Adding the totals would count someone who voted for both twice. |
+| Moderation has a Rules tab, and no Guest photos tab yet | It keeps the approval setting and banned words one tap away. Guest uploads arrive in Phase 8. |
 | A setting that is null in `seed.json` has no row | A missing setting and an empty one mean the same. |
 | `ACCESS_AUD` is in `cloudflare.config.ts`, not a secret | It shows up in the login address anyway, and a value in the config reaches every preview. Only `ADMIN_EMAILS` stays secret. |
 | One Access application covers `/admin` on the live site and every preview | Previews share one database, so the same people may open them. |
