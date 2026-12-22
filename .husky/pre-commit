@@ -1,0 +1,10 @@
+# Formats and lints the staged files, then stages the fixes. Files that are only partly
+# staged are checked but not rewritten, so unstaged work never slips into a commit.
+. .husky/needs-pnpm.sh
+
+if git diff --quiet; then
+  pnpm exec biome check --write --staged --no-errors-on-unmatched --files-ignore-unknown=true
+  git update-index --again
+else
+  pnpm exec biome check --staged --no-errors-on-unmatched --files-ignore-unknown=true
+fi

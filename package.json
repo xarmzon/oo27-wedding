@@ -21,9 +21,13 @@
     "db:migrate:local": "pnpm --filter @oo27/web db:migrate:local",
     "db:migrate:preview": "pnpm --filter @oo27/web db:migrate:preview",
     "db:migrate:prod": "pnpm --filter @oo27/web db:migrate:prod",
-    "cf-typegen": "pnpm --filter @oo27/web cf-typegen"
+    "cf-typegen": "pnpm --filter @oo27/web cf-typegen",
+    "check": "pnpm cf-typegen && pnpm check:fast && pnpm build",
+    "check:fast": "pnpm run \"/^(lint|typecheck|test)$/\"",
+    "prepare": "husky"
   },
   "devDependencies": {
-    "@biomejs/biome": "2.6.11"
+    "@biomejs/biome": "2.6.11",
+    "husky": "^9.1.7"
   }
 }

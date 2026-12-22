@@ -16,6 +16,7 @@ Choices made while building, newest phase last. Specs live in the other files in
 | `style-src` allows `'unsafe-inline'` | React and the shadcn components set inline style attributes. Scripts never get it. |
 | No CSP on the dev server | Vite injects inline scripts of its own. Every other security header is on. |
 | `content:pull` and `db:seed:*` wait for Phase 1 | They need the content schema and the snapshot endpoint, which Phase 1 builds. |
+| The pre-push hook runs `pnpm check`, and CI adds browser tests and Lighthouse | The hook stays near 15 seconds, so nobody is tempted to skip it. |
 | Each feature gets its own branch and pull request | Matches the portfolio repo. `main` needs a pull request and signed commits. |
 
 ### Watch: the JavaScript budget is nearly used up

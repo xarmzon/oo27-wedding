@@ -57,18 +57,19 @@ The admin is at `/admin`. To check that the database and photo storage respond, 
 
 ## Commands
 
-| Command                                      | What it does                                               |
-| -------------------------------------------- | ---------------------------------------------------------- |
-| `pnpm dev`                                   | Runs the site locally in the Workers runtime               |
-| `pnpm build`                                 | Builds for production and prerenders the public pages      |
-| `pnpm preview`                               | Serves the last build at http://localhost:4173             |
-| `pnpm typecheck` · `pnpm lint` · `pnpm test` | Types, Biome and unit tests                                |
-| `pnpm format`                                | Fixes formatting and simple lint problems                  |
-| `pnpm test:e2e`                              | Browser tests on desktop and phone. Build first            |
-| `pnpm lhci`                                  | Lighthouse on the mobile preset. Build first               |
-| `pnpm db:generate`                           | Creates a migration from the Drizzle schema                |
-| `pnpm db:migrate:local`                      | Applies migrations to the local database                   |
-| `pnpm cf-typegen`                            | Regenerates types after a change to `cloudflare.config.ts` |
+| Command                                      | What it does                                                          |
+| -------------------------------------------- | --------------------------------------------------------------------- |
+| `pnpm dev`                                   | Runs the site locally in the Workers runtime                          |
+| `pnpm build`                                 | Builds for production and prerenders the public pages                 |
+| `pnpm preview`                               | Serves the last build at http://localhost:4173                        |
+| `pnpm typecheck` · `pnpm lint` · `pnpm test` | Types, Biome and unit tests                                           |
+| `pnpm check`                                 | Types, lint, unit tests and the build, as the pre-push hook runs them |
+| `pnpm format`                                | Fixes formatting and simple lint problems                             |
+| `pnpm test:e2e`                              | Browser tests on desktop and phone. Build first                       |
+| `pnpm lhci`                                  | Lighthouse on the mobile preset. Build first                          |
+| `pnpm db:generate`                           | Creates a migration from the Drizzle schema                           |
+| `pnpm db:migrate:local`                      | Applies migrations to the local database                              |
+| `pnpm cf-typegen`                            | Regenerates types after a change to `cloudflare.config.ts`            |
 
 ## Find your way around
 
@@ -94,6 +95,11 @@ CI checks every pull request for:
 - no inline script without a hash or nonce
 
 ## Contribute a change
+
+`pnpm install` sets up two git hooks with Husky:
+
+- **Before a commit,** Biome formats and lints the staged files.
+- **Before a push,** `pnpm check` runs, in about 15 seconds. Browser tests and Lighthouse are left to CI.
 
 1. Branch from `main`, one branch per feature: `feat/…`, `fix/…`, `docs/…` or `chore/…`.
 2. Sign your commits and use [conventional commit](https://www.conventionalcommits.org) messages.
