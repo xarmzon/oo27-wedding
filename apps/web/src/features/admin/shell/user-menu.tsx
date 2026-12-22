@@ -26,17 +26,13 @@ export function UserMenu({ email }: { email: string }) {
         </DropdownMenuGroup>
         <DropdownMenuSeparator />
         <DropdownMenuItem
-          className="h-11"
           render={<a href="/" target="_blank" rel="noreferrer" aria-label="View the site" />}
         >
           <ExternalLinkIcon />
           View the site
         </DropdownMenuItem>
         {/* Cloudflare serves this address, so it needs a full page load. */}
-        <DropdownMenuItem
-          className="h-11"
-          render={<a href="/cdn-cgi/access/logout" aria-label="Sign out" />}
-        >
+        <DropdownMenuItem render={<a href="/cdn-cgi/access/logout" aria-label="Sign out" />}>
           <LogOutIcon />
           Sign out
         </DropdownMenuItem>
