@@ -49,6 +49,15 @@ test('a search with no match offers a way back', async ({ page }) => {
   await expect(page.getByRole('searchbox', { name: 'Search' })).toHaveValue('');
 });
 
+test('filters can be cleared', async ({ page }) => {
+  await page.goto('/admin/guests?q=Dami&city=Lagos&status=declined');
+  await listLoaded(page);
+  await page.getByRole('button', { name: 'Clear filters' }).click();
+  await expect(row(page, 'Bisi Ojo')).toBeVisible();
+  await expect(page.getByRole('searchbox', { name: 'Search' })).toHaveValue('');
+  await expect(page.getByRole('button', { name: 'Clear filters' })).toBeHidden();
+});
+
 test('filters and sorting work', async ({ page, isMobile }) => {
   await openGuests(page);
   if (isMobile) await page.getByRole('button', { name: 'Filters' }).click();
