@@ -48,6 +48,10 @@ targets stay the same.
 | A file nothing points to is deleted by the nightly job, not when it is replaced | Undo and the published site may still need it. It goes a day later, and if it was ever published, only after a later publish. |
 | The main photo is the `heroPhoto` setting | There is only one, so it doesn't need a table. The share image comes with Settings. |
 | Every photo needs a description | Guests who can't see it hear the description instead. |
+| The quiz can't drop below the number of questions one game asks | Hiding or deleting one is refused, so a game is never short. Questions per game can be 3 to 10. |
+| Quiz scores read “4 right”, not “4 of 5” | The couple can change how many questions a game asks. The public score check in Phase 5 must use that number, not 5. |
+| A prediction's options can't be removed once someone has voted or the answer is set | Votes and the answer point to an option by its place in the list. Rewording and adding are fine. |
+| Prediction answers can be set early, but revealed only from the wedding morning | The published site and the public API must leave out an answer that isn't revealed, or guests could read it in the page. A reveal also closes voting on it. |
 | A setting that is null in `seed.json` has no row | A missing setting and an empty one mean the same. |
 | `ACCESS_AUD` is in `cloudflare.config.ts`, not a secret | It shows up in the login address anyway, and a value in the config reaches every preview. Only `ADMIN_EMAILS` stays secret. |
 | One Access application covers `/admin` on the live site and every preview | Previews share one database, so the same people may open them. |

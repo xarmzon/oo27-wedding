@@ -43,8 +43,8 @@ Write it in `packages/db/src/schema/*.ts`. Indexes are noted per table.
 | `travel_items` | tabKey, cityKey (matches a sign-up "coming from" option, nullable), icon, title, meta, text, sort |
 | `colours` | role, name, hexes (json array), sort |
 | `love_notes` | text, sort, visible |
-| `quiz_questions` | question, options (json, 2–4), correctIndex, feedback, active, sort |
-| `likely_questions` | question, active, sort |
+| `quiz_questions` | question, options (json, 2–4), correctIndex, feedback, active (`visible` in code), sort |
+| `likely_questions` | question, active (`visible` in code), sort |
 | `predictions` | question, options (json), answerIndex (nullable), revealed (bool), sort |
 | `aso_packages` | name, description, priceKobo, swatches (json), yardsPerUnit (nullable), stockLimit (nullable), active, sort |
 | `puzzle_images` | slot (1–3), imageKey, imageAlt |
