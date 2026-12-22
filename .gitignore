@@ -1,0 +1,25 @@
+node_modules
+.DS_Store
+dist
+dist-ssr
+*.local
+*.tsbuildinfo
+.output
+.nitro
+.tanstack
+.vinxi
+.wrangler
+.cloudflare
+.lighthouseci
+coverage
+test-results
+playwright-report
+
+# Secrets
+.env*
+.dev.vars*
+!.env.example
+!.dev.vars.example
+
+# Generated at build time from the live site
+apps/web/src/content/snapshot.json
