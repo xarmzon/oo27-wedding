@@ -3,8 +3,8 @@ import { daysUntil, formatDay } from '@oo27/core/time';
 import { Skeleton } from '@oo27/ui/components/skeleton';
 import { useQuery } from '@tanstack/react-query';
 import type { ReactNode } from 'react';
+import { Swatches } from '../admin/swatches.tsx';
 import { statusLabels } from './order-status.tsx';
-import { Swatches } from './packages-tab.tsx';
 import { type AsoPackage, packagesOptions, paymentDetailsOptions } from './queries.ts';
 
 export function SummaryTab() {

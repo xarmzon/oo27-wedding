@@ -1,8 +1,13 @@
-import { useSelector } from '@tanstack/react-form';
+import { Field as FormField, useSelector } from '@tanstack/react-form';
 import { cn } from 'cn';
-import { XIcon } from 'lucide-react';
+import { PlusIcon, XIcon } from 'lucide-react';
 import type * as React from 'react';
-import { useFieldContext, useFieldError, useFormContext } from '../hooks/form-context.ts';
+import {
+  fieldContext,
+  useFieldContext,
+  useFieldError,
+  useFormContext,
+} from '../hooks/form-context.ts';
 import { Button } from './button.tsx';
 import { Checkbox } from './checkbox.tsx';
 import { Field, FieldDescription, FieldError, FieldLabel } from './field.tsx';
@@ -175,7 +180,7 @@ export function SelectField({
 
 const isColour = (value: string) => /^#[0-9a-f]{6}$/i.test(value);
 
-export function ColourField({ label, onRemove }: { label: string; onRemove: () => void }) {
+function ColourField({ label, onRemove }: { label: string; onRemove: () => void }) {
   const { handleChange } = useFieldContext<string>();
   const control = useControl({});
   return (
@@ -203,6 +208,33 @@ export function ColourField({ label, onRemove }: { label: string; onRemove: () =
         </Button>
       </div>
     </FormFieldGroup>
+  );
+}
+
+/** Needs `mode="array"` on its `<form.AppField>`. */
+export function ColoursField({ label, max }: { label: string; max: number }) {
+  const list = useFieldContext<string[]>();
+  const errors = useFieldError();
+  return (
+    <fieldset className="grid gap-3">
+      <legend className="mb-2 font-medium text-sm">{label}</legend>
+      {list.state.value.map((_, i) => (
+        <FormField form={list.form} key={i} name={`${list.name}[${i}]`}>
+          {(field) => (
+            <fieldContext.Provider value={field}>
+              <ColourField label={`Colour ${i + 1}`} onRemove={() => list.removeValue(i)} />
+            </fieldContext.Provider>
+          )}
+        </FormField>
+      ))}
+      {list.state.value.length === 0 && errors && <FieldError errors={errors} />}
+      {list.state.value.length < max && (
+        <Button variant="outline" className="w-fit" onClick={() => list.pushValue('#D9A3BE')}>
+          <PlusIcon />
+          Add colour
+        </Button>
+      )}
+    </fieldset>
   );
 }
 

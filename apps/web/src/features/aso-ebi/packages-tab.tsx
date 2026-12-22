@@ -12,17 +12,10 @@ import {
 } from '@oo27/ui/components/dropdown-menu';
 import { Skeleton } from '@oo27/ui/components/skeleton';
 import { useQuery } from '@tanstack/react-query';
-import {
-  ArrowDownIcon,
-  ArrowUpIcon,
-  EllipsisIcon,
-  EyeIcon,
-  EyeOffIcon,
-  PencilIcon,
-  PlusIcon,
-  Trash2Icon,
-} from 'lucide-react';
+import { EllipsisIcon, EyeIcon, EyeOffIcon, PencilIcon, PlusIcon, Trash2Icon } from 'lucide-react';
 import { useState } from 'react';
+import { MoveButtons } from '../admin/move-buttons.tsx';
+import { Swatches } from '../admin/swatches.tsx';
 import { PackageForm } from './package-form.tsx';
 import { type AsoPackage, packagesOptions, usePackageMutations } from './queries.ts';
 
@@ -43,11 +36,7 @@ export function PackagesTab({ isMobile }: { isMobile: boolean }) {
 
   if (!data) return <Skeleton className="h-96 rounded-2xl" />;
 
-  const move = (from: number, to: number) => {
-    const ids = data.map(({ id }) => id);
-    ids.splice(to, 0, ...ids.splice(from, 1));
-    reorder.mutate(ids);
-  };
+  const ids = data.map(({ id }) => id);
 
   return (
     <div className="grid gap-4">
@@ -81,28 +70,7 @@ export function PackagesTab({ isMobile }: { isMobile: boolean }) {
               </p>
             </div>
             <div className="ml-auto flex">
-              <Button
-                variant="ghost"
-                size="icon"
-                aria-label={`Move ${item.name} up`}
-                disabled={i === 0}
-                focusableWhenDisabled
-                className="data-disabled:opacity-40"
-                onClick={() => move(i, i - 1)}
-              >
-                <ArrowUpIcon />
-              </Button>
-              <Button
-                variant="ghost"
-                size="icon"
-                aria-label={`Move ${item.name} down`}
-                disabled={i === data.length - 1}
-                focusableWhenDisabled
-                className="data-disabled:opacity-40"
-                onClick={() => move(i, i + 1)}
-              >
-                <ArrowDownIcon />
-              </Button>
+              <MoveButtons name={item.name} index={i} ids={ids} onMove={reorder.mutate} />
               <PackageMenu item={item} edit={() => setEditing(item)} />
             </div>
           </li>
@@ -132,20 +100,6 @@ function Taken({ item: { units, stockLimit } }: { item: AsoPackage }) {
   if (stockLimit === null) return `${units} ordered`;
   if (units >= stockLimit) return `Sold out, ${units} of ${stockLimit} ordered`;
   return `${units} of ${stockLimit} ordered`;
-}
-
-export function Swatches({ colours }: { colours: string[] }) {
-  return (
-    <div className="flex -space-x-3" aria-hidden>
-      {colours.map((colour, i) => (
-        <span
-          key={i}
-          className="size-10 rounded-full border-2 border-card shadow-sm"
-          style={{ backgroundColor: colour }}
-        />
-      ))}
-    </div>
-  );
 }
 
 function PackageMenu({ item, edit }: { item: AsoPackage; edit: () => void }) {
