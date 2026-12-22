@@ -86,7 +86,7 @@ The admin is at `/admin`. To check that the database and photo storage respond, 
 | `pnpm typecheck` · `pnpm lint` · `pnpm test`       | Types, Biome and unit tests                                           |
 | `pnpm check`                                       | Types, lint, unit tests and the build, as the pre-push hook runs them |
 | `pnpm format`                                      | Fixes formatting and simple lint problems                             |
-| `pnpm test:e2e`                                    | Browser tests on desktop and phone. Build first                       |
+| `pnpm test:e2e`                                    | Browser tests on desktop and phone. Build and seed first              |
 | `pnpm lhci`                                        | Lighthouse on the mobile preset. Build first                          |
 | `pnpm db:generate`                                 | Creates a migration from the Drizzle schema                           |
 | `pnpm db:migrate:local`                            | Applies migrations to the local database                              |

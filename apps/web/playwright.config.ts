@@ -2,7 +2,11 @@ import { defineConfig, devices } from '@playwright/test';
 
 const builtSite = 'http://localhost:4173';
 const devServer = 'http://localhost:3000';
-const signedIn = /admin-layout\.spec\.ts/;
+const signedIn = /admin-(layout|guests)\.spec\.ts/;
+
+// The dev server sends each admin page as hundreds of small files, so more browsers at once make
+// every test slower.
+const adminWorkers = 1;
 
 const desktop = { ...devices['Desktop Chrome'], channel: 'chrome' };
 const phone = { ...devices['Pixel 7'], channel: 'chrome' };
@@ -14,7 +18,7 @@ export default defineConfig({
   fullyParallel: true,
   forbidOnly: Boolean(process.env.CI),
   retries: process.env.CI ? 1 : 0,
-  use: { trace: 'retain-on-failure' },
+  use: { trace: 'on-first-retry' },
   projects: [
     { name: 'desktop', testIgnore: signedIn, use: { ...desktop, baseURL: builtSite } },
     { name: 'phone', testIgnore: signedIn, use: { ...phone, baseURL: builtSite } },
@@ -25,12 +29,14 @@ export default defineConfig({
     },
     {
       name: 'admin desktop',
+      workers: adminWorkers,
       testMatch: signedIn,
       dependencies: ['admin warm-up'],
       use: { ...desktop, baseURL: devServer },
     },
     {
       name: 'admin phone',
+      workers: adminWorkers,
       testMatch: signedIn,
       dependencies: ['admin warm-up'],
       use: { ...phone, baseURL: devServer },
