@@ -2,9 +2,19 @@ import { type Db, schema } from '@oo27/db';
 
 type Entry = {
   actor: string;
-  action: 'update' | 'status' | 'delete' | 'restore' | 'merge' | 'create' | 'payment' | 'reorder';
+  action:
+    | 'update'
+    | 'status'
+    | 'delete'
+    | 'restore'
+    | 'merge'
+    | 'create'
+    | 'payment'
+    | 'reorder'
+    | 'hide'
+    | 'show';
   entity: string;
-  entityId: string;
+  entityId?: string;
   before?: unknown;
   after?: unknown;
 };

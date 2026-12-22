@@ -1,8 +1,11 @@
+import type { ModerationSearch } from '@oo27/core/moderation';
 import { createFileRoute } from '@tanstack/react-router';
 import { adminHead } from '@/features/admin/admin-head.ts';
-import { ComingSoon } from '@/features/admin/coming-soon.tsx';
+import { ModerationPage } from '@/features/moderation/moderation-page.tsx';
 
 export const Route = createFileRoute('/admin/moderation')({
   head: adminHead('Moderation'),
-  component: () => <ComingSoon>You’ll approve wishes, songs and photos here.</ComingSoon>,
+  // This file ships with the public site, so the page itself runs the zod check.
+  validateSearch: (search: Partial<ModerationSearch>) => search,
+  component: ModerationPage,
 });
