@@ -5,4 +5,5 @@ export default defineConfig({
   driver: 'd1-http',
   schema: './src/schema/index.ts',
   out: './migrations',
+  casing: 'snake_case',
 });

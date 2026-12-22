@@ -313,6 +313,9 @@ importers:
 
   packages/db:
     dependencies:
+      '@oo27/core':
+        specifier: workspace:*
+        version: link:../core
       drizzle-orm:
         specifier: ^0.45.4
         version: 0.45.4(@cloudflare/workers-types@5.20261217.1)(@opentelemetry/api@1.9.1)
@@ -320,12 +323,18 @@ importers:
       '@cloudflare/workers-types':
         specifier: ^5
         version: 5.20261217.1
+      '@types/node':
+        specifier: 'catalog:'
+        version: 24.19.5
       drizzle-kit:
         specifier: ^0.31.11
         version: 0.31.11
       typescript:
         specifier: 'catalog:'
         version: 6.0.3
+      vitest:
+        specifier: 'catalog:'
+        version: 5.1.2(@opentelemetry/api@1.9.1)(@types/node@24.19.5)(vite@8.4.5(@types/node@24.19.5)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16))
 
   packages/ui:
     dependencies:

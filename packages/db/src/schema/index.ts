@@ -1,2 +1,3 @@
-// Phase 1 adds the tables from docs/DATA.md here, one file per group.
-export {};
+export * from './content.ts';
+export * from './submissions.ts';
+export * from './system.ts';
