@@ -206,7 +206,7 @@ describe('taking the list elsewhere', () => {
       guest('Ada', { phoneE164: '+2348031234567', whatsappOptIn: true }),
       guest('Bola', { fromCity: 'Ibadan' }),
     );
-    const line = 'Ada,0803 123 4567,2,Lagos,Yes,interested,,"1 Jan 2027, 11:00"';
+    const line = 'Ada,0803 123 4567,2,Lagos,Yes,interested,,2027-01-01';
     expect((await exportSignups(db, search({ city: 'Lagos' }))).split('\r\n')[1]).toBe(line);
     expect((await exportSignups(db, search(), [ada])).trim().split('\r\n')).toHaveLength(2);
   });
