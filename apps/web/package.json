@@ -13,8 +13,8 @@
     "lhci": "lhci autorun",
     "cf-typegen": "cf workers types",
     "db:migrate:local": "cf d1 migrations apply 00000000-0000-4000-8000-000000000027 --dir ../../packages/db/migrations --local",
-    "db:migrate:preview": "cf d1 migrations apply ${D1_PREVIEW_ID:?Set D1_PREVIEW_ID to the oo27-preview database ID} --dir ../../packages/db/migrations",
-    "db:migrate:prod": "cf d1 migrations apply ${D1_PROD_ID:?Set D1_PROD_ID to the oo27-prod database ID} --dir ../../packages/db/migrations"
+    "db:migrate:preview": "cf d1 migrations apply db1ef724-c5eb-4022-9375-b93d5c459f29 --dir ../../packages/db/migrations",
+    "db:migrate:prod": "cf d1 migrations apply 1b52566b-c792-4a4f-b22f-3ecb32651ad0 --dir ../../packages/db/migrations"
   },
   "dependencies": {
     "@oo27/core": "workspace:*",

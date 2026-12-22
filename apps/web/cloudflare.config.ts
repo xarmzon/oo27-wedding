@@ -1,7 +1,12 @@
 import { bindings, defineConfig } from 'cf/config';
 
-/** `cf d1 migrations` finds a database by ID, so local development needs one. It exists nowhere else. */
-const localDatabaseId = '00000000-0000-4000-8000-000000000027';
+/** Database IDs are not secret. The migration scripts in package.json use the same ones. */
+const databases = {
+  production: { name: 'oo27-prod', id: '1b52566b-c792-4a4f-b22f-3ecb32651ad0' },
+  preview: { name: 'oo27-preview', id: 'db1ef724-c5eb-4022-9375-b93d5c459f29' },
+  // Simulated on this machine. The ID exists on no Cloudflare account.
+  local: { name: 'oo27-preview', id: '00000000-0000-4000-8000-000000000027' },
+};
 
 /**
  * One Worker serves the site, the admin and the API. `main` deploys production; every other
@@ -10,6 +15,12 @@ const localDatabaseId = '00000000-0000-4000-8000-000000000027';
  */
 export default defineConfig(({ isPreview, mode }) => {
   const isProduction = mode === 'production' && !isPreview;
+  const database =
+    mode === 'development'
+      ? databases.local
+      : isProduction
+        ? databases.production
+        : databases.preview;
 
   return {
     worker: {
@@ -19,10 +30,7 @@ export default defineConfig(({ isPreview, mode }) => {
       compatibilityFlags: ['nodejs_compat'],
       observability: { enabled: true },
       env: {
-        DB: bindings.d1({
-          name: isProduction ? 'oo27-prod' : 'oo27-preview',
-          ...(mode === 'development' && { id: localDatabaseId }),
-        }),
+        DB: bindings.d1(database),
         MEDIA: bindings.r2({ name: isProduction ? 'oo27-media' : 'oo27-media-preview' }),
         RL_PUBLIC: bindings.rateLimit({
           namespace: isProduction ? '2701' : '2702',
