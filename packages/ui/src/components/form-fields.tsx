@@ -15,6 +15,7 @@ import { Field, FieldDescription, FieldError, FieldLabel } from './field.tsx';
 import { Input } from './input.tsx';
 import { NumberInput } from './number-input.tsx';
 import { OptionSelect } from './option-select.tsx';
+import { RadioGroup, RadioGroupItem } from './radio-group.tsx';
 import { Switch } from './switch.tsx';
 import { Textarea } from './textarea.tsx';
 
@@ -179,6 +180,142 @@ export function SelectField({
   );
 }
 
+function ErrorOnly() {
+  const errors = useFieldError();
+  return errors && <FieldError errors={errors} />;
+}
+
+type OptionsFieldProps = {
+  label: string;
+  description?: string;
+  min: number;
+  max: number;
+  /** Options can be reworded and added, but not removed. */
+  keepAll?: boolean;
+  /** The number field that holds which option is right. -1 is none. */
+  rightName?: string;
+};
+
+function OptionField({
+  name,
+  side,
+  end,
+}: { name: string } & Record<'side' | 'end', React.ReactNode>) {
+  const { handleChange } = useFieldContext<string>();
+  const { id, ...control } = useControl({});
+  const errors = useFieldError();
+  return (
+    <Field data-invalid={errors !== null}>
+      <div className="flex items-center gap-2">
+        {side}
+        <Input
+          {...control}
+          aria-label={name}
+          onChange={(event) => handleChange(event.target.value)}
+        />
+        {end}
+      </div>
+      {errors && <FieldError id={`${id}-note`} errors={errors} />}
+    </Field>
+  );
+}
+
+/** A list of short answers. Needs `mode="array"` on its `<form.AppField>`. */
+export function OptionsField(props: OptionsFieldProps) {
+  const { label, description, min, max, keepAll, rightName } = props;
+  const list = useFieldContext<string[]>();
+  const options = list.state.value;
+  const right = useSelector(list.form.store, ({ values }) =>
+    rightName ? (values as Record<string, unknown>)[rightName] : null,
+  );
+  const setRight = (index: number) => rightName && list.form.setFieldValue(rightName, index);
+  const remove = (index: number) => {
+    list.removeValue(index);
+    if (typeof right !== 'number') return;
+    if (index === right) setRight(-1);
+    if (index < right) setRight(right - 1);
+  };
+
+  const rows = options.map((_, i) => {
+    const name = `Answer ${i + 1}`;
+    return (
+      <FormField form={list.form} key={i} name={`${list.name}[${i}]`}>
+        {(field) => (
+          <fieldContext.Provider value={field}>
+            <OptionField
+              name={name}
+              side={
+                rightName && (
+                  <span className="grid size-11 shrink-0 place-items-center">
+                    <RadioGroupItem
+                      value={i}
+                      aria-label={`${name} is right`}
+                      className="size-5 border-muted-foreground bg-card after:-inset-3 [&>span]:size-full"
+                    />
+                  </span>
+                )
+              }
+              end={
+                !keepAll &&
+                options.length > min && (
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    aria-label={`Remove answer ${i + 1}`}
+                    onClick={() => remove(i)}
+                  >
+                    <XIcon />
+                  </Button>
+                )
+              }
+            />
+          </fieldContext.Provider>
+        )}
+      </FormField>
+    );
+  });
+
+  return (
+    <fieldset className="grid gap-3">
+      <legend className="mb-2 font-medium text-sm">
+        {label}
+        <span aria-hidden className="ml-1 text-destructive">
+          *
+        </span>
+      </legend>
+      {description && <FieldDescription>{description}</FieldDescription>}
+      {rightName ? (
+        <RadioGroup
+          aria-label="Right answer"
+          className="gap-3"
+          value={right}
+          onValueChange={(value) => setRight(Number(value))}
+        >
+          {rows}
+        </RadioGroup>
+      ) : (
+        rows
+      )}
+      <ErrorOnly />
+      {rightName && (
+        <FormField form={list.form} name={rightName}>
+          {(field) => (
+            <fieldContext.Provider value={field}>
+              <ErrorOnly />
+            </fieldContext.Provider>
+          )}
+        </FormField>
+      )}
+      {options.length < max && (
+        <Button variant="outline" className="w-fit" onClick={() => list.pushValue('')}>
+          <PlusIcon />
+          Add answer
+        </Button>
+      )}
+    </fieldset>
+  );
+}
+
 const isColour = (value: string) => /^#[0-9a-f]{6}$/i.test(value);
 
 function ColourField({ label, onRemove }: { label: string; onRemove: () => void }) {
@@ -257,11 +394,6 @@ export function SwitchField({ label }: { label: string }) {
       <Switch checked={field.state.value} onCheckedChange={field.handleChange} />
     </FieldLabel>
   );
-}
-
-function PhotoError() {
-  const errors = useFieldError();
-  return errors && <FieldError errors={errors} />;
 }
 
 type PhotoFieldProps = {
@@ -359,7 +491,7 @@ export function PhotoField({ label, description, upload }: PhotoFieldProps) {
       <FormField form={form} name={`${name}.key`}>
         {(field) => (
           <fieldContext.Provider value={field}>
-            <PhotoError />
+            <ErrorOnly />
           </fieldContext.Provider>
         )}
       </FormField>
