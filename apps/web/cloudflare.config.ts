@@ -37,6 +37,8 @@ export default defineConfig(({ isPreview, mode }) => {
           simple: { limit: 10, period: 60 },
         }),
         ASSETS: bindings.assets(),
+        // The local admin sign-in, from .dev.vars. Deployed Workers never have it.
+        DEV_ADMIN_EMAIL: mode === 'development' && bindings.secret(),
       },
     },
   };

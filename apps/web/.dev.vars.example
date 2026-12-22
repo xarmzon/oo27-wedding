@@ -1,0 +1,3 @@
+# Copy to .dev.vars. Signs you in to the admin locally without Cloudflare Access.
+# Only a development build reads it, so it does nothing on the deployed site.
+DEV_ADMIN_EMAIL=you@example.com
