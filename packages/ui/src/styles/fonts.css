@@ -27,12 +27,42 @@
     format("woff2-variations");
   unicode-range: U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+1EA0-1EF1, U+20AB;
 }
-/* Arial resized to Inter's metrics, so swapping fonts does not move the page. */
+/* System fonts resized to Inter's measurements, so the page doesn't move when Inter arrives.
+   Regular and bold differ in width, so each has its own size. Liberation Sans and Arimo are
+   drawn to Arial's widths. */
+@font-face {
+  font-family: "Inter Fallback Android";
+  font-weight: 100 500;
+  src: local("Roboto"), local("Roboto-Regular");
+  size-adjust: 107.56%;
+  ascent-override: 90.07%;
+  descent-override: 22.43%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Inter Fallback Android";
+  font-weight: 600 900;
+  src: local("Roboto Bold"), local("Roboto-Bold");
+  size-adjust: 108.9%;
+  ascent-override: 88.96%;
+  descent-override: 22.15%;
+  line-gap-override: 0%;
+}
 @font-face {
   font-family: "Inter Fallback";
-  src: local("Arial");
-  ascent-override: 90.49%;
-  descent-override: 22.56%;
+  font-weight: 100 500;
+  src: local("Arial"), local("Liberation Sans"), local("Arimo");
+  size-adjust: 106.47%;
+  ascent-override: 90.99%;
+  descent-override: 22.66%;
   line-gap-override: 0%;
-  size-adjust: 107.06%;
+}
+@font-face {
+  font-family: "Inter Fallback";
+  font-weight: 600 900;
+  src: local("Arial Bold"), local("Liberation Sans Bold"), local("Arimo Bold");
+  size-adjust: 102.41%;
+  ascent-override: 94.60%;
+  descent-override: 23.55%;
+  line-gap-override: 0%;
 }
