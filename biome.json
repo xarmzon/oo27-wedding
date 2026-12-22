@@ -1,0 +1,13 @@
+{
+  "extends": ["./tooling/biome.json"],
+  "vcs": { "enabled": true, "clientKind": "git", "useIgnoreFile": true },
+  "files": {
+    "includes": ["**", "!design", "!docs", "!**/routeTree.gen.ts", "!packages/db/migrations/meta"]
+  },
+  "overrides": [
+    {
+      "includes": ["**/*.config.ts", "apps/web/src/routes/**"],
+      "linter": { "rules": { "style": { "noDefaultExport": "off" } } }
+    }
+  ]
+}
