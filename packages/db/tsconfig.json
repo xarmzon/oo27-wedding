@@ -1,5 +1,6 @@
 {
   "extends": "../../tooling/tsconfig.base.json",
   "compilerOptions": { "types": ["@cloudflare/workers-types"] },
-  "include": ["src", "drizzle.config.ts"]
+  "include": ["src"],
+  "exclude": ["src/seed"]
 }

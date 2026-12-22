@@ -50,6 +50,7 @@ storage are simulated on your machine.
 corepack enable          # once, to get pnpm
 pnpm install
 pnpm db:migrate:local
+pnpm db:seed:local       # content and made-up guests
 pnpm dev                 # http://localhost:3000
 ```
 
@@ -69,6 +70,7 @@ The admin is at `/admin`. To check that the database and photo storage respond, 
 | `pnpm lhci`                                        | Lighthouse on the mobile preset. Build first                          |
 | `pnpm db:generate`                                 | Creates a migration from the Drizzle schema                           |
 | `pnpm db:migrate:local`                            | Applies migrations to the local database                              |
+| `pnpm db:seed:local`                               | Fills the local database. Add `--reset` to start again                |
 | `pnpm db:migrate:preview` · `pnpm db:migrate:prod` | Applies migrations on Cloudflare. Needs `cf auth login`               |
 | `pnpm cf-typegen`                                  | Regenerates types after a change to `cloudflare.config.ts`            |
 

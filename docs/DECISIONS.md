@@ -25,6 +25,19 @@ Choices made while building, newest phase last. Specs live in the other files in
 React, TanStack Router, Start and Query. An end-to-end test enforces the budget, so Phase 2 has to either load less
 up front or change the number.
 
+## Phase 1: data layer and admin
+
+| Decision | Why |
+|---|---|
+| Wishes and songs wait for approval before they show | The couple chose this. It can change later in the admin settings. |
+| Storage split: 7 GB for guests, 1 GB for the couple, 30 photos per guest device, no videos | The couple agreed to it. See [STORAGE.md](STORAGE.md). |
+| Content tables have `deletedAt` too, not only guest data | ADMIN.md asks for Undo on every delete. |
+| Fixed choices, such as order status, are checked by zod and TypeScript, not by the database | SQLite can't change a check without rebuilding the table. |
+| Production gets the seeded content but never sample guests | It would otherwise start empty. DATA.md only covers local and preview. |
+| Sample guests use +44 7700 900000 to 900999 | Those numbers are reserved for fiction, so nobody real gets a message. |
+| A setting that is null in `seed.json` has no row | A missing setting and an empty one mean the same. |
+| The seed file's "check Yoruba" and "confirm" notes are not stored | They are reminders for the couple. The admin shows them as help text. |
+
 ## Open questions for the couple
 
-None answered yet. The list is at the end of [PLAN.md](PLAN.md).
+Question 5 is answered above. The rest of the list is at the end of [PLAN.md](PLAN.md).
