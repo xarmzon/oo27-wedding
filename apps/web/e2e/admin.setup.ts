@@ -1,0 +1,10 @@
+import { expect, test } from '@playwright/test';
+
+// The dev server compiles the admin on its first visit, and reloads the page when it finds new
+// packages. Do that once here, so it can't time out the real tests.
+test('the dev server compiles the admin', async ({ page }) => {
+  await page.goto('/admin');
+  await expect(page.getByRole('heading', { level: 1, name: 'Dashboard' })).toBeVisible({
+    timeout: 25_000,
+  });
+});
