@@ -1,14 +1,7 @@
 import { formatPhone } from '@oo27/core/phone';
 import { type SignupForm, signupFormSchema } from '@oo27/core/signups';
-import { Button } from '@oo27/ui/components/button';
-import { Checkbox } from '@oo27/ui/components/checkbox';
-import { DrawerFooter, DrawerHeader, DrawerTitle } from '@oo27/ui/components/drawer';
-import { FieldGroup, FieldLabel } from '@oo27/ui/components/field';
-import { Input } from '@oo27/ui/components/input';
-import { Textarea } from '@oo27/ui/components/textarea';
-import { useForm } from '@tanstack/react-form';
-import { FormField } from '../admin/form-field.tsx';
-import { OptionSelect } from '../admin/option-select.tsx';
+import { useAppForm } from '@oo27/ui/hooks/use-app-form';
+import { DrawerForm } from '../admin/drawer-form.tsx';
 import { statusOptions } from './guest-status.tsx';
 import { type Guest, useGuestMutations } from './queries.ts';
 
@@ -17,138 +10,45 @@ export function GuestForm({ guest, close }: { guest: Guest; close: () => void })
   const defaultValues: SignupForm = {
     name: guest.name,
     phone: guest.phoneE164 ? formatPhone(guest.phoneE164) : '',
-    partySize: guest.partySize,
+    partySize: String(guest.partySize),
     fromCity: guest.fromCity,
     whatsappOptIn: guest.whatsappOptIn,
     status: guest.status,
     adminNote: guest.adminNote ?? '',
   };
-  const form = useForm({
+  const form = useAppForm({
     defaultValues,
-    validators: { onSubmit: signupFormSchema },
+    validators: { onChange: signupFormSchema },
     onSubmit: async ({ value }) => {
       await update.mutateAsync({ id: guest.id, form: value }).then(close, () => {});
     },
   });
 
   return (
-    <form
-      noValidate
-      className="flex min-h-0 flex-1 flex-col"
-      onSubmit={(event) => {
-        event.preventDefault();
-        form.handleSubmit();
-      }}
-    >
-      <DrawerHeader>
-        <DrawerTitle>Edit guest</DrawerTitle>
-      </DrawerHeader>
-      <FieldGroup className="min-h-0 flex-1 overflow-y-auto p-4">
-        <form.Field name="name">
-          {(field) => (
-            <FormField field={field} label="Name">
-              {(control) => (
-                <Input
-                  {...control}
-                  value={field.state.value}
-                  onChange={(event) => field.handleChange(event.target.value)}
-                />
-              )}
-            </FormField>
-          )}
-        </form.Field>
-        <form.Field name="phone">
-          {(field) => (
-            <FormField field={field} label="Phone (optional)">
-              {(control) => (
-                <Input
-                  {...control}
-                  type="tel"
-                  value={field.state.value}
-                  onChange={(event) => field.handleChange(event.target.value)}
-                />
-              )}
-            </FormField>
-          )}
-        </form.Field>
-        <form.Field name="whatsappOptIn">
-          {(field) => (
-            <FieldLabel className="min-h-11 items-center has-data-checked:bg-transparent">
-              <Checkbox
-                checked={field.state.value}
-                onCheckedChange={(checked) => field.handleChange(checked)}
-              />
-              Agreed to WhatsApp updates
-            </FieldLabel>
-          )}
-        </form.Field>
-        <form.Field name="partySize">
-          {(field) => (
-            <FormField field={field} label="People">
-              {(control) => (
-                <Input
-                  {...control}
-                  type="number"
-                  inputMode="numeric"
-                  min={1}
-                  max={20}
-                  value={Number.isNaN(field.state.value) ? '' : field.state.value}
-                  onChange={(event) => field.handleChange(event.target.valueAsNumber)}
-                />
-              )}
-            </FormField>
-          )}
-        </form.Field>
-        <form.Field name="fromCity">
-          {(field) => (
-            <FormField field={field} label="Coming from">
-              {(control) => (
-                <Input
-                  {...control}
-                  value={field.state.value}
-                  onChange={(event) => field.handleChange(event.target.value)}
-                />
-              )}
-            </FormField>
-          )}
-        </form.Field>
-        <form.Field name="status">
-          {(field) => (
-            <FormField field={field} label="Status">
-              {(control) => (
-                <OptionSelect
-                  {...control}
-                  className="w-full"
-                  value={field.state.value}
-                  options={statusOptions}
-                  onChange={field.handleChange}
-                />
-              )}
-            </FormField>
-          )}
-        </form.Field>
-        <form.Field name="adminNote">
-          {(field) => (
-            <FormField field={field} label="Note, only seen here (optional)">
-              {(control) => (
-                <Textarea
-                  {...control}
-                  value={field.state.value}
-                  onChange={(event) => field.handleChange(event.target.value)}
-                />
-              )}
-            </FormField>
-          )}
-        </form.Field>
-      </FieldGroup>
-      <DrawerFooter className="flex-row border-t pt-4">
-        <Button type="submit" className="flex-1" disabled={update.isPending}>
-          {update.isPending ? 'Saving…' : 'Save'}
-        </Button>
-        <Button variant="outline" onClick={close}>
-          Cancel
-        </Button>
-      </DrawerFooter>
-    </form>
+    <form.AppForm>
+      <DrawerForm title="Edit guest">
+        <form.AppField name="name">
+          {(field) => <field.TextField label="Name" required />}
+        </form.AppField>
+        <form.AppField name="phone">
+          {(field) => <field.TextField label="Phone" type="tel" />}
+        </form.AppField>
+        <form.AppField name="whatsappOptIn">
+          {(field) => <field.CheckboxField label="Agreed to WhatsApp updates" />}
+        </form.AppField>
+        <form.AppField name="partySize">
+          {(field) => <field.NumberField label="People" required />}
+        </form.AppField>
+        <form.AppField name="fromCity">
+          {(field) => <field.TextField label="Coming from" required />}
+        </form.AppField>
+        <form.AppField name="status">
+          {(field) => <field.SelectField label="Status" options={statusOptions} />}
+        </form.AppField>
+        <form.AppField name="adminNote">
+          {(field) => <field.TextareaField label="Note" description="Only seen here." />}
+        </form.AppField>
+      </DrawerForm>
+    </form.AppForm>
   );
 }

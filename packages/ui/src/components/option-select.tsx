@@ -1,11 +1,5 @@
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@oo27/ui/components/select';
 import type { ComponentProps } from 'react';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from './select.tsx';
 
 type Props<Value extends string> = {
   value: Value;

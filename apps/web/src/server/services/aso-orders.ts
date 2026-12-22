@@ -2,9 +2,9 @@ import {
   canMoveTo,
   defaultPaymentMessage,
   ORDERS_PER_PAGE,
-  type OrderForm,
   type OrderSearch,
-  type PaymentForm,
+  type OrderValues,
+  type PaymentValues,
   settleStatus,
   toKobo,
 } from '@oo27/core/aso-ebi';
@@ -81,7 +81,7 @@ const active = (id: string) => and(eq(asoOrders.id, id), isNull(asoOrders.delete
 
 const findOrder = async (db: Db, id: string) => (await orders(db).where(active(id)))[0];
 
-export async function updateOrder(db: Db, actor: string, id: string, form: OrderForm) {
+export async function updateOrder(db: Db, actor: string, id: string, form: OrderValues) {
   const before = await findOrder(db, id);
   const phoneE164 = normalisePhone(form.phone);
   if (!before || !phoneE164) return false;
@@ -104,7 +104,7 @@ export async function updateOrder(db: Db, actor: string, id: string, form: Order
   return true;
 }
 
-export async function recordPayment(db: Db, actor: string, id: string, form: PaymentForm) {
+export async function recordPayment(db: Db, actor: string, id: string, form: PaymentValues) {
   const before = await findOrder(db, id);
   if (!before || before.status === 'cancelled') return false;
   const amountKobo = toKobo(form.amount);

@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { type OrderStatus, orderStatuses } from './enums.ts';
 import { formatNaira } from './money.ts';
+import { numberText } from './numbers.ts';
 import { normalisePhone } from './phone.ts';
 
 export const asoTabs = ['orders', 'packages', 'summary'] as const;
@@ -42,18 +43,20 @@ export const orderFormSchema = z.object({
     .string()
     .trim()
     .refine((value) => normalisePhone(value) !== null, 'Enter a full number'),
-  qty: wholeNumber(100),
-  amountPaid: naira.min(0, 'Enter 0 or more'),
+  qty: numberText(wholeNumber(100)),
+  amountPaid: numberText(naira.min(0, 'Enter 0 or more')),
   adminNote: z.string().trim().max(500, 'Use 500 characters or fewer'),
 });
 export type OrderForm = z.input<typeof orderFormSchema>;
+export type OrderValues = z.output<typeof orderFormSchema>;
 
 export const paymentFormSchema = z.object({
-  amount: naira.positive('Enter more than ₦0'),
+  amount: numberText(naira.positive('Enter more than ₦0')),
   reference: z.string().trim().max(80, 'Use 80 characters or fewer'),
   date: z.iso.date('Choose a date'),
 });
 export type PaymentForm = z.input<typeof paymentFormSchema>;
+export type PaymentValues = z.output<typeof paymentFormSchema>;
 
 export const packageFormSchema = z.object({
   name: z.string().trim().min(1, 'Enter a name').max(80, 'Use 80 characters or fewer'),
@@ -62,15 +65,16 @@ export const packageFormSchema = z.object({
     .trim()
     .min(1, 'Enter a description')
     .max(200, 'Use 200 characters or fewer'),
-  price: naira.positive('Enter more than ₦0'),
+  price: numberText(naira.positive('Enter more than ₦0')),
   swatches: z
     .array(z.string().regex(/^#[0-9a-f]{6}$/i, 'Use a colour like #D8BE93'))
     .max(2, 'No more than 2 colours'),
-  yardsPerUnit: wholeNumber(100).nullable(),
-  stockLimit: wholeNumber(10_000).nullable(),
+  yardsPerUnit: numberText(wholeNumber(100).nullable()),
+  stockLimit: numberText(wholeNumber(10_000).nullable()),
   active: z.boolean(),
 });
 export type PackageForm = z.input<typeof packageFormSchema>;
+export type PackageValues = z.output<typeof packageFormSchema>;
 
 export const orderIdSchema = id;
 export const packageIdSchema = id;

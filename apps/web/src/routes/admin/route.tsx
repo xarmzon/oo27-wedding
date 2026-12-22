@@ -11,7 +11,7 @@ export const Route = createFileRoute('/admin')({
   beforeLoad: async ({ context }) => {
     // This runs on every move between admin pages, so remember the answer for a while. It only
     // decides what to show: the server checks each request for data itself.
-    const admin = await context.queryClient.fetchQuery({
+    const admin = await context.queryClient.query({
       queryKey: ['admin', 'session'],
       queryFn: async () => {
         // Route options ship with every page. Importing here keeps admin code out of the public site.

@@ -52,7 +52,9 @@ test('a mistake can be corrected, and payments add up until the order is paid', 
   await drawer.getByLabel('Amount').fill('0');
   await save();
   await expect(drawer.getByText('Enter more than ₦0')).toBeVisible();
+  await expect(drawer.getByLabel('Amount')).toBeFocused();
   await drawer.getByLabel('Amount').fill('1000');
+  await expect(drawer.getByLabel('Amount')).toHaveValue('1,000');
   await expect(drawer.getByText(/will be left to pay/)).toBeVisible();
   await save();
   await expect(drawer).toBeHidden();
@@ -62,6 +64,17 @@ test('a mistake can be corrected, and payments add up until the order is paid', 
   await expect(drawer.getByText('This pays the order in full')).toBeVisible();
   await save();
   await expect(row(page, name).getByRole('button', { name: 'Mark ready' })).toBeVisible();
+});
+
+test('a number can be edited in the middle', async ({ page, isMobile }) => {
+  const name = orderFor(isMobile, 'Tolu Adeyemi', 'Wisdom Balogun');
+  await openOrders(page, name);
+  await row(page, name).getByRole('button', { name: 'Record payment' }).click();
+  const amount = page.getByRole('dialog', { name: 'Record payment' }).getByLabel('Amount');
+  await amount.fill('45000');
+  await amount.evaluate((input: HTMLInputElement) => input.setSelectionRange(1, 1));
+  await amount.pressSequentially('12');
+  await expect(amount).toHaveValue('4,125,000');
 });
 
 test('an order moves to the next step, and Undo puts it back', async ({ page, isMobile }) => {

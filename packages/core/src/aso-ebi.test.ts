@@ -45,21 +45,26 @@ it('only lets a fully paid order move on', () => {
 });
 
 describe('forms', () => {
-  const payment = { amount: 500, reference: '', date: '2027-01-02' };
-  it.each([0, -5, 1.005, Number.NaN, 1e12])('refuses a payment of %s', (amount) => {
-    expect(paymentFormSchema.safeParse({ ...payment, amount }).success).toBe(false);
-  });
+  const payment = { amount: '500', reference: '', date: '2027-01-02' };
+  it.each(['0', '-5', '1.005', '', 'ten', '1,000,000,000'])(
+    'refuses a payment of "%s"',
+    (amount) => {
+      expect(paymentFormSchema.safeParse({ ...payment, amount }).success).toBe(false);
+    },
+  );
   it('accepts kobo', () => {
-    expect(paymentFormSchema.safeParse({ ...payment, amount: 1.15 }).success).toBe(true);
+    expect(paymentFormSchema.safeParse({ ...payment, amount: '1,000.15' }).data?.amount).toBe(
+      1000.15,
+    );
   });
 
   const lace = {
     name: 'Lace',
     description: 'Gold lace',
-    price: 45_000,
+    price: '45,000',
     swatches: ['#D8BE93'],
-    yardsPerUnit: null,
-    stockLimit: null,
+    yardsPerUnit: '',
+    stockLimit: '',
     active: true,
   };
   it.each([
@@ -67,7 +72,7 @@ describe('forms', () => {
     [{ swatches: [] }, true],
     [{ swatches: ['gold'] }, false],
     [{ swatches: ['#D8BE93', '#D8BE93', '#D8BE93'] }, false],
-    [{ yardsPerUnit: 0 }, false],
+    [{ yardsPerUnit: '0' }, false],
   ])('checks a package with %o', (change, valid) => {
     expect(packageFormSchema.safeParse({ ...lace, ...change }).success).toBe(valid);
   });

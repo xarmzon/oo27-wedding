@@ -1,5 +1,6 @@
 import type { PackageForm as Values } from '@oo27/core/aso-ebi';
 import { formatNaira } from '@oo27/core/money';
+import { formatNumberInput } from '@oo27/core/numbers';
 import { Badge } from '@oo27/ui/components/badge';
 import { Button } from '@oo27/ui/components/button';
 import { Drawer, DrawerContent } from '@oo27/ui/components/drawer';
@@ -28,10 +29,10 @@ import { type AsoPackage, packagesOptions, usePackageMutations } from './queries
 export const toForm = (item: AsoPackage): Values => ({
   name: item.name,
   description: item.description,
-  price: item.priceKobo / 100,
+  price: formatNumberInput(String(item.priceKobo / 100), 2),
   swatches: item.swatches,
-  yardsPerUnit: item.yardsPerUnit,
-  stockLimit: item.stockLimit,
+  yardsPerUnit: String(item.yardsPerUnit ?? ''),
+  stockLimit: String(item.stockLimit ?? ''),
   active: item.active,
 });
 
