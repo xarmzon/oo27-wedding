@@ -44,8 +44,11 @@ export const storedFiles = sqliteTable(
     ...base,
     key: text().notNull(),
     share: text({ enum: storageShares }).notNull(),
-    /** "reserved" until the file has really reached R2. */
-    status: text({ enum: ['reserved', 'stored'] })
+    /**
+     * "reserved" until the file has really reached R2. The nightly job turns it to "unused" when
+     * nothing points to it, and `updatedAt` is then the time it did.
+     */
+    status: text({ enum: ['reserved', 'stored', 'unused'] })
       .notNull()
       .default('reserved'),
     bytes: integer().notNull(),

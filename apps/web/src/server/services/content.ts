@@ -2,10 +2,12 @@ import {
   type ListKind,
   type MemoryForm,
   type SaveItem,
+  type SavePhoto,
   type TabForm,
   unlockTime,
   type VisibleKind,
 } from '@oo27/core/content';
+import { fromPhoto, type Photo, photoSchema } from '@oo27/core/photos';
 import { type Db, schema, ulid } from '@oo27/db';
 import { and, asc, eq, inArray, isNull, max } from 'drizzle-orm';
 import { audit } from './audit.ts';
@@ -16,6 +18,7 @@ const {
   loveNotes,
   memories,
   moments,
+  puzzleImages,
   settings,
   squadMembers,
   storyMilestones,
@@ -53,47 +56,60 @@ const live = (kind: ListKind, id: string) => {
   return and(eq(table.id, id), isNull(table.deletedAt));
 };
 
+const HERO = 'heroPhoto';
+
+/** Turns a form into columns. */
+function toRow(form: SaveItem['form']) {
+  if ('photo' in form) {
+    const { photo, ...rest } = form;
+    return { ...rest, ...fromPhoto(photo) };
+  }
+  return 'cityKey' in form ? { ...form, cityKey: form.cityKey || null } : form;
+}
+
 /** All of it at once: it is under a hundred short rows, and the overview needs every one. */
 export async function listContent(db: Db) {
-  const [story, vault, moment, squad, faq, tabs, travel, colour, notes, texts] = await db.batch([
-    db
-      .select()
-      .from(storyMilestones)
-      .where(isNull(storyMilestones.deletedAt))
-      .orderBy(asc(storyMilestones.sort), asc(storyMilestones.id)),
-    db.select().from(memories).orderBy(asc(memories.n)),
-    db
-      .select()
-      .from(moments)
-      .where(isNull(moments.deletedAt))
-      .orderBy(asc(moments.sort), asc(moments.id)),
-    db
-      .select()
-      .from(squadMembers)
-      .where(isNull(squadMembers.deletedAt))
-      .orderBy(asc(squadMembers.sort), asc(squadMembers.id)),
-    db.select().from(faqs).where(isNull(faqs.deletedAt)).orderBy(asc(faqs.sort), asc(faqs.id)),
-    db.select().from(travelTabs).orderBy(asc(travelTabs.sort)),
-    db
-      .select()
-      .from(travelItems)
-      .where(isNull(travelItems.deletedAt))
-      .orderBy(asc(travelItems.sort), asc(travelItems.id)),
-    db
-      .select()
-      .from(colours)
-      .where(isNull(colours.deletedAt))
-      .orderBy(asc(colours.sort), asc(colours.id)),
-    db
-      .select()
-      .from(loveNotes)
-      .where(isNull(loveNotes.deletedAt))
-      .orderBy(asc(loveNotes.sort), asc(loveNotes.id)),
-    db
-      .select({ key: settings.key, value: settings.value })
-      .from(settings)
-      .where(inArray(settings.key, ['storyQuote', 'signup'])),
-  ]);
+  const [story, vault, moment, squad, faq, tabs, travel, colour, notes, puzzle, texts] =
+    await db.batch([
+      db
+        .select()
+        .from(storyMilestones)
+        .where(isNull(storyMilestones.deletedAt))
+        .orderBy(asc(storyMilestones.sort), asc(storyMilestones.id)),
+      db.select().from(memories).orderBy(asc(memories.n)),
+      db
+        .select()
+        .from(moments)
+        .where(isNull(moments.deletedAt))
+        .orderBy(asc(moments.sort), asc(moments.id)),
+      db
+        .select()
+        .from(squadMembers)
+        .where(isNull(squadMembers.deletedAt))
+        .orderBy(asc(squadMembers.sort), asc(squadMembers.id)),
+      db.select().from(faqs).where(isNull(faqs.deletedAt)).orderBy(asc(faqs.sort), asc(faqs.id)),
+      db.select().from(travelTabs).orderBy(asc(travelTabs.sort)),
+      db
+        .select()
+        .from(travelItems)
+        .where(isNull(travelItems.deletedAt))
+        .orderBy(asc(travelItems.sort), asc(travelItems.id)),
+      db
+        .select()
+        .from(colours)
+        .where(isNull(colours.deletedAt))
+        .orderBy(asc(colours.sort), asc(colours.id)),
+      db
+        .select()
+        .from(loveNotes)
+        .where(isNull(loveNotes.deletedAt))
+        .orderBy(asc(loveNotes.sort), asc(loveNotes.id)),
+      db.select().from(puzzleImages).orderBy(asc(puzzleImages.slot)),
+      db
+        .select({ key: settings.key, value: settings.value })
+        .from(settings)
+        .where(inArray(settings.key, ['storyQuote', 'signup', HERO])),
+    ]);
   const setting = (key: string) => texts.find((row) => row.key === key)?.value;
   const quote = setting('storyQuote');
   const signup = setting('signup') as { fromOptions?: string[] } | undefined;
@@ -107,6 +123,8 @@ export async function listContent(db: Db) {
     travelTabs: tabs,
     colours: colour,
     notes,
+    puzzle,
+    hero: photoSchema.safeParse(setting(HERO)).data,
     quote: typeof quote === 'string' ? quote : '',
     cities: signup?.fromOptions ?? [],
   };
@@ -115,7 +133,7 @@ export async function listContent(db: Db) {
 export async function saveItem(db: Db, actor: string, { kind, id, form }: SaveItem) {
   const table = tableOf(kind);
   const entity = entities[kind];
-  const after = 'cityKey' in form ? { ...form, cityKey: form.cityKey || null } : form;
+  const after = toRow(form);
   if (id) {
     const [before] = await db.select().from(table).where(live(kind, id));
     if (!before) return false;
@@ -196,7 +214,12 @@ export async function restoreItem(db: Db, actor: string, kind: ListKind, id: str
 export async function saveMemory(db: Db, actor: string, id: string, form: MemoryForm) {
   const [before] = await db.select().from(memories).where(eq(memories.id, id));
   if (!before) return false;
-  const after = { title: form.title, text: form.text, unlockAt: unlockTime(form) };
+  const after = {
+    title: form.title,
+    text: form.text,
+    unlockAt: unlockTime(form),
+    ...fromPhoto(form.photo),
+  };
   await db.batch([
     db.update(memories).set(after).where(eq(memories.id, id)),
     audit(db, { actor, action: 'update', entity: 'memory', entityId: id, before, after }),
@@ -214,24 +237,69 @@ export async function saveTab(db: Db, actor: string, id: string, form: TabForm) 
   return true;
 }
 
-export async function saveQuote(db: Db, actor: string, quote: string) {
+async function saveSetting(db: Db, actor: string, key: string, after: string | Photo) {
   const [before] = await db
     .select({ value: settings.value })
     .from(settings)
-    .where(eq(settings.key, 'storyQuote'));
-  const value = { value: quote, updatedBy: actor };
+    .where(eq(settings.key, key));
+  const value = { value: after, updatedBy: actor };
   await db.batch([
     db
       .insert(settings)
-      .values({ key: 'storyQuote', ...value })
+      .values({ key, ...value })
       .onConflictDoUpdate({ target: settings.key, set: value }),
     audit(db, {
       actor,
       action: 'update',
       entity: 'setting',
-      entityId: 'storyQuote',
+      entityId: key,
       before: before?.value,
-      after: quote,
+      after,
     }),
   ]);
+}
+
+export const saveQuote = (db: Db, actor: string, quote: string) =>
+  saveSetting(db, actor, 'storyQuote', quote);
+
+const photoTables = {
+  story: storyMilestones,
+  memories,
+  moments,
+  squad: squadMembers,
+  puzzle: puzzleImages,
+};
+const photoEntities = {
+  story: entities.story,
+  memories: 'memory',
+  moments: entities.moments,
+  squad: entities.squad,
+  puzzle: 'puzzle_image',
+};
+
+export async function savePhoto(db: Db, actor: string, { target, id, form }: SavePhoto) {
+  if (target === 'hero') {
+    await saveSetting(db, actor, HERO, form.photo);
+    return true;
+  }
+  if (!id) return false;
+  const table = photoTables[target] as unknown as typeof puzzleImages;
+  const [before] = await db
+    .select({ imageKey: table.imageKey, imageAlt: table.imageAlt })
+    .from(table)
+    .where(eq(table.id, id));
+  if (!before) return false;
+  const after = fromPhoto(form.photo);
+  await db.batch([
+    db.update(table).set(after).where(eq(table.id, id)),
+    audit(db, {
+      actor,
+      action: 'update',
+      entity: photoEntities[target],
+      entityId: id,
+      before,
+      after,
+    }),
+  ]);
+  return true;
 }
