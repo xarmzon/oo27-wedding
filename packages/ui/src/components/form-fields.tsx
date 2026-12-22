@@ -188,6 +188,8 @@ function ErrorOnly() {
 type OptionsFieldProps = {
   label: string;
   description?: string;
+  /** What one is called. */
+  noun?: string;
   min: number;
   max: number;
   /** Options can be reworded and added, but not removed. */
@@ -222,7 +224,7 @@ function OptionField({
 
 /** A list of short answers. Needs `mode="array"` on its `<form.AppField>`. */
 export function OptionsField(props: OptionsFieldProps) {
-  const { label, description, min, max, keepAll, rightName } = props;
+  const { label, description, noun = 'answer', min, max, keepAll, rightName } = props;
   const list = useFieldContext<string[]>();
   const options = list.state.value;
   const right = useSelector(list.form.store, ({ values }) =>
@@ -237,7 +239,7 @@ export function OptionsField(props: OptionsFieldProps) {
   };
 
   const rows = options.map((_, i) => {
-    const name = `Answer ${i + 1}`;
+    const name = `${noun[0]?.toUpperCase()}${noun.slice(1)} ${i + 1}`;
     return (
       <FormField form={list.form} key={i} name={`${list.name}[${i}]`}>
         {(field) => (
@@ -261,7 +263,7 @@ export function OptionsField(props: OptionsFieldProps) {
                   <Button
                     variant="ghost"
                     size="icon"
-                    aria-label={`Remove answer ${i + 1}`}
+                    aria-label={`Remove ${noun} ${i + 1}`}
                     onClick={() => remove(i)}
                   >
                     <XIcon />
@@ -309,7 +311,7 @@ export function OptionsField(props: OptionsFieldProps) {
       {options.length < max && (
         <Button variant="outline" className="w-fit" onClick={() => list.pushValue('')}>
           <PlusIcon />
-          Add answer
+          Add {noun}
         </Button>
       )}
     </fieldset>

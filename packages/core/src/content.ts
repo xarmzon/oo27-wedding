@@ -162,10 +162,13 @@ export const setVisibleSchema = z.object({
 });
 
 export const saveMemorySchema = z.object({ id, form: memoryFormSchema });
-/** Photos can also be set from the checklist. The hero is a setting, so it has no id. */
+/**
+ * Photos can also be set from the checklist. The hero is a setting, so it has no id. The share
+ * picture is saved with the sharing settings.
+ */
 export const photoFormSchema = z.object({ photo: photoSchema });
 export const savePhotoSchema = z.object({
-  target: z.enum(photoPurposes),
+  target: z.enum(photoPurposes).exclude(['share']),
   id: id.optional(),
   form: photoFormSchema,
 });

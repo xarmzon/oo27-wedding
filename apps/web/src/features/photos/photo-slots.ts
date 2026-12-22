@@ -1,12 +1,13 @@
-import { noPhoto, type Photo, type PhotoPurpose, toPhoto } from '@oo27/core/photos';
+import type { SavePhoto } from '@oo27/core/content';
+import { noPhoto, type Photo, toPhoto } from '@oo27/core/photos';
 import type { Content } from '../content/queries.ts';
 
-export type PhotoSlot = { target: PhotoPurpose; id?: string; name: string; photo: Photo };
+export type PhotoSlot = { target: SavePhoto['target']; id?: string; name: string; photo: Photo };
 type Group = { title: string; hint: string; slots: PhotoSlot[] };
 type Row = { id: string; imageKey: string | null; imageAlt: string };
 
 const slots = <Item extends Row>(
-  target: PhotoPurpose,
+  target: SavePhoto['target'],
   rows: Item[],
   nameOf: (row: Item) => string,
 ): PhotoSlot[] =>

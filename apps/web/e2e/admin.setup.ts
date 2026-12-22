@@ -22,6 +22,10 @@ test('the dev server compiles the admin', async ({ page }) => {
   await expect(page.getByRole('button', { name: 'Add question' })).toBeVisible({
     timeout: 25_000,
   });
+  await page.goto('/admin/settings');
+  await expect(page.getByRole('button', { name: 'Edit Wedding' })).toBeVisible({
+    timeout: 25_000,
+  });
   await page.goto('/admin/guests');
   await expect(page.getByRole('checkbox').first()).toBeVisible({ timeout: 25_000 });
 });

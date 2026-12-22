@@ -8,10 +8,11 @@ import {
   type VisibleKind,
 } from '@oo27/core/content';
 import { PER_GAME, perGameSchema } from '@oo27/core/games';
-import { fromPhoto, type Photo, photoSchema } from '@oo27/core/photos';
+import { fromPhoto, photoSchema } from '@oo27/core/photos';
 import { type Db, schema, ulid } from '@oo27/db';
 import { and, asc, eq, inArray, isNull, max } from 'drizzle-orm';
 import { audit } from './audit.ts';
+import { saveValues } from './settings.ts';
 
 const {
   colours,
@@ -315,35 +316,8 @@ export async function saveTab(db: Db, actor: string, id: string, form: TabForm) 
   return true;
 }
 
-async function saveSetting(
-  db: Db,
-  actor: string,
-  key: string,
-  after: string | Photo | { perGame: number },
-) {
-  const [before] = await db
-    .select({ value: settings.value })
-    .from(settings)
-    .where(eq(settings.key, key));
-  const value = { value: after, updatedBy: actor };
-  await db.batch([
-    db
-      .insert(settings)
-      .values({ key, ...value })
-      .onConflictDoUpdate({ target: settings.key, set: value }),
-    audit(db, {
-      actor,
-      action: 'update',
-      entity: 'setting',
-      entityId: key,
-      before: before?.value,
-      after,
-    }),
-  ]);
-}
-
 export const saveQuote = (db: Db, actor: string, quote: string) =>
-  saveSetting(db, actor, 'storyQuote', quote);
+  saveValues(db, actor, { storyQuote: quote });
 
 export async function savePerGame(db: Db, actor: string, perGame: number) {
   const showing = await db.$count(
@@ -351,7 +325,7 @@ export async function savePerGame(db: Db, actor: string, perGame: number) {
     and(eq(quizQuestions.visible, true), isNull(quizQuestions.deletedAt)),
   );
   if (showing < perGame) return false;
-  await saveSetting(db, actor, 'quiz', { perGame });
+  await saveValues(db, actor, { quiz: { perGame } });
   return true;
 }
 
@@ -372,7 +346,7 @@ const photoEntities = {
 
 export async function savePhoto(db: Db, actor: string, { target, id, form }: SavePhoto) {
   if (target === 'hero') {
-    await saveSetting(db, actor, HERO, form.photo);
+    await saveValues(db, actor, { [HERO]: form.photo });
     return true;
   }
   if (!id) return false;

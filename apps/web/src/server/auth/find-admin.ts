@@ -1,6 +1,6 @@
 import { env } from 'cloudflare:workers';
 import { createRemoteJWKSet, type JWTVerifyGetKey } from 'jose';
-import { devAdminEmail, verifyAdmin } from './verify-admin.ts';
+import { devAdminEmail, parseEmails, verifyAdmin } from './verify-admin.ts';
 
 /**
  * ADMIN_EMAILS is a secret on Cloudflare only, and DEV_ADMIN_EMAIL is local only. Without either,
@@ -18,6 +18,12 @@ function accessKeys(teamDomain: string): JWTVerifyGetKey {
     keySets.set(teamDomain, keys);
   }
   return keys;
+}
+
+export function listAdmins(): string[] {
+  const config = env as AdminEnv;
+  const devEmail = devAdminEmail(import.meta.env.DEV, config.DEV_ADMIN_EMAIL);
+  return devEmail ? [devEmail] : parseEmails(config.ADMIN_EMAILS);
 }
 
 /** The admin behind these headers, or null for anyone else. */
