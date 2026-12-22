@@ -52,6 +52,10 @@ targets stay the same.
 | Quiz scores read “4 right”, not “4 of 5” | The couple can change how many questions a game asks. The public score check in Phase 5 must use that number, not 5. |
 | A prediction's options can't be removed once someone has voted or the answer is set | Votes and the answer point to an option by its place in the list. Rewording and adding are fine. |
 | Prediction answers can be set early, but revealed only from the wedding morning | The published site and the public API must leave out an answer that isn't revealed, or guests could read it in the page. A reveal also closes voting on it. |
+| Settings are cards that show the current values, and each opens its own form | You see everything at once, and saving one part can't change another. Only settings that really changed are saved and recorded. |
+| The link picture is stored as a 1200×630 JPEG under 280 KB | WhatsApp skips big pictures, and not every app reads WebP. Upright photos are cut from the bottom, so faces stay. |
+| Approval and banned words stay in Moderation, with a link from Settings | One place to change them. |
+| The danger zone comes on its own branch | Exporting, purging and anonymising touch every table and can't be undone. |
 | A setting that is null in `seed.json` has no row | A missing setting and an empty one mean the same. |
 | `ACCESS_AUD` is in `cloudflare.config.ts`, not a secret | It shows up in the login address anyway, and a value in the config reaches every preview. Only `ADMIN_EMAILS` stays secret. |
 | One Access application covers `/admin` on the live site and every preview | Previews share one database, so the same people may open them. |
