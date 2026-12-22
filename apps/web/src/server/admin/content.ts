@@ -1,0 +1,75 @@
+import { env } from 'cloudflare:workers';
+import {
+  itemSchema,
+  quoteFormSchema,
+  reorderItemsSchema,
+  saveItemSchema,
+  saveMemorySchema,
+  saveTabSchema,
+  setVisibleSchema,
+} from '@oo27/core/content';
+import { createDb } from '@oo27/db';
+import { notFound } from '@tanstack/react-router';
+import { createServerFn } from '@tanstack/react-start';
+import { requireAdmin } from '../auth/require-admin.ts';
+import * as service from '../services/content.ts';
+
+export const listContent = createServerFn()
+  .middleware([requireAdmin])
+  .handler(() => service.listContent(createDb(env.DB)));
+
+export const saveItem = createServerFn({ method: 'POST' })
+  .middleware([requireAdmin])
+  .validator(saveItemSchema)
+  .handler(async ({ data, context }) => {
+    if (!(await service.saveItem(createDb(env.DB), context.adminEmail, data))) throw notFound();
+  });
+
+export const reorderItems = createServerFn({ method: 'POST' })
+  .middleware([requireAdmin])
+  .validator(reorderItemsSchema)
+  .handler(({ data, context }) =>
+    service.reorderItems(createDb(env.DB), context.adminEmail, data.kind, data.ids),
+  );
+
+export const setVisible = createServerFn({ method: 'POST' })
+  .middleware([requireAdmin])
+  .validator(setVisibleSchema)
+  .handler(({ data, context }) => service.setVisible(createDb(env.DB), context.adminEmail, data));
+
+export const removeItem = createServerFn({ method: 'POST' })
+  .middleware([requireAdmin])
+  .validator(itemSchema)
+  .handler(({ data, context }) =>
+    service.removeItem(createDb(env.DB), context.adminEmail, data.kind, data.id),
+  );
+
+export const restoreItem = createServerFn({ method: 'POST' })
+  .middleware([requireAdmin])
+  .validator(itemSchema)
+  .handler(({ data, context }) =>
+    service.restoreItem(createDb(env.DB), context.adminEmail, data.kind, data.id),
+  );
+
+export const saveMemory = createServerFn({ method: 'POST' })
+  .middleware([requireAdmin])
+  .validator(saveMemorySchema)
+  .handler(async ({ data, context }) => {
+    const db = createDb(env.DB);
+    if (!(await service.saveMemory(db, context.adminEmail, data.id, data.form))) throw notFound();
+  });
+
+export const saveTab = createServerFn({ method: 'POST' })
+  .middleware([requireAdmin])
+  .validator(saveTabSchema)
+  .handler(async ({ data, context }) => {
+    const db = createDb(env.DB);
+    if (!(await service.saveTab(db, context.adminEmail, data.id, data.form))) throw notFound();
+  });
+
+export const saveQuote = createServerFn({ method: 'POST' })
+  .middleware([requireAdmin])
+  .validator(quoteFormSchema)
+  .handler(({ data, context }) =>
+    service.saveQuote(createDb(env.DB), context.adminEmail, data.quote),
+  );
