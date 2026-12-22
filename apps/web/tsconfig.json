@@ -1,0 +1,8 @@
+{
+  "extends": "../../tooling/tsconfig.react.json",
+  "compilerOptions": {
+    "types": ["vite/client", "node"],
+    "paths": { "@/*": ["./src/*"], "@oo27/ui/*": ["../../packages/ui/src/*"] }
+  },
+  "include": ["src", "vite", "scripts", "e2e", "*.config.ts", ".cloudflare/types/**/*.d.ts"]
+}
