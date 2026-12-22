@@ -18,6 +18,12 @@ export function readAccessToken(headers: Headers): string | undefined {
   return /(?:^|;\s*)CF_Authorization=([^;]+)/.exec(headers.get('cookie') ?? '')?.[1];
 }
 
+export const parseEmails = (list: string | undefined) =>
+  (list ?? '')
+    .split(',')
+    .map((email) => email.trim().toLowerCase())
+    .filter(Boolean);
+
 /**
  * Decides whether a request comes from an admin. Anything missing or wrong means no, so an
  * environment without Access set up lets nobody in.
@@ -27,10 +33,7 @@ export async function verifyAdmin(
   { teamDomain, audience, adminEmails }: AccessConfig,
   getKey: (teamDomain: string) => JWTVerifyGetKey,
 ): Promise<AdminCheck> {
-  const allowed = (adminEmails ?? '')
-    .split(',')
-    .map((email) => email.trim().toLowerCase())
-    .filter(Boolean);
+  const allowed = parseEmails(adminEmails);
   if (!teamDomain || !audience || allowed.length === 0) return refuse('Access is not set up');
 
   const token = readAccessToken(headers);

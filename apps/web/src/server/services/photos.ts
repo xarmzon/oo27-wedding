@@ -1,4 +1,10 @@
-import { MAX_SIDE, type PhotoPurpose, readImage } from '@oo27/core/photos';
+import {
+  type ImageInfo,
+  MAX_SIDE,
+  type PhotoPurpose,
+  readImage,
+  SHARE_SIZE,
+} from '@oo27/core/photos';
 import { maxFileBytes, type StorageShare, storageLimits } from '@oo27/core/storage';
 import { type Db, schema, ulid } from '@oo27/db';
 import { and, eq, exists, sql } from 'drizzle-orm';
@@ -57,6 +63,12 @@ async function reserve(db: Db, plan: StoragePlan, file: NewFile, bytes: number) 
   return rows.length === 1 ? id : null;
 }
 
+/** Link previews ask for the exact file, and not every app reads WebP. */
+const fits = (purpose: PhotoPurpose, { type, width, height }: ImageInfo) =>
+  purpose === 'share'
+    ? type === 'image/jpeg' && width === SHARE_SIZE.width && height === SHARE_SIZE.height
+    : Math.max(width, height) <= MAX_SIDE;
+
 export type StoreResult = { ok: true; key: string } | { ok: false; reason: 'full' | 'invalid' };
 
 export async function storeCouplePhoto(
@@ -68,7 +80,7 @@ export async function storeCouplePhoto(
 ): Promise<StoreResult> {
   const share = 'couple';
   const image = bytes.length <= maxFileBytes[share] ? readImage(bytes) : null;
-  if (!image || image.hasMetadata || Math.max(image.width, image.height) > MAX_SIDE) {
+  if (!image || image.hasMetadata || !fits(purpose, image)) {
     return { ok: false, reason: 'invalid' };
   }
   const { type: contentType, width, height } = image;

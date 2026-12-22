@@ -1,12 +1,22 @@
 import { z } from 'zod';
 
-export const photoPurposes = ['hero', 'story', 'memories', 'moments', 'squad', 'puzzle'] as const;
+export const photoPurposes = [
+  'hero',
+  'story',
+  'memories',
+  'moments',
+  'squad',
+  'puzzle',
+  'share',
+] as const;
 export type PhotoPurpose = (typeof photoPurposes)[number];
 
 /** The only sizes ever asked for, which keeps us inside 5,000 free resizes a month. */
 export const photoWidths = [480, 960, 1600] as const;
 export type PhotoWidth = (typeof photoWidths)[number];
 export const MAX_SIDE = 2560;
+/** WhatsApp and the others expect this shape for a link's picture. */
+export const SHARE_SIZE = { width: 1200, height: 630 };
 
 const keyPattern = new RegExp(
   `^content/(${photoPurposes.join('|')})/[0-9A-HJKMNP-TV-Z]{26}\\.(webp|jpg)$`,

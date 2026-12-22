@@ -2,7 +2,7 @@ import type { PhotoPurpose } from '@oo27/core/photos';
 import { queryOptions, useQueryClient } from '@tanstack/react-query';
 import { isRefused } from '@/features/admin/is-refused.ts';
 import { getStorage, uploadPhoto } from '@/server/admin/photos.ts';
-import { shrinkPhoto } from './shrink-photo.ts';
+import { cropForSharing, shrinkPhoto } from './shrink-photo.ts';
 
 const storageKey = ['storage'] as const;
 
@@ -23,7 +23,7 @@ const problems = {
 export function useUpload(purpose: PhotoPurpose) {
   const queryClient = useQueryClient();
   return async (file: File) => {
-    const photo = await shrinkPhoto(file);
+    const photo = await (purpose === 'share' ? cropForSharing(file) : shrinkPhoto(file));
     const data = new FormData();
     data.set('purpose', purpose);
     data.set('file', photo, 'photo');

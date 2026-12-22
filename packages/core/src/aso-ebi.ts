@@ -101,6 +101,16 @@ export const canMoveTo = (status: OrderStatus, money: Money) =>
 export const defaultPaymentMessage =
   'Hello {name}, thank you for choosing our aso-ebi: {qty} × {package}. The total is {total}, with {balance} left to pay by {deadline}. Please pay into {bank}, then send us the receipt here. Thank you!';
 
+export const messageTokens = [
+  'name',
+  'package',
+  'qty',
+  'total',
+  'balance',
+  'deadline',
+  'bank',
+] as const;
+
 type MessageDetails = Money & {
   name: string;
   package: string;
@@ -110,7 +120,7 @@ type MessageDetails = Money & {
 };
 
 export function fillPaymentMessage(template: string, details: MessageDetails): string {
-  const values: Record<string, string> = {
+  const values: Record<(typeof messageTokens)[number], string> = {
     name: details.name,
     package: details.package,
     qty: String(details.qty),
@@ -119,5 +129,5 @@ export function fillPaymentMessage(template: string, details: MessageDetails): s
     deadline: details.deadline,
     bank: details.bank,
   };
-  return template.replace(/\{(\w+)\}/g, (token, key) => values[key] ?? token);
+  return template.replace(/\{(\w+)\}/g, (token, key: keyof typeof values) => values[key] ?? token);
 }
