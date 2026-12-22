@@ -9,6 +9,7 @@ import {
 } from '@oo27/ui/components/dropdown-menu';
 import { EllipsisIcon, EyeIcon, EyeOffIcon, PencilIcon, PlusIcon, Trash2Icon } from 'lucide-react';
 import { type ReactNode, useState } from 'react';
+import { toast } from 'sonner';
 import { MoveButtons } from '../admin/move-buttons.tsx';
 import { Thumb } from '../photos/thumb.tsx';
 import { EditDrawer } from './edit-drawer.tsx';
@@ -28,6 +29,10 @@ type Props<Item extends Row> = {
   children: (row: Item) => ReactNode;
   /** The form in the drawer. It has no row when adding. */
   form: (row: Item | undefined, close: () => void) => ReactNode;
+  /** More menu items. */
+  menu?: (row: Item) => ReactNode;
+  /** Why this row can't be hidden or deleted now. */
+  mustStay?: (row: Item) => string | null;
 };
 
 const canHide = (kind: ListKind): kind is VisibleKind =>
@@ -38,6 +43,11 @@ export function ItemList<Item extends Row>(props: Props<Item>) {
   const { reorder, setVisible, remove } = useItemMutations(kind);
   const [editing, setEditing] = useState<Item | 'new' | null>(null);
   const close = () => setEditing(null);
+  const unlessNeeded = (row: Item, change: () => void) => {
+    const reason = props.mustStay?.(row);
+    if (reason) toast.error(reason);
+    else change();
+  };
   const ids = rows.map(({ id }) => id);
 
   return (
@@ -89,10 +99,13 @@ export function ItemList<Item extends Row>(props: Props<Item>) {
                     <EllipsisIcon />
                   </DropdownMenuTrigger>
                   <DropdownMenuContent align="end" className="w-56">
+                    {props.menu?.(row)}
                     {canHide(kind) && (
                       <DropdownMenuItem
                         onClick={() =>
-                          setVisible.mutate({ kind, id: row.id, visible: !row.visible })
+                          unlessNeeded(row, () =>
+                            setVisible.mutate({ kind, id: row.id, visible: !row.visible }),
+                          )
                         }
                       >
                         {row.visible ? <EyeOffIcon /> : <EyeIcon />}
@@ -101,7 +114,7 @@ export function ItemList<Item extends Row>(props: Props<Item>) {
                     )}
                     <DropdownMenuItem
                       variant="destructive"
-                      onClick={() => remove.mutate({ id: row.id, name })}
+                      onClick={() => unlessNeeded(row, () => remove.mutate({ id: row.id, name }))}
                     >
                       <Trash2Icon />
                       Delete
