@@ -8,6 +8,12 @@
     {
       "includes": ["**/*.config.ts", "apps/web/src/routes/**"],
       "linter": { "rules": { "style": { "noDefaultExport": "off" } } }
+    },
+    {
+      "includes": ["packages/ui/src/components/**"],
+      "linter": {
+        "rules": { "a11y": { "noLabelWithoutControl": "off", "useSemanticElements": "off" } }
+      }
     }
   ]
 }

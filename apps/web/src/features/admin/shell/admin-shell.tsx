@@ -1,7 +1,7 @@
 import { buttonVariants } from '@oo27/ui/components/button';
 import { SidebarProvider, SidebarTrigger } from '@oo27/ui/components/sidebar';
+import { Toaster } from '@oo27/ui/components/sonner';
 import { TooltipProvider } from '@oo27/ui/components/tooltip';
-import { cn } from '@oo27/ui/lib/utils';
 import { Link, Outlet, useLocation } from '@tanstack/react-router';
 import { RocketIcon } from 'lucide-react';
 import { AdminSidebar } from './admin-sidebar.tsx';
@@ -30,7 +30,7 @@ export function AdminShell({ email }: { email: string }) {
             <h1 className="min-w-0 flex-1 truncate font-bold text-xl tracking-tight">
               {current.label}
             </h1>
-            <Link to="/admin/publish" className={cn(buttonVariants(), 'h-11 px-4')}>
+            <Link to="/admin/publish" className={buttonVariants()}>
               <RocketIcon data-icon="inline-start" />
               Publish
             </Link>
@@ -42,6 +42,8 @@ export function AdminShell({ email }: { email: string }) {
           </main>
         </div>
         <TabBar current={current} />
+        {/* On phones, messages sit above the tab bar. */}
+        <Toaster mobileOffset={{ bottom: 80 }} />
       </SidebarProvider>
     </TooltipProvider>
   );
