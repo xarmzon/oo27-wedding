@@ -105,7 +105,7 @@ CI checks every pull request for:
 
 - Lighthouse 100 for performance, accessibility, best practices and SEO, on mobile
 - no layout shift, and the largest element painted within 1.8 s
-- at most 120 KB of gzipped JavaScript on the home page
+- at most 150 KB of gzipped JavaScript on the home page
 - no inline script without a hash or nonce
 
 ## Contribute a change
