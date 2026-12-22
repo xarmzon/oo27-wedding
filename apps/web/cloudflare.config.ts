@@ -29,6 +29,10 @@ export default defineConfig(({ isPreview, mode }) => {
       compatibilityDate: '2026-12-22',
       compatibilityFlags: ['nodejs_compat'],
       observability: { enabled: true },
+      domains: ['oobecomingadelolas.com.ng'],
+      // Naming a domain turns these off by default. Previews and the first address still need them.
+      workersDev: true,
+      previewUrls: true,
       env: {
         DB: bindings.d1(database),
         MEDIA: bindings.r2({ name: isProduction ? 'oo27-media' : 'oo27-media-preview' }),

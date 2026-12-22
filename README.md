@@ -96,7 +96,8 @@ The admin is at `/admin`. To check that the database and photo storage respond, 
 
 ## Deploys
 
-The site is at https://oo27-wedding.xarmzon.workers.dev until it has its own domain.
+The site is at **https://oobecomingadelolas.com.ng**. The `www` address redirects there, and
+https://oo27-wedding.xarmzon.workers.dev still works.
 
 - **Merging to `main`** deploys the live site through Cloudflare Workers Builds.
 - **Pushing any other branch** deploys a preview at its own address, with the preview database and photo storage. All

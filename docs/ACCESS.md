@@ -10,7 +10,8 @@ If a setting below is missing, `requireAdmin` refuses everyone.
 
 ## What is set up on Cloudflare
 
-- **Zero Trust → Access → Applications → O & O wedding admin** covers `/admin` on the live site and on every preview.
+- **Zero Trust → Access → Applications → O & O wedding admin** covers `/admin` on the domain, the
+  `workers.dev` address and every preview.
   Its policy lists the admins' email addresses. A sign-in lasts seven days.
 - The Worker has these values:
 
