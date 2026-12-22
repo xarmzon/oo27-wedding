@@ -1,0 +1,12 @@
+# Runs the fast CI checks before anything leaves this machine. The browser tests and
+# Lighthouse run in CI. To skip in an emergency: git push --no-verify
+
+# Git lists each ref being pushed. Deleting a branch sends an all-zero commit, so skip those.
+pushing=false
+while read -r _ local_sha _ _; do
+  case "$local_sha" in *[!0]*) pushing=true ;; esac
+done
+[ "$pushing" = true ] || exit 0
+
+. .husky/needs-pnpm.sh
+pnpm check
