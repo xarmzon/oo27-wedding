@@ -10,8 +10,9 @@ Read before any work:
 2. `docs/ADMIN.md`: Phase 1 spec. The admin is built **first**.
 3. `docs/DATA.md`: D1 schema, server functions, public API contracts, content snapshot.
 4. `docs/DESIGN.md`: tokens, type, motion, section inventory, photo list.
-5. `docs/seed/seed.json`: all content and sample data from the approved design.
-6. `design/screens/*.jpg` (what it looks like) and `design/reference/*.dc.html` (markup, copy and behaviour reference).
+5. `docs/STORAGE.md`: the 10 GB storage limit, and how every upload and image must respect it.
+6. `docs/seed/seed.json`: all content and sample data from the approved design.
+7. `design/screens/*.jpg` (what it looks like) and `design/reference/*.dc.html` (markup, copy and behaviour reference).
 
 ## Stack (fixed: don't swap anything out)
 
