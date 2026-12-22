@@ -1,7 +1,5 @@
 import type { SignupSearch } from '@oo27/core/signups';
 import { Button } from '@oo27/ui/components/button';
-import { Field, FieldLabel } from '@oo27/ui/components/field';
-import { Input } from '@oo27/ui/components/input';
 import {
   Sheet,
   SheetClose,
@@ -13,8 +11,9 @@ import {
   SheetTrigger,
 } from '@oo27/ui/components/sheet';
 import { SlidersHorizontalIcon } from 'lucide-react';
-import { useEffect, useEffectEvent, useId } from 'react';
-import { OptionSelect } from '../admin/option-select.tsx';
+import { Choice } from '../admin/choice.tsx';
+import { ClearFilters } from '../admin/clear-filters.tsx';
+import { SearchBox } from '../admin/search-box.tsx';
 import { statusOptions } from './guest-status.tsx';
 
 type Props = {
@@ -26,12 +25,13 @@ type Props = {
 const activeFilters = ({ city, status, whatsapp }: SignupSearch) =>
   [city, status, whatsapp].filter(Boolean).length;
 
-type SearchText = { text: string; onText: (text: string) => void };
+type SearchText = { text: string; onText: (text: string) => void; onClear: () => void };
 
 export function GuestFilters({
   isMobile,
   text,
   onText,
+  onClear,
   ...props
 }: Props & SearchText & { isMobile: boolean }) {
   const count = activeFilters(props.search);
@@ -60,59 +60,15 @@ export function GuestFilters({
             </div>
             <SheetFooter>
               <SheetClose render={<Button />}>Show guests</SheetClose>
+              {count > 0 && <ClearFilters onClick={onClear} />}
             </SheetFooter>
           </SheetContent>
         </Sheet>
       ) : (
         <FilterFields {...props} />
       )}
+      {(count > 0 || props.search.q) && <ClearFilters onClick={onClear} />}
     </div>
-  );
-}
-
-function SearchBox({
-  text,
-  onText,
-  searched,
-  onSearch,
-}: SearchText & { searched: string; onSearch: (q?: string) => void }) {
-  const id = useId();
-  const search = useEffectEvent(() => {
-    if (text.trim() !== searched) onSearch(text.trim() || undefined);
-  });
-  useEffect(() => {
-    const timer = setTimeout(search, 300);
-    return () => clearTimeout(timer);
-  }, [text]);
-
-  return (
-    <Field className="min-w-0 flex-1 basis-40 md:max-w-64">
-      <FieldLabel htmlFor={id}>Search</FieldLabel>
-      <Input
-        id={id}
-        type="search"
-        placeholder="Name or phone"
-        value={text}
-        onChange={(event) => onText(event.target.value)}
-      />
-    </Field>
-  );
-}
-
-type ChoiceProps<Value extends string> = {
-  label: string;
-  value: Value;
-  options: readonly { value: Value; label: string }[];
-  onChange: (value: Value) => void;
-};
-
-function Choice<Value extends string>({ label, ...select }: ChoiceProps<Value>) {
-  const id = useId();
-  return (
-    <Field className="w-full md:w-40">
-      <FieldLabel htmlFor={id}>{label}</FieldLabel>
-      <OptionSelect id={id} className="w-full" {...select} />
-    </Field>
   );
 }
 

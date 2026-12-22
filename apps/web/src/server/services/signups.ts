@@ -2,10 +2,11 @@ import { toCsv } from '@oo27/core/csv';
 import type { SignupStatus } from '@oo27/core/enums';
 import { formatPhone, normalisePhone } from '@oo27/core/phone';
 import { SIGNUPS_PER_PAGE, type SignupForm, type SignupSearch } from '@oo27/core/signups';
-import { formatDayAndTime } from '@oo27/core/time';
+import { toIsoDay } from '@oo27/core/time';
 import { type Db, schema } from '@oo27/db';
 import { and, asc, count, desc, eq, inArray, isNull, or, type SQL, sql, sum } from 'drizzle-orm';
 import { audit } from './audit.ts';
+import { nameOrPhone } from './search.ts';
 
 const { signups, asoOrders } = schema;
 
@@ -29,20 +30,10 @@ const hasDuplicate = sql<number>`exists (
   )
 )`.mapWith(Boolean);
 
-const contains = (column: typeof signups.name | typeof signups.phoneE164, text: string) =>
-  sql`${column} like ${`%${text.replace(/[\\%_]/g, '\\$&')}%`} escape '\\'`;
-
 function matching({ q, city, status, whatsapp }: SignupSearch): SQL | undefined {
-  // People search for 0803…, but numbers are stored as +234803….
-  const digits = q?.replace(/\D/g, '').replace(/^0/, '');
   return and(
     isNull(signups.deletedAt),
-    q
-      ? or(
-          contains(signups.name, q),
-          digits && digits.length >= 3 ? contains(signups.phoneE164, digits) : undefined,
-        )
-      : undefined,
+    nameOrPhone(signups, q),
     city ? eq(signups.fromCity, city) : undefined,
     status ? eq(signups.status, status) : undefined,
     whatsapp ? eq(signups.whatsappOptIn, whatsapp === 'yes') : undefined,
@@ -209,7 +200,7 @@ export async function exportSignups(db: Db, search: SignupSearch, ids?: string[]
       guest.whatsappOptIn ? 'Yes' : 'No',
       guest.status,
       guest.adminNote,
-      formatDayAndTime(guest.createdAt),
+      toIsoDay(new Date(guest.createdAt)),
     ]),
   );
 }

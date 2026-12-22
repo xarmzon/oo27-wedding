@@ -1,23 +1,11 @@
 import type { SignupSearch } from '@oo27/core/signups';
 import { toast } from 'sonner';
+import { downloadFile } from '@/features/admin/download-file.ts';
 import { exportSignups, whatsappNumbers } from '@/server/admin/signups.ts';
 
 type Chosen = { search: SignupSearch; ids?: string[] };
 
-export async function downloadCsv(data: Chosen) {
-  try {
-    const url = URL.createObjectURL(
-      new Blob([await exportSignups({ data })], { type: 'text/csv;charset=utf-8' }),
-    );
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = `guests-${new Date().toLocaleDateString('en-CA')}.csv`;
-    link.click();
-    URL.revokeObjectURL(url);
-  } catch {
-    toast.error('The file didn’t download. Try again.');
-  }
-}
+export const downloadCsv = (data: Chosen) => downloadFile('guests', exportSignups({ data }));
 
 class NoNumbers extends Error {}
 

@@ -36,7 +36,9 @@ function RootDocument({ children }: { children: ReactNode }) {
         {children}
         {QueryDevtools && (
           <Suspense>
-            <QueryDevtools buttonPosition="relative" />
+            <div className="hidden md:block">
+              <QueryDevtools buttonPosition="bottom-left" />
+            </div>
           </Suspense>
         )}
         <Scripts />

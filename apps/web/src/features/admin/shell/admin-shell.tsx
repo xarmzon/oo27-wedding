@@ -42,8 +42,8 @@ export function AdminShell({ email }: { email: string }) {
           </main>
         </div>
         <TabBar current={current} />
-        {/* On phones, messages sit above the tab bar. */}
-        <Toaster mobileOffset={{ bottom: 80 }} />
+        {/* At the bottom, a message would cover the Save button of an open drawer. */}
+        <Toaster position="top-center" />
       </SidebarProvider>
     </TooltipProvider>
   );

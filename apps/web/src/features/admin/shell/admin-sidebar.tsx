@@ -29,13 +29,13 @@ export function AdminSidebar({ current }: { current: NavItem }) {
             <SidebarGroup key={group.label}>
               <SidebarGroupLabel>{group.label}</SidebarGroupLabel>
               <SidebarGroupContent>
-                <SidebarMenu>
+                <SidebarMenu className="gap-1">
                   {group.items.map((item) => (
                     <SidebarMenuItem key={item.to}>
                       <SidebarMenuButton
                         isActive={item === current}
                         tooltip={item.label}
-                        className="h-11"
+                        className="h-11 hover:bg-sidebar-accent/50 data-active:hover:bg-sidebar-accent"
                         render={
                           <Link
                             to={item.to}

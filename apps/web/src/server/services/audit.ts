@@ -2,7 +2,7 @@ import { type Db, schema } from '@oo27/db';
 
 type Entry = {
   actor: string;
-  action: 'update' | 'status' | 'delete' | 'restore' | 'merge';
+  action: 'update' | 'status' | 'delete' | 'restore' | 'merge' | 'create' | 'payment' | 'reorder';
   entity: string;
   entityId: string;
   before?: unknown;
