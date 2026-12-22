@@ -1,4 +1,4 @@
-import { useStore } from '@tanstack/react-form';
+import { useSelector } from '@tanstack/react-form';
 import { cn } from 'cn';
 import { XIcon } from 'lucide-react';
 import type * as React from 'react';
@@ -245,13 +245,16 @@ export function Form(props: Omit<React.ComponentProps<'form'>, 'onSubmit' | 'noV
 
 export function SubmitButton({
   children,
+  loadingText = 'Saving…',
   ...props
-}: Omit<React.ComponentProps<typeof Button>, 'type' | 'disabled'>) {
+}: Omit<React.ComponentProps<typeof Button>, 'type' | 'disabled'> & {
+  loadingText?: string;
+}) {
   const form = useFormContext();
-  const isSubmitting = useStore(form.store, (state) => state.isSubmitting);
+  const isSubmitting = useSelector(form.store, (state) => state.isSubmitting);
   return (
     <Button {...props} type="submit" disabled={isSubmitting}>
-      {isSubmitting ? 'Saving…' : children}
+      {isSubmitting ? loadingText : children}
     </Button>
   );
 }

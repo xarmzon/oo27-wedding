@@ -10,10 +10,16 @@ import { FieldGroup } from '@oo27/ui/components/field';
 import { Form, SubmitButton } from '@oo27/ui/components/form-fields';
 import type { ReactNode } from 'react';
 
-type Props = { title: string; description?: string; save?: string; children: ReactNode };
+type Props = {
+  title: string;
+  description?: string;
+  save?: string;
+  loadingText?: string;
+  children: ReactNode;
+};
 
 /** Goes inside `<form.AppForm>`. */
-export function DrawerForm({ title, description, save = 'Save', children }: Props) {
+export function DrawerForm({ title, description, save = 'Save', loadingText, children }: Props) {
   return (
     <Form className="flex min-h-0 flex-1 flex-col">
       <DrawerHeader>
@@ -22,7 +28,9 @@ export function DrawerForm({ title, description, save = 'Save', children }: Prop
       </DrawerHeader>
       <FieldGroup className="min-h-0 flex-1 overflow-y-auto p-4">{children}</FieldGroup>
       <DrawerFooter className="flex-row border-t pt-4">
-        <SubmitButton className="flex-1">{save}</SubmitButton>
+        <SubmitButton className="flex-1" loadingText={loadingText}>
+          {save}
+        </SubmitButton>
         <DrawerClose render={<Button variant="outline" />}>Cancel</DrawerClose>
       </DrawerFooter>
     </Form>

@@ -42,6 +42,7 @@ export function PaymentForm({ order, close }: { order: Order; close: () => void 
         title="Record payment"
         description={`${order.name} · ${order.qty} × ${order.packageName}`}
         save="Record payment"
+        loadingText="Recording…"
       >
         <form.AppField name="amount">
           {(field) => (
