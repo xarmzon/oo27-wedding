@@ -22,13 +22,17 @@ export function AdminSidebar({ current }: { current: NavItem }) {
   return (
     <Sidebar collapsible="icon">
       <SidebarHeader className="h-16 justify-center border-b px-4 group-data-[collapsible=icon]:px-1">
-        <Link to="/admin" onClick={() => setOpenMobile(false)} className="w-fit rounded-md">
+        <Link
+          to="/admin"
+          onClick={() => setOpenMobile(false)}
+          className="flex min-h-11 w-fit items-center rounded-md"
+        >
           <img
             src={logo}
             alt="O & O 2027, go to the dashboard"
-            width={84}
-            height={54}
-            className="h-auto w-21 max-w-full"
+            width={50}
+            height={32}
+            className="h-8 w-auto max-w-full object-contain"
           />
         </Link>
       </SidebarHeader>
