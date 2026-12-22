@@ -46,7 +46,7 @@ The full plan is in [docs/PLAN.md](docs/PLAN.md).
 | Part       | What we use                                                                                                                                                    |
 | ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | App        | [TanStack Start](https://tanstack.com/start) with TanStack Router and TanStack Query, on [React 19](https://react.dev)                                         |
-| Interface  | [Tailwind CSS 4](https://tailwindcss.com), [shadcn/ui](https://ui.shadcn.com) on Radix, Lucide icons, self-hosted Inter                                        |
+| Interface  | [Tailwind CSS 4](https://tailwindcss.com), [shadcn/ui](https://ui.shadcn.com) on Base UI, Lucide icons, self-hosted Inter                                      |
 | Language   | [TypeScript 6](https://www.typescriptlang.org) in strict mode, with [Zod 4](https://zod.dev) to check input                                                    |
 | Hosting    | One [Cloudflare Worker](https://developers.cloudflare.com/workers/) with static assets                                                                         |
 | Database   | [Cloudflare D1](https://developers.cloudflare.com/d1/) (SQLite) through [Drizzle ORM](https://orm.drizzle.team)                                                |

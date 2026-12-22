@@ -1,4 +1,5 @@
-import { Button } from '@oo27/ui/components/button';
+import { Button, buttonVariants } from '@oo27/ui/components/button';
+import { cn } from '@oo27/ui/lib/utils';
 import { type ErrorComponentProps, useRouter } from '@tanstack/react-router';
 import type { ReactNode } from 'react';
 
@@ -20,12 +21,15 @@ export function AdminError({ error }: ErrorComponentProps) {
         </p>
         {/* Cloudflare handles both, so they need a full page load. */}
         <div className="flex justify-center gap-3">
-          <Button asChild className="h-11 px-5">
-            <a href="/admin">Sign in</a>
-          </Button>
-          <Button asChild variant="outline" className="h-11 px-5">
-            <a href="/cdn-cgi/access/logout">Sign out</a>
-          </Button>
+          <a href="/admin" className={cn(buttonVariants(), 'h-11 px-5')}>
+            Sign in
+          </a>
+          <a
+            href="/cdn-cgi/access/logout"
+            className={cn(buttonVariants({ variant: 'outline' }), 'h-11 px-5')}
+          >
+            Sign out
+          </a>
         </div>
       </Message>
     );

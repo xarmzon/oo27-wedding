@@ -13,6 +13,14 @@ import { Route as PublicRouteRouteImport } from './routes/_public/route'
 import { Route as AdminRouteRouteImport } from './routes/admin/route'
 import { Route as PublicIndexRouteImport } from './routes/_public/index'
 import { Route as AdminIndexRouteImport } from './routes/admin/index'
+import { Route as AdminActivityRouteImport } from './routes/admin/activity'
+import { Route as AdminAsoEbiRouteImport } from './routes/admin/aso-ebi'
+import { Route as AdminContentRouteImport } from './routes/admin/content'
+import { Route as AdminGamesRouteImport } from './routes/admin/games'
+import { Route as AdminGuestsRouteImport } from './routes/admin/guests'
+import { Route as AdminModerationRouteImport } from './routes/admin/moderation'
+import { Route as AdminPublishRouteImport } from './routes/admin/publish'
+import { Route as AdminSettingsRouteImport } from './routes/admin/settings'
 import { Route as ApiHealthRouteImport } from './routes/api/health'
 
 const PublicRouteRoute = PublicRouteRouteImport.update({
@@ -34,6 +42,46 @@ const AdminIndexRoute = AdminIndexRouteImport.update({
   path: '/',
   getParentRoute: () => AdminRouteRoute,
 } as any)
+const AdminActivityRoute = AdminActivityRouteImport.update({
+  id: '/activity',
+  path: '/activity',
+  getParentRoute: () => AdminRouteRoute,
+} as any)
+const AdminAsoEbiRoute = AdminAsoEbiRouteImport.update({
+  id: '/aso-ebi',
+  path: '/aso-ebi',
+  getParentRoute: () => AdminRouteRoute,
+} as any)
+const AdminContentRoute = AdminContentRouteImport.update({
+  id: '/content',
+  path: '/content',
+  getParentRoute: () => AdminRouteRoute,
+} as any)
+const AdminGamesRoute = AdminGamesRouteImport.update({
+  id: '/games',
+  path: '/games',
+  getParentRoute: () => AdminRouteRoute,
+} as any)
+const AdminGuestsRoute = AdminGuestsRouteImport.update({
+  id: '/guests',
+  path: '/guests',
+  getParentRoute: () => AdminRouteRoute,
+} as any)
+const AdminModerationRoute = AdminModerationRouteImport.update({
+  id: '/moderation',
+  path: '/moderation',
+  getParentRoute: () => AdminRouteRoute,
+} as any)
+const AdminPublishRoute = AdminPublishRouteImport.update({
+  id: '/publish',
+  path: '/publish',
+  getParentRoute: () => AdminRouteRoute,
+} as any)
+const AdminSettingsRoute = AdminSettingsRouteImport.update({
+  id: '/settings',
+  path: '/settings',
+  getParentRoute: () => AdminRouteRoute,
+} as any)
 const ApiHealthRoute = ApiHealthRouteImport.update({
   id: '/api/health',
   path: '/api/health',
@@ -43,10 +91,26 @@ const ApiHealthRoute = ApiHealthRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof PublicIndexRoute
   '/admin': typeof AdminRouteRouteWithChildren
+  '/admin/activity': typeof AdminActivityRoute
+  '/admin/aso-ebi': typeof AdminAsoEbiRoute
+  '/admin/content': typeof AdminContentRoute
+  '/admin/games': typeof AdminGamesRoute
+  '/admin/guests': typeof AdminGuestsRoute
+  '/admin/moderation': typeof AdminModerationRoute
+  '/admin/publish': typeof AdminPublishRoute
+  '/admin/settings': typeof AdminSettingsRoute
   '/api/health': typeof ApiHealthRoute
   '/admin/': typeof AdminIndexRoute
 }
 export interface FileRoutesByTo {
+  '/admin/activity': typeof AdminActivityRoute
+  '/admin/aso-ebi': typeof AdminAsoEbiRoute
+  '/admin/content': typeof AdminContentRoute
+  '/admin/games': typeof AdminGamesRoute
+  '/admin/guests': typeof AdminGuestsRoute
+  '/admin/moderation': typeof AdminModerationRoute
+  '/admin/publish': typeof AdminPublishRoute
+  '/admin/settings': typeof AdminSettingsRoute
   '/api/health': typeof ApiHealthRoute
   '/': typeof PublicIndexRoute
   '/admin': typeof AdminIndexRoute
@@ -55,17 +119,61 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/_public': typeof PublicRouteRouteWithChildren
   '/admin': typeof AdminRouteRouteWithChildren
+  '/admin/activity': typeof AdminActivityRoute
+  '/admin/aso-ebi': typeof AdminAsoEbiRoute
+  '/admin/content': typeof AdminContentRoute
+  '/admin/games': typeof AdminGamesRoute
+  '/admin/guests': typeof AdminGuestsRoute
+  '/admin/moderation': typeof AdminModerationRoute
+  '/admin/publish': typeof AdminPublishRoute
+  '/admin/settings': typeof AdminSettingsRoute
   '/api/health': typeof ApiHealthRoute
   '/_public/': typeof PublicIndexRoute
   '/admin/': typeof AdminIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/admin' | '/api/health' | '/admin/'
+  fullPaths:
+    | '/'
+    | '/admin'
+    | '/admin/activity'
+    | '/admin/aso-ebi'
+    | '/admin/content'
+    | '/admin/games'
+    | '/admin/guests'
+    | '/admin/moderation'
+    | '/admin/publish'
+    | '/admin/settings'
+    | '/api/health'
+    | '/admin/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/api/health' | '/' | '/admin'
+  to:
+    | '/admin/activity'
+    | '/admin/aso-ebi'
+    | '/admin/content'
+    | '/admin/games'
+    | '/admin/guests'
+    | '/admin/moderation'
+    | '/admin/publish'
+    | '/admin/settings'
+    | '/api/health'
+    | '/'
+    | '/admin'
   id:
-    '__root__' | '/_public' | '/admin' | '/api/health' | '/_public/' | '/admin/'
+    | '__root__'
+    | '/_public'
+    | '/admin'
+    | '/admin/activity'
+    | '/admin/aso-ebi'
+    | '/admin/content'
+    | '/admin/games'
+    | '/admin/guests'
+    | '/admin/moderation'
+    | '/admin/publish'
+    | '/admin/settings'
+    | '/api/health'
+    | '/_public/'
+    | '/admin/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -104,6 +212,62 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminIndexRouteImport
       parentRoute: typeof AdminRouteRoute
     }
+    '/admin/activity': {
+      id: '/admin/activity'
+      path: '/activity'
+      fullPath: '/admin/activity'
+      preLoaderRoute: typeof AdminActivityRouteImport
+      parentRoute: typeof AdminRouteRoute
+    }
+    '/admin/aso-ebi': {
+      id: '/admin/aso-ebi'
+      path: '/aso-ebi'
+      fullPath: '/admin/aso-ebi'
+      preLoaderRoute: typeof AdminAsoEbiRouteImport
+      parentRoute: typeof AdminRouteRoute
+    }
+    '/admin/content': {
+      id: '/admin/content'
+      path: '/content'
+      fullPath: '/admin/content'
+      preLoaderRoute: typeof AdminContentRouteImport
+      parentRoute: typeof AdminRouteRoute
+    }
+    '/admin/games': {
+      id: '/admin/games'
+      path: '/games'
+      fullPath: '/admin/games'
+      preLoaderRoute: typeof AdminGamesRouteImport
+      parentRoute: typeof AdminRouteRoute
+    }
+    '/admin/guests': {
+      id: '/admin/guests'
+      path: '/guests'
+      fullPath: '/admin/guests'
+      preLoaderRoute: typeof AdminGuestsRouteImport
+      parentRoute: typeof AdminRouteRoute
+    }
+    '/admin/moderation': {
+      id: '/admin/moderation'
+      path: '/moderation'
+      fullPath: '/admin/moderation'
+      preLoaderRoute: typeof AdminModerationRouteImport
+      parentRoute: typeof AdminRouteRoute
+    }
+    '/admin/publish': {
+      id: '/admin/publish'
+      path: '/publish'
+      fullPath: '/admin/publish'
+      preLoaderRoute: typeof AdminPublishRouteImport
+      parentRoute: typeof AdminRouteRoute
+    }
+    '/admin/settings': {
+      id: '/admin/settings'
+      path: '/settings'
+      fullPath: '/admin/settings'
+      preLoaderRoute: typeof AdminSettingsRouteImport
+      parentRoute: typeof AdminRouteRoute
+    }
     '/api/health': {
       id: '/api/health'
       path: '/api/health'
@@ -127,10 +291,26 @@ const PublicRouteRouteWithChildren = PublicRouteRoute._addFileChildren(
 )
 
 interface AdminRouteRouteChildren {
+  AdminActivityRoute: typeof AdminActivityRoute
+  AdminAsoEbiRoute: typeof AdminAsoEbiRoute
+  AdminContentRoute: typeof AdminContentRoute
+  AdminGamesRoute: typeof AdminGamesRoute
+  AdminGuestsRoute: typeof AdminGuestsRoute
+  AdminModerationRoute: typeof AdminModerationRoute
+  AdminPublishRoute: typeof AdminPublishRoute
+  AdminSettingsRoute: typeof AdminSettingsRoute
   AdminIndexRoute: typeof AdminIndexRoute
 }
 
 const AdminRouteRouteChildren: AdminRouteRouteChildren = {
+  AdminActivityRoute: AdminActivityRoute,
+  AdminAsoEbiRoute: AdminAsoEbiRoute,
+  AdminContentRoute: AdminContentRoute,
+  AdminGamesRoute: AdminGamesRoute,
+  AdminGuestsRoute: AdminGuestsRoute,
+  AdminModerationRoute: AdminModerationRoute,
+  AdminPublishRoute: AdminPublishRoute,
+  AdminSettingsRoute: AdminSettingsRoute,
   AdminIndexRoute: AdminIndexRoute,
 }
 

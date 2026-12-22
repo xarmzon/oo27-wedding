@@ -1,17 +1,49 @@
 import { defineConfig, devices } from '@playwright/test';
 
-const baseURL = 'http://localhost:4173';
+const builtSite = 'http://localhost:4173';
+const devServer = 'http://localhost:3000';
+const signedIn = /admin-layout\.spec\.ts/;
 
-// Runs against the built site, so run `pnpm build` first.
+const desktop = { ...devices['Desktop Chrome'], channel: 'chrome' };
+const phone = { ...devices['Pixel 7'], channel: 'chrome' };
+
+// Most tests run against the built site, so run `pnpm build` first. Tests that need a signed-in
+// admin run on the dev server, because a build never accepts the local sign-in.
 export default defineConfig({
   testDir: './e2e',
   fullyParallel: true,
   forbidOnly: Boolean(process.env.CI),
   retries: process.env.CI ? 1 : 0,
-  use: { baseURL, channel: 'chrome', trace: 'retain-on-failure' },
+  use: { trace: 'retain-on-failure' },
   projects: [
-    { name: 'desktop', use: { ...devices['Desktop Chrome'], channel: 'chrome' } },
-    { name: 'phone', use: { ...devices['Pixel 7'], channel: 'chrome' } },
+    { name: 'desktop', testIgnore: signedIn, use: { ...desktop, baseURL: builtSite } },
+    { name: 'phone', testIgnore: signedIn, use: { ...phone, baseURL: builtSite } },
+    {
+      name: 'admin warm-up',
+      testMatch: /admin\.setup\.ts/,
+      use: { ...desktop, baseURL: devServer },
+    },
+    {
+      name: 'admin desktop',
+      testMatch: signedIn,
+      dependencies: ['admin warm-up'],
+      use: { ...desktop, baseURL: devServer },
+    },
+    {
+      name: 'admin phone',
+      testMatch: signedIn,
+      dependencies: ['admin warm-up'],
+      use: { ...phone, baseURL: devServer },
+    },
   ],
-  webServer: { command: 'pnpm preview', url: baseURL, reuseExistingServer: !process.env.CI },
+  webServer: [
+    { command: 'pnpm preview', url: builtSite, reuseExistingServer: !process.env.CI },
+    {
+      // `cf dev` keeps its server alive when Playwright stops it, so start Vite directly.
+      command:
+        'test -f .dev.vars || cp .dev.vars.example .dev.vars; exec pnpm exec vite dev --port 3000',
+      url: devServer,
+      reuseExistingServer: !process.env.CI,
+    },
+  ],
 });
