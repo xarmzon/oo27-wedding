@@ -64,6 +64,10 @@ targets stay the same.
 | The live site carries the date of its content, so no Cloudflare API token is needed | It tells the admin that a publish is live, which a build status can't. |
 | Activity shows field names and values as the forms do, and leaves out columns it has no words for | Raw JSON means nothing to the couple. A new column needs a line in `packages/core/src/activity.ts` to show up. |
 | Activity uses numbered pages, not a cursor | It is the same as every other list in the admin. |
+| Phase 1 fixes only the contracts of the public API; each endpoint ships with its page | That is what `PLAN.md` asks for. An endpoint without a page would be open to the internet with nobody using it. |
+| `live` sends the open memories in full, not only their numbers | A page built before a memory opened can't hold its words, and must not. |
+| An impossible game score is refused, not clamped | Clamping would turn a forged 99 into a perfect score. |
+| Votes can't be changed or taken back | The approved design locks them. |
 
 ## Open questions for the couple
 

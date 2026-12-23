@@ -90,22 +90,28 @@ Naming: `admin.<feature>.<verb>`. One file per feature in `apps/web/src/server/a
 - `activity.listActivity({ area, actor, page })`: 50 at a time, with the before and after already in the words of the forms
 - `data.exportAll` (JSON of every table), `data.purgeSamples` (removes rows seeded as samples, guarded by typed confirmation)
 
-## Public API (contracts fixed in Phase 1, built in later phases)
+## Public API
 
-Server functions or `/api/*` server routes. Every write: zod → Turnstile verify → rate limit (`RL_PUBLIC` keyed by ipHash) → banned-terms flag → insert.
+The contracts are in `packages/core/src/public-api.ts`: the address, input and output of every call, the reasons for a refusal and the words guests see. The endpoints ship with their pages, in the phase shown. Server and page both take their types from `publicApi`, so they can't drift apart.
 
-| Endpoint | Returns / does |
-|---|---|
-| `public.live()` | going count (Σ partySize of active signups + offset), unlocked memory numbers, liveStream {open, url}, uploads {open}, invitationReleased, server time |
-| `public.signup.create` | name, phone?, partySize, fromCity, whatsappOptIn, turnstile → `{ id }` |
-| `public.aso.create` | packageId, qty, name, phone, turnstile → `{ id, totalKobo }`. Rejects after deadline or when stock is exhausted |
-| `public.wishes.list` / `.create` | approved wishes (paged) / create pending or approved, per the moderation setting |
-| `public.songs.list` / `.create` / `.vote` | |
-| `public.likely.vote` / `.results` | |
-| `public.predictions.vote` / `.results` | results hidden until `revealed` |
-| `public.scores.submit` / `.top({ game, limit: 10 })` | server clamps values (quiz 0–5, puzzle ≥ 8 moves, memory ≥ 10 s) and limits to 1 submit per game per voterHash per minute |
-| `GET /media/<key>` | streams from R2 with `Cache-Control: public, max-age=31536000, immutable`. Memory images return 404 before their `unlockAt` |
-| `public.uploads.create` | wedding day onwards only, image ≤ 15 MB, status pending |
+Every write: zod → Turnstile → rate limit (`RL_PUBLIC`, keyed by ipHash) → banned-terms flag → insert.
+
+| Call | Address | Does | Phase |
+|---|---|---|---|
+| `live` | `GET /api/live` | going count (Σ partySize of active sign-ups + offset), the open memories, live stream, uploads, invitation, sold-out aso-ebi, server time | 2 |
+| `join` | `POST /api/signups` | adds a sign-up. The server also checks the couple's own limit on people | 4 |
+| `order` | `POST /api/aso-orders` | reserves aso-ebi. `closed` after the deadline, `soldOut` without enough stock | 4 |
+| `wishes`, `sendWish` | `/api/wishes` | approved wishes, 20 at a time; a new one waits or shows at once, per the moderation setting | 6 |
+| `songs`, `suggestSong`, `voteSong` | `/api/songs`, `/api/songs/votes` | the top 50; a suggestion also counts as a vote | 6 |
+| `likely`, `voteLikely` | `/api/likely`, `/api/likely/votes` | votes for Sayo and Kayode | 5 |
+| `predictions`, `votePrediction` | `/api/predictions`, `/api/predictions/votes` | votes and answers of revealed predictions only | 5 |
+| `scores`, `sendScore` | `/api/scores` | the top 10 of a game. Impossible scores are refused (quiz above the number of questions, puzzle under 8 moves, memory under 10 s). One a minute per game and device | 5 |
+| `sendPhoto` | `POST /api/photos` | from the wedding day, a photo already shrunk to at most 1.5 MB, 30 per device, waiting for approval | 8 |
+| | `GET /media/<key>` | streams from R2 with `Cache-Control: public, max-age=31536000, immutable`. A memory's photo is 404 before its `unlockAt` | 1 |
+
+- A refusal is `{ error, fields? }` with the status from `refusals`. `fields` has a message for each wrong field.
+- `device` is a random ID the browser keeps. The server stores only an HMAC of it, made with `HASH_SALT`.
+- The file loads zod and the phone rules. A page may import its **types** freely, but must load its schemas together with the form, to stay inside the JS budget.
 
 ## Content snapshot (how prerendering gets admin content)
 
