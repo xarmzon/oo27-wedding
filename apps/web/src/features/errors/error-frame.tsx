@@ -3,12 +3,6 @@ import bouquet from '@/assets/bouquet.webp';
 import divider from '@/assets/divider-light.svg';
 import logo from '@/assets/oo27-gold.webp';
 
-// The public site loads this file too, so it doesn't use the admin's button component.
-const action =
-  'inline-flex min-h-12 items-center justify-center rounded-full px-6 font-semibold outline-none focus-visible:ring-3 focus-visible:ring-ivory';
-export const mainAction = `${action} bg-champagne text-plum hover:bg-champagne/85`;
-export const otherAction = `${action} border border-onion/60 text-ivory hover:bg-ivory/10`;
-
 type Props = {
   eyebrow: string;
   title: string;

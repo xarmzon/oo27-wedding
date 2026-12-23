@@ -1,5 +1,6 @@
 import type { ErrorComponentProps } from '@tanstack/react-router';
-import { ErrorFrame, mainAction, otherAction } from './error-frame.tsx';
+import { mainAction, otherAction } from '../site/action.ts';
+import { ErrorFrame } from './error-frame.tsx';
 
 export function ErrorPage({ error }: ErrorComponentProps) {
   return (

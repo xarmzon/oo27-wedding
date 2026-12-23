@@ -2,8 +2,10 @@ import couple from '@design/couple-green.jpg?w=480;720;1170&format=avif;webp&qua
 import logo from '@design/oo27-gold.png?w=640;1250&format=avif;webp&as=picture';
 import spiral from '@design/spiral-pink.svg';
 import type { Photo } from '@oo27/core/photos';
+import { ChevronDown } from 'lucide-react';
 import divider from '@/assets/divider-light.svg';
 import { Img } from '../photos/img.tsx';
+import { mainAction } from '../site/action.ts';
 import { Bouquet } from '../site/bouquet.tsx';
 import { Picture, preloadPicture } from '../site/picture.tsx';
 import { Petals } from './petals.tsx';
@@ -34,7 +36,7 @@ export function Hero({ bride, groom, longDay, isoDay, city, photo }: Props) {
   return (
     <section
       id="top"
-      className="relative isolate flex min-h-[calc(100svh-2.75rem)] flex-col items-center justify-center overflow-hidden bg-plum px-6 pt-14 pb-11 text-center text-ivory md:px-6 md:py-24"
+      className="relative isolate flex min-h-[calc(100svh-2.75rem)] flex-col items-center justify-center overflow-hidden bg-plum px-6 pt-14 pb-5 text-center text-ivory md:px-6 md:py-24"
     >
       <Petals />
       {/* It fades in after the photo, so the browser times the page by the photo and not by this. */}
@@ -66,7 +68,7 @@ export function Hero({ bride, groom, longDay, isoDay, city, photo }: Props) {
             className="-top-[3vw] -right-[7vw] w-[46vw] max-w-52 -scale-x-100 fade-top"
           />
         </div>
-        <div className="relative h-[min(500px,62svh)] min-h-90 overflow-hidden rounded-t-[200px] rounded-b-[22px] bg-plum-2/40 shadow-[0_0_0_1px_var(--color-onion-50),0_0_0_8px_var(--color-plum),0_0_0_9px_rgb(243_227_234/0.5)] md:aspect-video md:h-auto md:rounded-[28px] md:shadow-none">
+        <div className="relative h-[min(500px,56svh)] min-h-80 overflow-hidden rounded-t-[200px] rounded-b-[22px] bg-plum-2/40 shadow-[0_0_0_1px_var(--color-onion-50),0_0_0_8px_var(--color-plum),0_0_0_9px_rgb(243_227_234/0.5)] md:aspect-video md:h-auto md:rounded-[28px] md:shadow-none">
           {photo ? (
             <Img photoKey={photo.key} alt={photo.alt} {...photoProps} />
           ) : (
@@ -115,6 +117,19 @@ export function Hero({ bride, groom, longDay, isoDay, city, photo }: Props) {
       <p className="mt-4 text-balance text-onion-50 md:mt-7 md:text-xl">
         <time dateTime={isoDay}>{longDay}</time>&nbsp;· {city}
       </p>
+      <a
+        href="#date"
+        className="mt-2 grid min-h-11 place-items-center rounded-lg px-4 text-onion-50 text-sm outline-none focus-visible:ring-3 focus-visible:ring-ivory md:hidden"
+      >
+        Scroll down
+        <ChevronDown aria-hidden="true" className="size-5" />
+      </a>
+      <a
+        href="#save-the-date"
+        className={`${mainAction} mt-8 hidden shine text-[17px] md:inline-flex`}
+      >
+        See the date
+      </a>
     </section>
   );
 }
