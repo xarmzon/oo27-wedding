@@ -10,6 +10,11 @@ const signedIn =
 const adminWorkers = 1;
 
 const desktop = { ...devices['Desktop Chrome'], channel: 'chrome' };
+/** Only splash.spec.ts sees the splash. For every other test it would lie over the page. */
+const welcomed = {
+  cookies: [],
+  origins: [{ origin: builtSite, localStorage: [{ name: 'oo27-welcomed', value: '1' }] }],
+};
 const phone = { ...devices['Pixel 7'], channel: 'chrome' };
 
 // Most tests run against the built site, so run `pnpm build` first. Tests that need a signed-in
@@ -21,8 +26,16 @@ export default defineConfig({
   retries: process.env.CI ? 1 : 0,
   use: { trace: 'on-first-retry' },
   projects: [
-    { name: 'desktop', testIgnore: signedIn, use: { ...desktop, baseURL: builtSite } },
-    { name: 'phone', testIgnore: signedIn, use: { ...phone, baseURL: builtSite } },
+    {
+      name: 'desktop',
+      testIgnore: signedIn,
+      use: { ...desktop, baseURL: builtSite, storageState: welcomed },
+    },
+    {
+      name: 'phone',
+      testIgnore: signedIn,
+      use: { ...phone, baseURL: builtSite, storageState: welcomed },
+    },
     {
       name: 'admin warm-up',
       testMatch: /admin\.setup\.ts/,

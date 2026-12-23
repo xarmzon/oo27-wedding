@@ -3,6 +3,7 @@ import type { QueryClient } from '@tanstack/react-query';
 import { createRootRouteWithContext, HeadContent, Scripts } from '@tanstack/react-router';
 import { lazy, type ReactNode, Suspense } from 'react';
 import { ErrorPage, NotFound } from '@/features/errors/error-page.tsx';
+import { SplashScript } from '@/features/splash/splash-script.tsx';
 
 const QueryDevtools = import.meta.env.DEV
   ? lazy(async () => {
@@ -31,8 +32,9 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 
 function RootDocument({ children }: { children: ReactNode }) {
   return (
-    <html lang="en-GB">
+    <html lang="en-GB" suppressHydrationWarning>
       <head>
+        <SplashScript />
         <HeadContent />
       </head>
       <body>
