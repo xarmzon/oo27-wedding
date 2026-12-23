@@ -87,7 +87,7 @@ Naming: `admin.<feature>.<verb>`. One file per feature in `apps/web/src/server/a
 - `settings.get/update` (zod schema per key)
 - `media.upload({ file, purpose })`: images only (jpeg, png, webp, avif), max 10 MB, stored at `content/<purpose>/<ulid>.<ext>`, returns `{ key, width, height }`. `media.remove`
 - `publish.status`, `publish.trigger` (POST `DEPLOY_HOOK_URL`, insert into `publish_log`), `publish.changesSince` (audit rows since the last publish)
-- `audit.list({ entity, actor, cursor })`
+- `activity.listActivity({ area, actor, page })`: 50 at a time, with the before and after already in the words of the forms
 - `data.exportAll` (JSON of every table), `data.purgeSamples` (removes rows seeded as samples, guarded by typed confirmation)
 
 ## Public API (contracts fixed in Phase 1, built in later phases)
