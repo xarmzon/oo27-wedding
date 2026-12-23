@@ -1,8 +1,12 @@
+import type { activitySearchSchema } from '@oo27/core/activity';
 import { createFileRoute } from '@tanstack/react-router';
+import type { z } from 'zod';
+import { ActivityPage } from '@/features/activity/activity-page.tsx';
 import { adminHead } from '@/features/admin/admin-head.ts';
-import { ComingSoon } from '@/features/admin/coming-soon.tsx';
 
 export const Route = createFileRoute('/admin/activity')({
   head: adminHead('Activity'),
-  component: () => <ComingSoon>You’ll see who changed what, and when, here.</ComingSoon>,
+  // This file ships with the public site, so the page itself runs the zod check.
+  validateSearch: (search: Partial<z.output<typeof activitySearchSchema>>) => search,
+  component: ActivityPage,
 });

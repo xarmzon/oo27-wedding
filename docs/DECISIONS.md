@@ -62,6 +62,8 @@ targets stay the same.
 | The Vite build reads the content itself; there is no `content:pull` script, `snapshot.json` or `fallback.json` | Workers Builds runs only `cf deploy`, so a separate step would be skipped. |
 | A build with a token fails when it can't read the content | Falling back to the design would replace the couple's edits on the live site. A failed build changes nothing. |
 | The live site carries the date of its content, so no Cloudflare API token is needed | It tells the admin that a publish is live, which a build status can't. |
+| Activity shows field names and values as the forms do, and leaves out columns it has no words for | Raw JSON means nothing to the couple. A new column needs a line in `packages/core/src/activity.ts` to show up. |
+| Activity uses numbered pages, not a cursor | It is the same as every other list in the admin. |
 
 ## Open questions for the couple
 
