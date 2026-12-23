@@ -58,7 +58,15 @@ export function Hero({ bride, groom, longDay, isoDay, city, photo }: Props) {
       />
 
       <div className="relative w-full max-w-90 md:order-last md:mt-18 md:max-w-280">
-        <div className="h-[min(500px,62svh)] min-h-90 overflow-hidden rounded-t-[200px] rounded-b-[22px] bg-plum-2/40 shadow-[0_0_0_1px_var(--color-onion-50),0_0_0_8px_var(--color-plum),0_0_0_9px_rgb(243_227_234/0.5)] md:aspect-video md:h-auto md:rounded-[28px] md:shadow-none">
+        {/* Behind the photo, so a flower can never cover a face. */}
+        <div className="md:hidden">
+          <Bouquet eager className="-top-[3vw] -left-[7vw] w-[46vw] max-w-52 fade-top" />
+          <Bouquet
+            eager
+            className="-top-[3vw] -right-[7vw] w-[46vw] max-w-52 -scale-x-100 fade-top"
+          />
+        </div>
+        <div className="relative h-[min(500px,62svh)] min-h-90 overflow-hidden rounded-t-[200px] rounded-b-[22px] bg-plum-2/40 shadow-[0_0_0_1px_var(--color-onion-50),0_0_0_8px_var(--color-plum),0_0_0_9px_rgb(243_227_234/0.5)] md:aspect-video md:h-auto md:rounded-[28px] md:shadow-none">
           {photo ? (
             <Img photoKey={photo.key} alt={photo.alt} {...photoProps} />
           ) : (
@@ -70,11 +78,6 @@ export function Hero({ bride, groom, longDay, isoDay, city, photo }: Props) {
           )}
         </div>
         <div className="md:hidden">
-          <Bouquet eager className="top-[5vw] -left-[9vw] w-[36vw] max-w-40 fade-top" />
-          <Bouquet
-            eager
-            className="top-[5vw] -right-[9vw] w-[36vw] max-w-40 -scale-x-100 fade-top"
-          />
           <Bouquet
             eager
             className="-bottom-8 -left-[9vw] w-[34vw] max-w-35 -scale-y-100 fade-top"

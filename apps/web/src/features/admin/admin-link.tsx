@@ -11,7 +11,7 @@ export function AdminLink() {
   return (
     <a
       href="/admin"
-      className="fixed right-4 bottom-4 z-50 inline-flex min-h-11 items-center rounded-full bg-primary px-5 font-medium text-primary-foreground text-sm shadow-lg"
+      className="fixed right-4 bottom-4 z-50 inline-flex min-h-11 items-center rounded-full border border-onion bg-ivory px-5 font-medium text-plum text-sm shadow-lg"
     >
       View admin
     </a>
