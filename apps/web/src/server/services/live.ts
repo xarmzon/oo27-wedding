@@ -1,0 +1,54 @@
+import type { PublicOutput } from '@oo27/core/public-api';
+import { type Db, schema } from '@oo27/db';
+import { and, asc, eq, getTableColumns, gte, isNull, lte, ne, sql, sum } from 'drizzle-orm';
+
+const { asoOrders, asoPackages, memories, settings, signups } = schema;
+
+/** What changes between publishes, read together. */
+export async function getLive(db: Db, now = new Date()): Promise<PublicOutput<'live'>> {
+  const { n, title, text, imageKey, imageAlt, unlockAt } = getTableColumns(memories);
+  const units = sql<number>`coalesce(sum(${asoOrders.qty}), 0)`;
+  const [rows, [people], vault, soldOut] = await db.batch([
+    db.select({ key: settings.key, value: settings.value }).from(settings),
+    // The same rule as "People coming" on the dashboard.
+    db
+      .select({ total: sum(signups.partySize).mapWith(Number) })
+      .from(signups)
+      .where(and(isNull(signups.deletedAt), ne(signups.status, 'declined'))),
+    db
+      .select({ n, title, text, imageKey, imageAlt })
+      .from(memories)
+      .where(lte(sql`julianday(${unlockAt})`, sql`julianday(${now.toISOString()})`))
+      .orderBy(asc(n)),
+    db
+      .select({ id: asoPackages.id })
+      .from(asoPackages)
+      .leftJoin(
+        asoOrders,
+        and(
+          eq(asoOrders.packageId, asoPackages.id),
+          isNull(asoOrders.deletedAt),
+          ne(asoOrders.status, 'cancelled'),
+        ),
+      )
+      .where(and(isNull(asoPackages.deletedAt), eq(asoPackages.active, true)))
+      .groupBy(asoPackages.id, asoPackages.stockLimit)
+      .having(gte(units, asoPackages.stockLimit)),
+  ]);
+  const values = Object.fromEntries(rows.map(({ key, value }) => [key, value]));
+  const hasPassed = (key: string) => {
+    const at = values[key];
+    return typeof at === 'string' && Date.parse(at) <= now.getTime();
+  };
+  const url = typeof values.liveStreamUrl === 'string' ? values.liveStreamUrl : null;
+  const isStreaming = url !== null && hasPassed('liveStreamOpensAt');
+  return {
+    now: now.toISOString(),
+    going: (people?.total ?? 0) + (Number(values.goingCountOffset) || 0),
+    memories: vault.map((memory) => ({ ...memory, imageAlt: memory.imageAlt ?? '' })),
+    liveStream: { isOpen: isStreaming, url: isStreaming ? url : null },
+    uploadsOpen: hasPassed('guestUploadsOpenAt'),
+    invitationReleased: values.invitationReleased === true,
+    asoEbi: { isOpen: !hasPassed('asoEbiDeadline'), soldOut: soldOut.map(({ id }) => id) },
+  };
+}

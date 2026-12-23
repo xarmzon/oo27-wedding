@@ -5,6 +5,7 @@ import { Img } from '../photos/img.tsx';
 import { mainAction } from '../site/action.ts';
 import { Bouquet } from '../site/bouquet.tsx';
 import { Picture } from '../site/picture.tsx';
+import { useLive } from '../site/use-live.ts';
 import { Month } from './month.tsx';
 
 type Props = {
@@ -24,6 +25,7 @@ const background = {
 } as const;
 
 export function SaveTheDate({ bride, groom, day, isoDay, city, hashtag, googleUrl, photo }: Props) {
+  const invitationReleased = useLive()?.invitationReleased;
   return (
     <section
       id="save-the-date"
@@ -77,7 +79,7 @@ export function SaveTheDate({ bride, groom, day, isoDay, city, hashtag, googleUr
         </a>
       </p>
       <p className="mt-3 text-balance font-semibold text-[13px] text-onion-50 uppercase tracking-[0.2em]">
-        Formal invitation to follow
+        {invitationReleased ? 'Our invitations are out' : 'Formal invitation to follow'}
       </p>
       <p className="mt-2 font-semibold text-[15px] text-champagne">{hashtag}</p>
     </section>
