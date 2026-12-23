@@ -15,7 +15,6 @@ Choices made while building, newest phase last. Specs live in the other files in
 | Prerendered pages allow their inline scripts by hash; Worker responses use a nonce | Static files never run the Worker, so they can't have a fresh nonce. `vite/static-headers.ts` writes the hashes at build time. |
 | `style-src` allows `'unsafe-inline'` | React and the shadcn components set inline style attributes. Scripts never get it. |
 | No CSP on the dev server | Vite injects inline scripts of its own. Every other security header is on. |
-| `content:pull` and `db:seed:*` wait for Phase 1 | They need the content schema and the snapshot endpoint, which Phase 1 builds. |
 | The pre-push hook runs `pnpm check`, and CI adds browser tests and Lighthouse | The hook stays near 15 seconds, so nobody is tempted to skip it. |
 | Each feature gets its own branch and pull request | Matches the portfolio repo. `main` needs a pull request and signed commits. |
 
@@ -45,7 +44,7 @@ targets stay the same.
 | Moderation has a Rules tab, and no Guest photos tab yet | It keeps the approval setting and banned words one tap away. Guest uploads arrive in Phase 8. |
 | Content is loaded in one request for the whole section | It is under a hundred short rows, and the overview counts the placeholders in all of them. |
 | Photos are resized by the Images binding in the Worker, not `/cdn-cgi/image` | It works the same on the live site, on previews and locally, and the Worker can refuse a photo of a locked memory. |
-| A file nothing points to is deleted by the nightly job, not when it is replaced | Undo and the published site may still need it. It goes a day later, and if it was ever published, only after a later publish. |
+| A file nothing points to is deleted by the nightly job, not when it is replaced | Undo and the published site may still need it. It goes a day later, and if the live site may show it, only once newer content is live. |
 | The main photo is the `heroPhoto` setting | There is only one, so it doesn't need a table. The share image comes with Settings. |
 | Every photo needs a description | Guests who can't see it hear the description instead. |
 | The quiz can't drop below the number of questions one game asks | Hiding or deleting one is refused, so a game is never short. Questions per game can be 3 to 10. |
@@ -60,6 +59,9 @@ targets stay the same.
 | `ACCESS_AUD` is in `cloudflare.config.ts`, not a secret | It shows up in the login address anyway, and a value in the config reaches every preview. Only `ADMIN_EMAILS` stays secret. |
 | One Access application covers `/admin` on the live site and every preview | Previews share one database, so the same people may open them. |
 | The seed file's "check Yoruba" and "confirm" notes are not stored | They are reminders for the couple. The admin shows them as help text. |
+| The Vite build reads the content itself; there is no `content:pull` script, `snapshot.json` or `fallback.json` | Workers Builds runs only `cf deploy`, so a separate step would be skipped. |
+| A build with a token fails when it can't read the content | Falling back to the design would replace the couple's edits on the live site. A failed build changes nothing. |
+| The live site carries the date of its content, so no Cloudflare API token is needed | It tells the admin that a publish is live, which a build status can't. |
 
 ## Open questions for the couple
 

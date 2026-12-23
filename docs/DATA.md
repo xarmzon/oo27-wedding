@@ -13,15 +13,14 @@ Vars and secrets (`.dev.vars` locally, dashboard/`wrangler secret` in prod):
 
 | Name | Kind | Purpose |
 |---|---|---|
-| `SITE_URL` | var | canonical origin, e.g. `https://[domain]` |
+| `SITE_URL` | optional build variable | where the build reads the content. The default is the live site |
 | `ACCESS_TEAM_DOMAIN` | var | `https://<team>.cloudflareaccess.com` |
 | `ACCESS_AUD` | var | Access application AUD tag |
 | `ADMIN_EMAILS` | secret | comma list. A second check on top of the Access policy |
 | `TURNSTILE_SECRET` / `VITE_TURNSTILE_SITE_KEY` | secret / public var | |
 | `HASH_SALT` | secret | HMAC salt for voter/device hashes and IP hashes |
-| `BUILD_TOKEN` | secret | lets the build pull the content snapshot |
+| `BUILD_TOKEN` | secret, and the same value as a build variable | lets the build pull the content snapshot |
 | `DEPLOY_HOOK_URL` | secret | Workers Builds deploy hook, used by the admin **Publish** button |
-| `CF_API_TOKEN` + `CF_ACCOUNT_ID` | secret (optional) | read build status for the Publish page |
 | `DEV_ADMIN_EMAIL` | `.dev.vars` only | auth bypass when `import.meta.env.DEV` is true. Never set in prod |
 
 ## Schema (Drizzle → D1)
@@ -113,12 +112,17 @@ Server functions or `/api/*` server routes. Every write: zod → Turnstile verif
 Public pages are prerendered at build time, so admin-authored content reaches them through a **snapshot**:
 
 1. `GET /api/content/snapshot` (header `x-build-token: BUILD_TOKEN`) returns all published content tables and the public settings as one JSON document. Bank details are included only when `bank.visible` is true.
-2. `pnpm content:pull` (run before `vite build`) fetches it from `SITE_URL` and writes `apps/web/src/content/snapshot.json`. If that fails (first deploy, offline), it falls back to `src/content/fallback.json`, which is generated from `docs/seed/seed.json`.
-3. Route loaders import the snapshot. The prerendered HTML holds all text (good for SEO).
+2. The Vite build itself reads it (`vite/site-content.ts`) and puts it in the server bundle as `virtual:site-content`. Without `BUILD_TOKEN` (CI, previews, a laptop) it uses the approved design's content from `docs/seed/seed.json`. With a token, a failed read stops the build, so the live site keeps its content.
+3. Route loaders send each page only what it shows, through a server function. The full snapshot holds locked memories, so it never reaches the browser. The prerendered HTML holds all visible text (good for SEO).
 4. Live, per-visitor data (`public.live`, leaderboards, wishes, songs, votes) is fetched on the client with TanStack Query after hydration. Placeholders reserve their height (no CLS).
-5. Admin **Publish** → deploy hook → Workers Builds runs `pnpm content:pull && pnpm build` → deploy. Typical turnaround: a couple of minutes. The admin shows "Unpublished changes: N" from the audit log.
+5. Admin **Publish** → deploy hook → Workers Builds deploys `main`. Typical turnaround: a couple of minutes. The snapshot's `takenAt` is part of the build, so the admin knows when it is live and which changes are still waiting. Every deploy of `main` publishes too.
 
-Workers Builds build command: `pnpm install --frozen-lockfile && pnpm content:pull && pnpm build`. Set `SITE_URL` and `BUILD_TOKEN` as build variables.
+### Turning on Publish
+
+1. Make one long random value. Save it as the Worker secret `BUILD_TOKEN`, and as a build variable of the same name in Worker → Settings → Builds.
+2. Create a deploy hook for `main` in Worker → Settings → Builds → Deploy Hooks. Save its address as the Worker secret `DEPLOY_HOOK_URL`. Anyone with the address can start a build, so keep it private.
+
+The snapshot endpoint must be live before `BUILD_TOKEN` becomes a build variable, or the next build fails.
 
 ## Backups and privacy
 
