@@ -1,10 +1,9 @@
-import { buttonVariants } from '@oo27/ui/components/button';
 import { SidebarProvider, SidebarTrigger } from '@oo27/ui/components/sidebar';
 import { Toaster } from '@oo27/ui/components/sonner';
 import { TooltipProvider } from '@oo27/ui/components/tooltip';
-import { Link, Outlet, useLocation } from '@tanstack/react-router';
-import { RocketIcon } from 'lucide-react';
+import { Outlet, useLocation } from '@tanstack/react-router';
 import { useEffect } from 'react';
+import { PublishLink } from '../../publish/publish-link.tsx';
 import { rememberAdmin } from '../remember-admin.ts';
 import { AdminSidebar } from './admin-sidebar.tsx';
 import { findNavItem } from './nav.ts';
@@ -33,10 +32,7 @@ export function AdminShell({ email }: { email: string }) {
             <h1 className="min-w-0 flex-1 truncate font-bold text-xl tracking-tight">
               {current.label}
             </h1>
-            <Link to="/admin/publish" className={buttonVariants()}>
-              <RocketIcon data-icon="inline-start" />
-              Publish
-            </Link>
+            <PublishLink />
             <UserMenu email={email} />
           </header>
           {/* The phone tab bar covers the bottom, so leave room to scroll past it. */}

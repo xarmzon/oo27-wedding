@@ -88,7 +88,7 @@ Grouped forms, each saved independently with its own zod schema:
 
 ### 8. Publish `/admin/publish`
 - "Unpublished changes" list (audit rows since the last publish, grouped by entity).
-- **Publish now** → `publish.trigger`. Then show progress: if `CF_API_TOKEN` is set, poll the latest build status; otherwise show "Started at 14:02. Usually live in ~2 minutes" and a link to the site.
+- **Publish now** → `publish.publish`. Then show "Started at 14:02. It usually takes about 2 minutes" and a link to the site. The page notices by itself when the new content is live, or says so after 10 minutes without it.
 - History table from `publish_log`.
 
 ### 9. Activity `/admin/activity`

@@ -102,6 +102,9 @@ https://oo27-wedding.xarmzon.workers.dev still works.
 - **Pushing any other branch** deploys a preview at its own address, with the preview database and photo storage. All
   previews share that data.
 
+**Publish** in the admin deploys `main` again with the newest content from the database. Setting it up is in
+[docs/DATA.md](docs/DATA.md#turning-on-publish). Without a `BUILD_TOKEN`, a build uses the approved design’s content.
+
 Database migrations don't run on deploy. After merging a change that adds one, run `pnpm db:migrate:prod`. For a preview,
 run `pnpm db:migrate:preview`.
 

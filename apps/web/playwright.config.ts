@@ -2,7 +2,8 @@ import { defineConfig, devices } from '@playwright/test';
 
 const builtSite = 'http://localhost:4173';
 const devServer = 'http://localhost:3000';
-const signedIn = /admin-(layout|guests|aso-ebi|moderation|content|photos|games|settings)\.spec\.ts/;
+const signedIn =
+  /admin-(layout|guests|aso-ebi|moderation|content|photos|games|settings|publish)\.spec\.ts/;
 
 // The dev server sends each admin page as hundreds of small files, so more browsers at once make
 // every test slower.
