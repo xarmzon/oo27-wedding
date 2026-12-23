@@ -82,7 +82,7 @@ export function ItemList<Item extends Row>(props: Props<Item>) {
                   {row.visible === false && <Badge variant="outline">Hidden</Badge>}
                 </div>
               </div>
-              <div className="ml-auto flex">
+              <div className="flex w-full justify-end md:w-auto">
                 <MoveButtons name={name} index={i} ids={ids} onMove={reorder.mutate} />
                 <Button
                   variant="ghost"

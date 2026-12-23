@@ -88,3 +88,14 @@ test('setting an answer to a prediction keeps its options', async ({ page, isMob
   await choose(page, question, 'Delete');
   await expect(row(page, question)).toHaveCount(0);
 });
+
+test('a question gets the full width of its card on a large phone', async ({ page }) => {
+  await page.setViewportSize({ width: 430, height: 932 });
+  await page.goto('/admin/games');
+  const card = page.locator('main ol > li').first();
+  await expect(card).toBeVisible({ timeout: 20_000 });
+  const text = await card.getByRole('heading').boundingBox();
+  const edit = await card.getByRole('button', { name: /^Edit / }).boundingBox();
+  expect(text?.width).toBeGreaterThan(300);
+  expect(edit?.y).toBeGreaterThan((text?.y ?? 0) + (text?.height ?? 0));
+});
