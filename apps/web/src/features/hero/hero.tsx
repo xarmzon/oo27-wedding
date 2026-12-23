@@ -1,11 +1,11 @@
-import couple from '@design/couple-green.jpg?w=480;720;1170&format=avif;webp&quality=50&as=picture';
+import couple from '@design/couple-green.jpg?w=480;720;1170&format=avif;webp&quality=40&as=picture';
 import logo from '@design/oo27-gold.png?w=640;1250&format=avif;webp&as=picture';
 import spiral from '@design/spiral-pink.svg';
 import type { Photo } from '@oo27/core/photos';
 import divider from '@/assets/divider-light.svg';
 import { Img } from '../photos/img.tsx';
 import { Bouquet } from '../site/bouquet.tsx';
-import { Picture } from '../site/picture.tsx';
+import { Picture, preloadPicture } from '../site/picture.tsx';
 import { Petals } from './petals.tsx';
 
 type Person = { full: string; short: string };
@@ -28,6 +28,7 @@ const photoProps = {
 
 /** Phones start with the photo in an arch. Wider screens start with the names, and the photo is wide. */
 export function Hero({ bride, groom, longDay, isoDay, city, photo }: Props) {
+  if (!photo) preloadPicture(couple, photoProps.sizes);
   // One string is one piece of text. In several pieces, each moves when Inter replaces the stand-in.
   const shortNames = `${bride.short} & ${groom.short}.`;
   return (
@@ -36,11 +37,17 @@ export function Hero({ bride, groom, longDay, isoDay, city, photo }: Props) {
       className="relative isolate flex min-h-[calc(100svh-2.75rem)] flex-col items-center justify-center overflow-hidden bg-plum px-6 pt-14 pb-11 text-center text-ivory md:px-6 md:py-24"
     >
       <Petals />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute top-10 left-1/2 -z-10 -ml-[450px] size-[900px] bg-petal opacity-45 [mask-size:100%] motion-safe:animate-slow-spin md:top-60 md:-ml-[650px] md:size-[1300px]"
-        style={{ maskImage: `url(${spiral})` }}
-      />
+      {/* It fades in after the photo, so the browser times the page by the photo and not by this. */}
+      <div className="pointer-events-none absolute top-10 left-1/2 -z-10 -ml-[450px] size-[900px] opacity-45 motion-safe:animate-fade-in md:top-60 md:-ml-[650px] md:size-[1300px]">
+        <img
+          src={spiral}
+          alt=""
+          width={1000}
+          height={1000}
+          fetchPriority="low"
+          className="size-full motion-safe:animate-slow-spin"
+        />
+      </div>
       <Bouquet
         eager
         className="-top-6 -left-8 -z-10 hidden w-[25vw] max-w-95 scroll-drift md:block"

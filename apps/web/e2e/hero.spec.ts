@@ -27,3 +27,23 @@ test('nothing moves for guests who ask for less motion', async ({ page }) => {
     ),
   ).toBe(0);
 });
+
+test('the photo is the picture the browser times the page by', async ({ page, isMobile }) => {
+  test.skip(!isMobile, 'On wide screens the photo starts below the first screen');
+  await page.addInitScript(() => {
+    const pictures: string[] = [];
+    Object.assign(window, { pictures });
+    new PerformanceObserver((list) => {
+      for (const entry of list.getEntries()) {
+        pictures.push((entry as PerformanceEntry & { url: string }).url);
+      }
+    }).observe({ type: 'largest-contentful-paint', buffered: true });
+  });
+  await page.goto('/', { waitUntil: 'networkidle' });
+  // Long enough for the background to have faded in.
+  await page.waitForTimeout(2500);
+  const pictures = await page.evaluate(
+    () => (window as unknown as { pictures: string[] }).pictures,
+  );
+  expect(pictures.at(-1)).toContain('couple-green');
+});
