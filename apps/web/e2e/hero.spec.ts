@@ -11,6 +11,11 @@ test('the hero says who, when and where', async ({ page }) => {
   expect(await photo.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
 });
 
+test('every visitor sees the way to the admin', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.getByRole('link', { name: 'View admin' })).toBeInViewport();
+});
+
 test('the front page has no accessibility problems', async ({ page }) => {
   await page.goto('/');
   const { violations } = await new AxeBuilder({ page }).analyze();

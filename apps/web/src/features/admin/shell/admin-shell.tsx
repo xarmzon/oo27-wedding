@@ -2,9 +2,7 @@ import { SidebarProvider, SidebarTrigger } from '@oo27/ui/components/sidebar';
 import { Toaster } from '@oo27/ui/components/sonner';
 import { TooltipProvider } from '@oo27/ui/components/tooltip';
 import { Outlet, useLocation } from '@tanstack/react-router';
-import { useEffect } from 'react';
 import { PublishLink } from '../../publish/publish-link.tsx';
-import { rememberAdmin } from '../remember-admin.ts';
 import { AdminSidebar } from './admin-sidebar.tsx';
 import { findNavItem } from './nav.ts';
 import { TabBar } from './tab-bar.tsx';
@@ -13,7 +11,6 @@ import { UserMenu } from './user-menu.tsx';
 /** The frame around every admin page: menu, page title, publish, account and phone tabs. */
 export function AdminShell({ email }: { email: string }) {
   const current = findNavItem(useLocation({ select: (location) => location.pathname }));
-  useEffect(() => rememberAdmin(true), []);
 
   return (
     <TooltipProvider>

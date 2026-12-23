@@ -87,6 +87,7 @@ targets stay the same.
 | The date and city are in the hero on phones too | Guests see when and where before they scroll. |
 | The countdown has its own section on every screen, not a second one in the desktop hero | `DESIGN.md` lists it once, and one page needs only one. |
 | `pnpm preview` compresses files like Cloudflare does | Lighthouse then measures what guests get: 20 KB of CSS, not 128 KB. The limits stay the same. |
+| “View admin” shows to everyone, on every browser | The couple asked for it. It gives no access: `/admin` still asks for a sign-in. |
 | The music button waits until there is a song | A button that does nothing is worse than none. |
 | Flowers and petals are behind the photo in the hero, except at its bottom corners | On a real phone they covered a face. Any photo can be uploaded, so nothing may lie over it. |
 | A tile opens with one tap as well as by rubbing | Keyboards and screen readers can't rub, and many guests will just tap. |

@@ -56,20 +56,11 @@ test('the account menu works from the keyboard', async ({ page }) => {
   await page.waitForURL('**/cdn-cgi/access/logout');
 });
 
-test('the site links to the admin, but only for someone who has signed in', async ({
-  page,
-  browser,
-}) => {
+test('the admin and the site link to each other', async ({ page }) => {
   await expect(page.locator('main').getByRole('link', { name: 'View site' })).toBeVisible();
   await page.goto('/');
   await page.getByRole('link', { name: 'View admin' }).click();
   await expect(page.getByRole('heading', { level: 1, name: 'Dashboard' })).toBeVisible();
-
-  const guest = await browser.newPage();
-  await guest.goto(new URL('/', page.url()).href, { waitUntil: 'networkidle' });
-  await expect(guest.getByRole('heading', { level: 1 })).toBeVisible();
-  await expect(guest.getByRole('link', { name: 'View admin' })).toBeHidden();
-  await guest.close();
 });
 
 test('a folded menu stays folded after a reload', async ({ page, isMobile }) => {
