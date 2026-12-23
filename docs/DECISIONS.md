@@ -68,6 +68,9 @@ targets stay the same.
 | `live` sends the open memories in full, not only their numbers | A page built before a memory opened can't hold its words, and must not. |
 | An impossible game score is refused, not clamped | Clamping would turn a forged 99 into a perfect score. |
 | Votes can't be changed or taken back | The approved design locks them. |
+| "People coming" leaves out guests who declined, but counts those not confirmed yet | They signed up to say they want to come. The public "going" count must use the same rule. |
+| The dashboard's "ordered" money and units leave out cancelled orders | It must match the Aso-ebi summary. |
+| Dashboard charts load after the numbers | The chart library is large, and only the dashboard needs it. |
 
 ## Open questions for the couple
 
