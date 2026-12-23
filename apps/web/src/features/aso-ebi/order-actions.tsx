@@ -85,19 +85,21 @@ export function OrderMenu({ order, open }: Props) {
         <EllipsisIcon />
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-56">
-        <DropdownMenuItem
-          render={
-            <a
-              href={messageUrl(order, details)}
-              target="_blank"
-              rel="noreferrer"
-              aria-label="Message on WhatsApp"
-            />
-          }
-        >
-          <MessageCircleIcon />
-          Message on WhatsApp
-        </DropdownMenuItem>
+        {order.phoneE164 && (
+          <DropdownMenuItem
+            render={
+              <a
+                href={messageUrl(order, details)}
+                target="_blank"
+                rel="noreferrer"
+                aria-label="Message on WhatsApp"
+              />
+            }
+          >
+            <MessageCircleIcon />
+            Message on WhatsApp
+          </DropdownMenuItem>
+        )}
         <DropdownMenuItem onClick={() => open({ type: 'edit', order })}>
           <PencilIcon />
           Edit
