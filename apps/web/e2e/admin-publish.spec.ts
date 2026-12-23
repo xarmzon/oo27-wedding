@@ -24,7 +24,14 @@ test('an edited question waits to be published, then goes live', async ({ page, 
   await expect(page.getByRole('heading', { level: 2, name: /changes? to publish/ })).toBeVisible();
   await expect(change).toContainText('Edited');
 
+  const confirm = page.getByRole('alertdialog', { name: /^Publish \d+ changes?\?$/ });
   await page.getByRole('button', { name: 'Publish now' }).click();
+  await confirm.getByRole('button', { name: 'Not yet' }).click();
+  await expect(confirm).toBeHidden();
+  await expect(change).toContainText('Edited');
+
+  await page.getByRole('button', { name: 'Publish now' }).click();
+  await confirm.getByRole('button', { name: 'Publish' }).click();
   await expect(change).toBeHidden();
   const history = page.locator('section').filter({ hasText: 'Past publishes' }).last();
   await expect(history.getByRole('listitem').first()).toContainText('Live');

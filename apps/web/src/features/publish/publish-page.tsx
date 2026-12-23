@@ -1,7 +1,7 @@
 import { changeAreas, settingNames } from '@oo27/core/publish';
 import { formatDayTime, toClock } from '@oo27/core/time';
 import { Badge } from '@oo27/ui/components/badge';
-import { Button, buttonVariants } from '@oo27/ui/components/button';
+import { buttonVariants } from '@oo27/ui/components/button';
 import { Skeleton } from '@oo27/ui/components/skeleton';
 import { useQuery } from '@tanstack/react-query';
 import {
@@ -12,7 +12,8 @@ import {
   TriangleAlertIcon,
   UnplugIcon,
 } from 'lucide-react';
-import { type PublishStatus, publishOptions, usePublish } from './queries.ts';
+import { PublishButton } from './publish-button.tsx';
+import { type PublishStatus, publishOptions } from './queries.ts';
 
 const builds =
   'https://dash.cloudflare.com/?to=/:account/workers/services/view/oo27-wedding/production/builds';
@@ -76,7 +77,6 @@ function describe({ changes, history, state, liveAt, isConnected }: PublishStatu
 }
 
 function Status({ status }: { status: PublishStatus }) {
-  const publish = usePublish();
   const { icon: Icon, title, text } = describe(status);
   const isBuilding = status.state === 'building';
   const canPublish =
@@ -96,9 +96,9 @@ function Status({ status }: { status: PublishStatus }) {
       </div>
       <div className="flex flex-wrap gap-3">
         {canPublish && (
-          <Button disabled={publish.isPending} onClick={() => publish.mutate()}>
-            {publish.isPending ? 'Starting…' : 'Publish now'}
-          </Button>
+          <PublishButton
+            what={status.changes.length > 0 ? changesText(status.changes.length) : 'the site again'}
+          />
         )}
         <a
           href="/"
