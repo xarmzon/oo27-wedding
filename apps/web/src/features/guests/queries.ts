@@ -3,6 +3,7 @@ import type { SignupSearch } from '@oo27/core/signups';
 import { keepPreviousData, queryOptions, useMutation, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { isRefused } from '@/features/admin/is-refused.ts';
+import { refreshQueries } from '@/lib/refresh.ts';
 import {
   findDuplicates,
   listSignups,
@@ -46,7 +47,7 @@ const failed = () => toast.error('That didn’t save. Check your connection and 
 
 export function useGuestMutations() {
   const queryClient = useQueryClient();
-  const refresh = () => queryClient.invalidateQueries({ queryKey: guestKeys.all });
+  const refresh = () => refreshQueries(queryClient, guestKeys.all);
 
   const restore = useMutation({
     mutationFn: (ids: string[]) => restoreSignups({ data: ids }),

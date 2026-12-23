@@ -3,6 +3,7 @@ import type { ModerationModes, ReviewKind, ReviewSearch } from '@oo27/core/moder
 import { queryOptions, useMutation, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { isRefused } from '@/features/admin/is-refused.ts';
+import { refreshQueries } from '@/lib/refresh.ts';
 import {
   addBannedTerm,
   countReviews,
@@ -80,7 +81,7 @@ function useSave<Data>(mutationFn: (data: Data) => Promise<unknown>, saved?: str
       if (saved) toast.success(saved);
     },
     onError: failed,
-    onSettled: () => queryClient.invalidateQueries({ queryKey: keys.all }),
+    onSettled: () => refreshQueries(queryClient, keys.all),
   });
 }
 
@@ -111,7 +112,7 @@ export function useSetStatus(kind: ReviewKind) {
         undo(() => putBack.mutate({ ids, status: from })),
       ),
     onError: failed,
-    onSettled: () => queryClient.invalidateQueries({ queryKey: keys.all }),
+    onSettled: () => refreshQueries(queryClient, keys.all),
   });
 }
 
@@ -140,7 +141,7 @@ export function useHideScore(game: Game) {
 export function useRuleMutations() {
   const queryClient = useQueryClient();
   const add = useSave((term: string) => addBannedTerm({ data: term }));
-  const refresh = () => queryClient.invalidateQueries({ queryKey: keys.all });
+  const refresh = () => refreshQueries(queryClient, keys.all);
   return {
     add,
     // The dialog closes at once, so the message belongs here and not in its own callback.

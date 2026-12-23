@@ -3,6 +3,7 @@ import type { OrderStatus } from '@oo27/core/enums';
 import { keepPreviousData, queryOptions, useMutation, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { isRefused } from '@/features/admin/is-refused.ts';
+import { refreshQueries } from '@/lib/refresh.ts';
 import {
   listOrders,
   listPackages,
@@ -65,7 +66,7 @@ function useSave<Data>(mutationFn: (data: Data) => Promise<unknown>, saved?: str
       if (saved) toast.success(saved);
     },
     onError: failed,
-    onSettled: () => queryClient.invalidateQueries({ queryKey: asoKeys.all }),
+    onSettled: () => refreshQueries(queryClient, asoKeys.all),
   });
 }
 
@@ -76,7 +77,7 @@ const undo = (onClick: () => void) => ({
 
 export function useOrderMutations() {
   const queryClient = useQueryClient();
-  const refresh = () => queryClient.invalidateQueries({ queryKey: asoKeys.all });
+  const refresh = () => refreshQueries(queryClient, asoKeys.all);
   const restore = useSave((id: string) => restoreOrder({ data: id }), 'Order brought back');
   const undoStatus = useSave(
     (data: { id: string; status: OrderStatus }) => setOrderStatus({ data }),
@@ -131,7 +132,7 @@ export function useOrderMutations() {
 
 export function usePackageMutations() {
   const queryClient = useQueryClient();
-  const refresh = () => queryClient.invalidateQueries({ queryKey: asoKeys.all });
+  const refresh = () => refreshQueries(queryClient, asoKeys.all);
   const restore = useSave((id: string) => restorePackage({ data: id }), 'Package brought back');
 
   return {
