@@ -96,6 +96,8 @@ targets stay the same.
 | Before the page's code has loaded, the countdown shows dashes | The page is built once and read for days, so numbers in it would be wrong. |
 | The number of people coming shows only above zero | “0 people are coming” is worse than nothing. |
 | `pnpm db:migrate:local` also makes the tables for `pnpm preview` | The built site uses the production database’s ID, simulated on this machine. It stays without content, because the pages carry theirs. |
+| The secret message is asked for on the fourth tap and shown on the seventh | It isn’t in the page’s source, so it can’t be found by looking there. The dialog’s code isn’t loaded for everyone else. |
+| The footer leaves out “Invitation to follow” | “Save the date” already says it, and changes when the invitations are out. |
 | `/api/live` can be reused for 30 seconds | A guest who moves between pages costs one database read, and nothing in it is that urgent. |
 
 ## Open questions for the couple

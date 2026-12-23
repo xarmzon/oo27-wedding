@@ -1,6 +1,7 @@
 import { siteUrl } from '@oo27/core/site';
 import { createFileRoute } from '@tanstack/react-router';
 import { Countdown } from '@/features/countdown/countdown.tsx';
+import { Footer } from '@/features/footer/footer.tsx';
 import { Hero } from '@/features/hero/hero.tsx';
 import { Marquee } from '@/features/hero/marquee.tsx';
 import { OurDay } from '@/features/save-the-date/our-day.tsx';
@@ -38,19 +39,27 @@ export const Route = createFileRoute('/_public/')({
 function Home() {
   const home = Route.useLoaderData();
   return (
-    <main>
-      <Hero {...home} />
-      <Marquee
-        words={[
-          `${home.bride.short} & ${home.groom.short}`,
-          home.day,
-          home.city.split(',')[0] ?? home.city,
-          home.hashtag,
-        ]}
+    <>
+      <main>
+        <Hero {...home} />
+        <Marquee
+          words={[
+            `${home.bride.short} & ${home.groom.short}`,
+            home.day,
+            home.city.split(',')[0] ?? home.city,
+            home.hashtag,
+          ]}
+        />
+        <OurDay day={home.day} />
+        <SaveTheDate {...home} />
+        <Countdown weddingAt={home.weddingAt} />
+      </main>
+      <Footer
+        bride={home.bride.short}
+        groom={home.groom.short}
+        day={home.day}
+        hashtag={home.hashtag}
       />
-      <OurDay day={home.day} />
-      <SaveTheDate {...home} />
-      <Countdown weddingAt={home.weddingAt} />
-    </main>
+    </>
   );
 }
