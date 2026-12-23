@@ -56,9 +56,10 @@ test('a venue can’t be shown before it has a name', async ({ page }) => {
 
 test('the link picture is cut to the shape WhatsApp uses', async ({ page }) => {
   const form = await edit(page, 'Sharing and search');
-  await form.getByLabel('Add link picture').setInputFiles('../../design/assets/couple-green.jpg');
   const picture = form.getByRole('region', { name: 'How it looks in WhatsApp' }).locator('img');
-  await expect(picture).toBeVisible({ timeout: 20_000 });
+  const before = (await picture.count()) ? await picture.getAttribute('src') : '';
+  await form.locator('input[type=file]').setInputFiles('../../design/assets/couple-green.jpg');
+  await expect(picture).not.toHaveAttribute('src', before ?? '', { timeout: 20_000 });
   await expect
     .poll(() =>
       picture.evaluate((image: HTMLImageElement) => [image.naturalWidth, image.naturalHeight]),
