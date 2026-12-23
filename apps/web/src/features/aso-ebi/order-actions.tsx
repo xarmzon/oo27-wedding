@@ -14,8 +14,11 @@ import { useQuery } from '@tanstack/react-query';
 import {
   BanIcon,
   BanknoteIcon,
+  CheckCheckIcon,
   EllipsisIcon,
+  type LucideIcon,
   MessageCircleIcon,
+  PackageCheckIcon,
   PencilIcon,
   Trash2Icon,
   Undo2Icon,
@@ -29,18 +32,19 @@ import {
 } from './queries.ts';
 
 type Props = { order: Order; open: OpenDialog };
-type Step = { status: OrderStatus; label: string };
+type Step = { status: OrderStatus; label: string; icon: LucideIcon };
 
 const next: Partial<Record<OrderStatus, Step>> = {
-  paid: { status: 'ready', label: 'Mark ready' },
-  ready: { status: 'collected', label: 'Mark collected' },
-  cancelled: { status: 'reserved', label: 'Reopen order' },
+  paid: { status: 'ready', label: 'Mark ready', icon: PackageCheckIcon },
+  ready: { status: 'collected', label: 'Mark collected', icon: CheckCheckIcon },
+  cancelled: { status: 'reserved', label: 'Reopen order', icon: Undo2Icon },
 };
 const back: Partial<Record<OrderStatus, Step>> = {
-  ready: { status: 'paid', label: 'Back to paid' },
-  collected: { status: 'ready', label: 'Back to ready' },
+  ready: { status: 'paid', label: 'Back to paid', icon: Undo2Icon },
+  collected: { status: 'ready', label: 'Back to ready', icon: Undo2Icon },
 };
 
+/** For the phone cards. The table has the same step in its menu. */
 export function NextStep({ order, open }: Props) {
   const { setStatus } = useOrderMutations();
   const step = next[order.status];
@@ -72,7 +76,29 @@ function messageUrl(order: Order, details: PaymentDetails | undefined) {
   return `${url}?text=${encodeURIComponent(text)}`;
 }
 
-export function OrderMenu({ order, open }: Props) {
+function NextStepItem({ order, open }: Props) {
+  const { setStatus } = useOrderMutations();
+  const step = next[order.status];
+  if (order.status !== 'reserved' && !step) return null;
+  return (
+    <>
+      {step ? (
+        <DropdownMenuItem onClick={() => setStatus.mutate({ order, status: step.status })}>
+          <step.icon />
+          {step.label}
+        </DropdownMenuItem>
+      ) : (
+        <DropdownMenuItem onClick={() => open({ type: 'pay', order })}>
+          <BanknoteIcon />
+          Record payment
+        </DropdownMenuItem>
+      )}
+      <DropdownMenuSeparator />
+    </>
+  );
+}
+
+export function OrderMenu({ order, open, withNextStep }: Props & { withNextStep?: boolean }) {
   const { setStatus } = useOrderMutations();
   const { data: details } = useQuery(paymentDetailsOptions());
   const step = back[order.status];
@@ -85,6 +111,7 @@ export function OrderMenu({ order, open }: Props) {
         <EllipsisIcon />
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-56">
+        {withNextStep && <NextStepItem order={order} open={open} />}
         {order.phoneE164 && (
           <DropdownMenuItem
             render={
@@ -112,7 +139,7 @@ export function OrderMenu({ order, open }: Props) {
         )}
         {step && (
           <DropdownMenuItem onClick={() => setStatus.mutate({ order, status: step.status })}>
-            <Undo2Icon />
+            <step.icon />
             {step.label}
           </DropdownMenuItem>
         )}
