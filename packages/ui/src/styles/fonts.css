@@ -57,6 +57,16 @@
   descent-override: 22.66%;
   line-gap-override: 0%;
 }
+/* The names are so large on wide screens that they need a closer match of their own. */
+@font-face {
+  font-family: "Inter Fallback Display";
+  font-weight: 600 900;
+  src: local("Arial Bold"), local("Liberation Sans Bold"), local("Arimo Bold");
+  size-adjust: 100.4%;
+  ascent-override: 96.49%;
+  descent-override: 24.02%;
+  line-gap-override: 0%;
+}
 @font-face {
   font-family: "Inter Fallback";
   font-weight: 600 900;

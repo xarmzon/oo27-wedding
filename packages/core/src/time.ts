@@ -7,11 +7,16 @@ const isoDay = lagos({ year: 'numeric', month: '2-digit', day: '2-digit' });
 
 const longDay = lagos({ weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
 
+const dayMonth = lagos({ day: 'numeric', month: 'long', year: 'numeric' });
+
 /** `Saturday, 26 June 2027`, whichever comma the browser or server prefers. */
 export function formatLongDay(iso: string): string {
   const [weekday, ...rest] = longDay.format(new Date(iso)).replace(',', '').split(' ');
   return `${weekday}, ${rest.join(' ')}`;
 }
+
+/** `26 June 2027` */
+export const formatWeddingDay = (iso: string) => dayMonth.format(new Date(iso));
 
 export const formatDay = (iso: string) => day.format(new Date(iso));
 
