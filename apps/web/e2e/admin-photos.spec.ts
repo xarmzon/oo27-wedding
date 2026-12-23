@@ -3,8 +3,8 @@ import { expect, type Page, test } from '@playwright/test';
 const photo = '../../design/assets/couple-green.jpg';
 
 // Desktop and phone share the content and run at the same time, so each uses its own photo, and
-// removes it afterwards.
-const slotFor = (isMobile: boolean) => (isMobile ? 'Straight A’s' : 'Friends first');
+// removes it afterwards. The phone's is a memory that is still locked, which guests can't see yet.
+const slotFor = (isMobile: boolean) => (isMobile ? 'Study days' : 'Friends first');
 
 const slot = (page: Page, name: string) => page.locator('main').getByRole('button', { name });
 
@@ -27,7 +27,7 @@ test('a photo can be added, seen in its section, and removed', async ({ page, is
   await expect(add).toBeHidden();
   await expect(slot(page, `${name} Added`)).toBeVisible();
 
-  await page.goto('/admin/content/story');
+  await page.goto(`/admin/content/${isMobile ? 'memories' : 'story'}`);
   const image = page.locator('main li').filter({ hasText: name }).getByRole('img');
   await expect(image).toHaveAccessibleName('Sayo and Kayode in green', { timeout: 20_000 });
   await image.scrollIntoViewIfNeeded();
