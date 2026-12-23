@@ -2,6 +2,7 @@
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 @import "./fonts.css";
+@import "./motion.css";
 
 @custom-variant dark (&:is(.dark *));
 @source "../../../apps/**/*.{ts,tsx}";
@@ -50,11 +51,15 @@
   --font-sans:
     -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter Variable", "Inter Fallback Android",
     "Inter Fallback", system-ui, sans-serif;
+  --font-display:
+    -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter Variable", "Inter Fallback Display",
+    system-ui, sans-serif;
 
   --color-plum: #4a1a33;
   --color-plum-2: #8a3d63;
   --color-onion: #d9a3be;
   --color-onion-50: #f3e3ea;
+  --color-petal: #f0c9da;
   --color-blush: #f8eee9;
   --color-champagne: #d8be93;
   --color-ivory: #fffbf5;
@@ -139,4 +144,9 @@
   body {
     @apply bg-background text-foreground;
   }
+}
+
+/* The painted flowers are cut straight where they were meant to meet the edge of the page. */
+@utility fade-top {
+  mask-image: linear-gradient(to bottom, transparent, black 30%);
 }

@@ -2,6 +2,8 @@ import { gzipSync } from 'node:zlib';
 import { expect, test } from '@playwright/test';
 
 const JS_BUDGET_BYTES = 150_000;
+/** Phones show the full names, and wider screens the short ones. */
+const names = /^(Oluwasayofunmi & Oluwakayode|Sayo & Kayode\.)$/;
 
 test('the home page is prerendered and hydrates without errors', async ({ page, request }) => {
   const html = await (await request.get('/')).text();
@@ -14,7 +16,7 @@ test('the home page is prerendered and hydrates without errors', async ({ page, 
   page.on('pageerror', (error) => problems.push(error.message));
 
   await page.goto('/', { waitUntil: 'networkidle' });
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Oluwasayofunmi & Oluwakayode');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveAccessibleName(names);
   // Start removes its bootstrap global once hydration has finished.
   await page.waitForFunction(() => !('$_TSR' in window));
   expect(problems).toEqual([]);
@@ -46,7 +48,7 @@ test('an unknown page is a 404', async ({ page }) => {
   expect(response?.status()).toBe(404);
   await expect(page.getByRole('heading', { name: 'We can’t find that page' })).toBeVisible();
   await page.getByRole('link', { name: 'Back to our save the date' }).click();
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Oluwasayofunmi & Oluwakayode');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveAccessibleName(names);
 });
 
 test('a page that fails says what to do, and loads again', async ({ page }) => {
@@ -62,7 +64,7 @@ test('a page that fails says what to do, and loads again', async ({ page }) => {
   await expect(page.getByText('Something went wrong!')).toHaveCount(0);
 
   await page.getByRole('button', { name: 'Try again' }).click();
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Oluwasayofunmi & Oluwakayode');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveAccessibleName(names);
 });
 
 test('no public page has horizontal scroll at 320 px', async ({ page }) => {

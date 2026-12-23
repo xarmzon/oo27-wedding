@@ -1,4 +1,4 @@
-import { photoUrl } from '@oo27/core/photos';
+import { photoUrl } from '@oo27/core/photo-url';
 import type { SettingsForms, SettingsGroup } from '@oo27/core/settings';
 import { formatDay } from '@oo27/core/time';
 import { Button, buttonVariants } from '@oo27/ui/components/button';

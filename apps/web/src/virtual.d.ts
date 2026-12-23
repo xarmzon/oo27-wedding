@@ -1,3 +1,13 @@
+declare module '*&as=picture' {
+  import type { PictureSource } from './features/site/picture.tsx';
+
+  /** Made from the original by vite-imagetools while building. */
+  const picture: PictureSource;
+
+  // biome-ignore lint/style/noDefaultExport: vite-imagetools exports it this way
+  export default picture;
+}
+
 declare module 'virtual:site-content' {
   import type { Snapshot } from './server/services/snapshot.ts';
 

@@ -77,6 +77,18 @@ targets stay the same.
 | Device hashes of votes and scores stay | They come from a random ID, not from the person, and stop a second vote. |
 | The export has every table but no photos | The photos can be too big for one download. An export is recorded in Activity, because it holds every phone number. |
 
+## Phase 2: design system and public shell
+
+| Decision | Why |
+|---|---|
+| `vite-imagetools` makes the AVIF and WebP copies from `design/assets` while building | There is one original of each picture and no hand-made copies. The build stops if a picture is over 200 KB. |
+| The hero shows the photo from Content → Photos, and the green couple photo until there is one | One photo serves both shapes: an arch on phones and 16:9 on wider screens. |
+| Phones show the full names as the heading, wider screens “Sayo & Kayode.” | The approved design has both. |
+| The date and city are in the hero on phones too | Guests see when and where before they scroll. |
+| The countdown has its own section on every screen, not a second one in the desktop hero | `DESIGN.md` lists it once, and one page needs only one. |
+| `pnpm preview` compresses files like Cloudflare does | Lighthouse then measures what guests get: 20 KB of CSS, not 128 KB. The limits stay the same. |
+| The music button waits until there is a song | A button that does nothing is worse than none. |
+
 ## Open questions for the couple
 
 Question 5 is answered above. The rest of the list is at the end of [PLAN.md](PLAN.md).

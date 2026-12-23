@@ -1,5 +1,7 @@
 import { siteUrl } from '@oo27/core/site';
 import { createFileRoute } from '@tanstack/react-router';
+import { Hero } from '@/features/hero/hero.tsx';
+import { Marquee } from '@/features/hero/marquee.tsx';
 import { getHome } from '@/server/home.ts';
 
 export const Route = createFileRoute('/_public/')({
@@ -31,19 +33,18 @@ export const Route = createFileRoute('/_public/')({
 });
 
 function Home() {
-  const { names, day, isoDay, city, hashtag } = Route.useLoaderData();
+  const home = Route.useLoaderData();
   return (
-    <main className="grid min-h-svh place-content-center gap-3 p-6 text-center">
-      <p className="font-semibold text-[13px] text-plum-2 uppercase tracking-[0.2em]">
-        Save the date for the wedding of
-      </p>
-      <h1 className="text-balance font-bold text-3xl text-primary leading-[1.1] tracking-[-0.03em] md:text-5xl">
-        {names}
-      </h1>
-      <p className="text-lg">
-        <time dateTime={isoDay}>{day}</time> · {city}
-      </p>
-      <p className="text-muted-foreground">{hashtag}</p>
+    <main>
+      <Hero {...home} />
+      <Marquee
+        words={[
+          `${home.bride.short} & ${home.groom.short}`,
+          home.day,
+          home.city.split(',')[0] ?? home.city,
+          home.hashtag,
+        ]}
+      />
     </main>
   );
 }
