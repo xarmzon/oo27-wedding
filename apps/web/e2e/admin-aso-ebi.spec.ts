@@ -18,6 +18,14 @@ async function choose(page: Page, name: string, item: string) {
   await page.getByRole('menuitem', { name: item }).click();
 }
 
+/** The card on a phone has a button for the next step. The table has it in the menu. */
+async function takeStep(page: Page, name: string, step: string, isMobile: boolean) {
+  if (isMobile) await row(page, name).getByRole('button', { name: step }).click();
+  else await choose(page, name, step);
+}
+
+const badge = (page: Page, name: string) => row(page, name).locator('[data-slot="badge"]');
+
 test('orders can be filtered by status and package, then cleared', async ({ page }) => {
   await openOrders(page);
   await page.getByRole('button', { name: /^Collected/ }).click();
@@ -45,7 +53,7 @@ test('a mistake can be corrected, and payments add up until the order is paid', 
   await expect(row(page, name)).toContainText('Reserved');
 
   const drawer = page.getByRole('dialog', { name: 'Record payment' });
-  const openPayment = () => row(page, name).getByRole('button', { name: 'Record payment' }).click();
+  const openPayment = () => takeStep(page, name, 'Record payment', isMobile);
   const save = () => drawer.getByRole('button', { name: 'Record payment' }).click();
 
   await openPayment();
@@ -63,13 +71,13 @@ test('a mistake can be corrected, and payments add up until the order is paid', 
   await openPayment();
   await expect(drawer.getByText('This pays the order in full')).toBeVisible();
   await save();
-  await expect(row(page, name).getByRole('button', { name: 'Mark ready' })).toBeVisible();
+  await expect(badge(page, name)).toHaveText('Paid');
 });
 
 test('a number can be edited in the middle', async ({ page, isMobile }) => {
   const name = orderFor(isMobile, 'Tolu Adeyemi', 'Wisdom Balogun');
   await openOrders(page, name);
-  await row(page, name).getByRole('button', { name: 'Record payment' }).click();
+  await takeStep(page, name, 'Record payment', isMobile);
   const amount = page.getByRole('dialog', { name: 'Record payment' }).getByLabel('Amount');
   await amount.fill('45000');
   await amount.evaluate((input: HTMLInputElement) => input.setSelectionRange(1, 1));
@@ -80,10 +88,10 @@ test('a number can be edited in the middle', async ({ page, isMobile }) => {
 test('an order moves to the next step, and Undo puts it back', async ({ page, isMobile }) => {
   const name = orderFor(isMobile, 'Bisi Ojo', 'Kemi Lawal');
   await openOrders(page, name);
-  await row(page, name).getByRole('button', { name: 'Mark ready' }).click();
-  await expect(row(page, name).getByRole('button', { name: 'Mark collected' })).toBeVisible();
+  await takeStep(page, name, 'Mark ready', isMobile);
+  await expect(badge(page, name)).toHaveText('Ready');
   await page.getByRole('button', { name: 'Undo' }).click();
-  await expect(row(page, name).getByRole('button', { name: 'Mark ready' })).toBeVisible();
+  await expect(badge(page, name)).toHaveText('Paid');
 });
 
 test('an order can be cancelled and reopened', async ({ page, isMobile }) => {
@@ -92,7 +100,7 @@ test('an order can be cancelled and reopened', async ({ page, isMobile }) => {
   await choose(page, name, 'Cancel order');
   await page.getByRole('alertdialog').getByRole('button', { name: 'Cancel order' }).click();
   await expect(row(page, name)).toContainText('Cancelled');
-  await row(page, name).getByRole('button', { name: 'Reopen order' }).click();
+  await takeStep(page, name, 'Reopen order', isMobile);
   await expect(row(page, name)).toContainText('Reserved');
 });
 

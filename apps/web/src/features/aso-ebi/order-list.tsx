@@ -68,9 +68,8 @@ const createColumns = (open: OpenDialog) =>
       id: 'actions',
       header: () => <span className="sr-only">Actions</span>,
       cell: ({ row }) => (
-        <div className="flex justify-end gap-1">
-          <NextStep order={row.original} open={open} />
-          <OrderMenu order={row.original} open={open} />
+        <div className="flex justify-end">
+          <OrderMenu order={row.original} open={open} withNextStep />
         </div>
       ),
     }),
