@@ -1,6 +1,7 @@
 import { useQueryErrorResetBoundary } from '@tanstack/react-query';
 import { type ErrorComponentProps, useRouter } from '@tanstack/react-router';
-import { ErrorFrame, mainAction, otherAction } from '../errors/error-frame.tsx';
+import { ErrorFrame } from '../errors/error-frame.tsx';
+import { mainAction, otherAction } from '../site/action.ts';
 import { isRefused } from './is-refused.ts';
 
 export function AdminError({ error }: ErrorComponentProps) {

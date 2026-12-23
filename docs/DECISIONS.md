@@ -88,6 +88,11 @@ targets stay the same.
 | The countdown has its own section on every screen, not a second one in the desktop hero | `DESIGN.md` lists it once, and one page needs only one. |
 | `pnpm preview` compresses files like Cloudflare does | Lighthouse then measures what guests get: 20 KB of CSS, not 128 KB. The limits stay the same. |
 | The music button waits until there is a song | A button that does nothing is worse than none. |
+| Flowers and petals are behind the photo in the hero, except at its bottom corners | On a real phone they covered a face. Any photo can be uploaded, so nothing may lie over it. |
+| A tile opens with one tap as well as by rubbing | Keyboards and screen readers can't rub, and many guests will just tap. |
+| The calendar entry is for the whole day | The time isn't final. A wrong hour in a guest's calendar is worse than none. |
+| “Use Google Calendar instead” is under “Add to calendar” | Android phones often only download the calendar file, and guests may not know how to open it. |
+| “Formal invitation to follow” always shows for now | The `live` endpoint will say when the invitation is out. |
 
 ## Open questions for the couple
 

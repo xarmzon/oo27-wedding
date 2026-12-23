@@ -1,12 +1,15 @@
+import { googleCalendarUrl } from '@oo27/core/calendar';
 import { photoUrl } from '@oo27/core/photo-url';
 import { siteUrl } from '@oo27/core/site';
 import { formatLongDay, formatWeddingDay, toIsoDay } from '@oo27/core/time';
 import { createServerFn } from '@tanstack/react-start';
+import { weddingEvent } from './calendar.ts';
 import { siteContent } from './content.ts';
 
 /** Only what the page shows. Whatever this returns can be read by every guest. */
 export const getHome = createServerFn().handler(async () => {
-  const { bride, groom, weddingAt, city, hashtag, hero, sharing } = (await siteContent()).settings;
+  const { settings } = await siteContent();
+  const { bride, groom, weddingAt, city, hashtag, hero, sharing } = settings;
   const { title, description, photo } = sharing;
   return {
     bride: { full: bride.full, short: bride.short },
@@ -16,6 +19,7 @@ export const getHome = createServerFn().handler(async () => {
     isoDay: toIsoDay(new Date(weddingAt)),
     city,
     hashtag,
+    googleUrl: googleCalendarUrl(weddingEvent(settings)),
     photo: hero?.key ? hero : null,
     title,
     description,

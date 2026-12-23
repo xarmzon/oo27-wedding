@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as PublicRouteRouteImport } from './routes/_public/route'
 import { Route as AdminRouteRouteImport } from './routes/admin/route'
+import { Route as SaveTheDateDoticsRouteImport } from './routes/save-the-date[.]ics'
 import { Route as PublicIndexRouteImport } from './routes/_public/index'
 import { Route as AdminIndexRouteImport } from './routes/admin/index'
 import { Route as AdminActivityRouteImport } from './routes/admin/activity'
@@ -34,6 +35,11 @@ const PublicRouteRoute = PublicRouteRouteImport.update({
 const AdminRouteRoute = AdminRouteRouteImport.update({
   id: '/admin',
   path: '/admin',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SaveTheDateDoticsRoute = SaveTheDateDoticsRouteImport.update({
+  id: '/save-the-date.ics',
+  path: '/save-the-date.ics',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PublicIndexRoute = PublicIndexRouteImport.update({
@@ -115,6 +121,7 @@ const ApiContentSnapshotRoute = ApiContentSnapshotRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof PublicIndexRoute
   '/admin': typeof AdminRouteRouteWithChildren
+  '/save-the-date.ics': typeof SaveTheDateDoticsRoute
   '/admin/activity': typeof AdminActivityRoute
   '/admin/aso-ebi': typeof AdminAsoEbiRoute
   '/admin/games': typeof AdminGamesRoute
@@ -131,6 +138,7 @@ export interface FileRoutesByFullPath {
   '/admin/content/': typeof AdminContentIndexRoute
 }
 export interface FileRoutesByTo {
+  '/save-the-date.ics': typeof SaveTheDateDoticsRoute
   '/admin/activity': typeof AdminActivityRoute
   '/admin/aso-ebi': typeof AdminAsoEbiRoute
   '/admin/games': typeof AdminGamesRoute
@@ -151,6 +159,7 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/_public': typeof PublicRouteRouteWithChildren
   '/admin': typeof AdminRouteRouteWithChildren
+  '/save-the-date.ics': typeof SaveTheDateDoticsRoute
   '/admin/activity': typeof AdminActivityRoute
   '/admin/aso-ebi': typeof AdminAsoEbiRoute
   '/admin/games': typeof AdminGamesRoute
@@ -172,6 +181,7 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/admin'
+    | '/save-the-date.ics'
     | '/admin/activity'
     | '/admin/aso-ebi'
     | '/admin/games'
@@ -188,6 +198,7 @@ export interface FileRouteTypes {
     | '/admin/content/'
   fileRoutesByTo: FileRoutesByTo
   to:
+    | '/save-the-date.ics'
     | '/admin/activity'
     | '/admin/aso-ebi'
     | '/admin/games'
@@ -207,6 +218,7 @@ export interface FileRouteTypes {
     | '__root__'
     | '/_public'
     | '/admin'
+    | '/save-the-date.ics'
     | '/admin/activity'
     | '/admin/aso-ebi'
     | '/admin/games'
@@ -227,6 +239,7 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   PublicRouteRoute: typeof PublicRouteRouteWithChildren
   AdminRouteRoute: typeof AdminRouteRouteWithChildren
+  SaveTheDateDoticsRoute: typeof SaveTheDateDoticsRoute
   ApiHealthRoute: typeof ApiHealthRoute
   MediaSplatRoute: typeof MediaSplatRoute
   ApiContentSnapshotRoute: typeof ApiContentSnapshotRoute
@@ -246,6 +259,13 @@ declare module '@tanstack/react-router' {
       path: '/admin'
       fullPath: '/admin'
       preLoaderRoute: typeof AdminRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/save-the-date.ics': {
+      id: '/save-the-date.ics'
+      path: '/save-the-date.ics'
+      fullPath: '/save-the-date.ics'
+      preLoaderRoute: typeof SaveTheDateDoticsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_public/': {
@@ -403,6 +423,7 @@ const AdminRouteRouteWithChildren = AdminRouteRoute._addFileChildren(
 const rootRouteChildren: RootRouteChildren = {
   PublicRouteRoute: PublicRouteRouteWithChildren,
   AdminRouteRoute: AdminRouteRouteWithChildren,
+  SaveTheDateDoticsRoute: SaveTheDateDoticsRoute,
   ApiHealthRoute: ApiHealthRoute,
   MediaSplatRoute: MediaSplatRoute,
   ApiContentSnapshotRoute: ApiContentSnapshotRoute,

@@ -8,6 +8,12 @@ declare module '*&as=picture' {
   export default picture;
 }
 
+declare module '*&quality=70' {
+  const url: string;
+  // biome-ignore lint/style/noDefaultExport: vite-imagetools exports it this way
+  export default url;
+}
+
 declare module 'virtual:site-content' {
   import type { Snapshot } from './server/services/snapshot.ts';
 

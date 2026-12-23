@@ -2,6 +2,8 @@ import { siteUrl } from '@oo27/core/site';
 import { createFileRoute } from '@tanstack/react-router';
 import { Hero } from '@/features/hero/hero.tsx';
 import { Marquee } from '@/features/hero/marquee.tsx';
+import { OurDay } from '@/features/save-the-date/our-day.tsx';
+import { SaveTheDate } from '@/features/save-the-date/save-the-date.tsx';
 import { getHome } from '@/server/home.ts';
 
 export const Route = createFileRoute('/_public/')({
@@ -45,6 +47,8 @@ function Home() {
           home.hashtag,
         ]}
       />
+      <OurDay day={home.day} />
+      <SaveTheDate {...home} />
     </main>
   );
 }

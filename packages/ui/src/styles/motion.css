@@ -8,6 +8,40 @@
   --animate-petal: petal 14s linear infinite;
   --animate-marquee: marquee 40s linear infinite;
 
+  --animate-nudge: nudge 3.5s ease-in-out infinite;
+  --animate-heartbeat: heartbeat 1.6s ease-in-out infinite;
+  --animate-burst: burst 1.2s cubic-bezier(0.15, 0.7, 0.3, 1) forwards;
+
+  @keyframes nudge {
+    0%,
+    82%,
+    100% {
+      rotate: 0deg;
+    }
+    86% {
+      rotate: -4deg;
+    }
+    90% {
+      rotate: 4deg;
+    }
+    94% {
+      rotate: -2deg;
+    }
+  }
+  @keyframes heartbeat {
+    50% {
+      scale: 1.15;
+    }
+  }
+  @keyframes burst {
+    from {
+      transform: scale(0.4);
+    }
+    to {
+      transform: translate(var(--dx), var(--dy)) rotate(var(--turn));
+      opacity: 0;
+    }
+  }
   @keyframes rise-in {
     from {
       opacity: 0;
@@ -62,6 +96,34 @@
 @keyframes drift {
   to {
     translate: 0 90px;
+  }
+}
+
+@keyframes shine {
+  0%,
+  70% {
+    translate: -150% 0;
+  }
+  100% {
+    translate: 400% 0;
+  }
+}
+
+/* A light that sweeps over the main buttons. */
+@utility shine {
+  position: relative;
+  overflow: hidden;
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 40%;
+    background: linear-gradient(100deg, transparent, rgb(255 255 255 / 0.55), transparent);
+    translate: -150% 0;
+    pointer-events: none;
+    @media (prefers-reduced-motion: no-preference) {
+      animation: shine 4.5s ease-in-out infinite;
+    }
   }
 }
 
