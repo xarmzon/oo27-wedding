@@ -1,5 +1,6 @@
 import { siteUrl } from '@oo27/core/site';
 import { createFileRoute } from '@tanstack/react-router';
+import { Countdown } from '@/features/countdown/countdown.tsx';
 import { Hero } from '@/features/hero/hero.tsx';
 import { Marquee } from '@/features/hero/marquee.tsx';
 import { OurDay } from '@/features/save-the-date/our-day.tsx';
@@ -49,6 +50,7 @@ function Home() {
       />
       <OurDay day={home.day} />
       <SaveTheDate {...home} />
+      <Countdown weddingAt={home.weddingAt} />
     </main>
   );
 }

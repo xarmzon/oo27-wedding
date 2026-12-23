@@ -9,6 +9,7 @@
   --animate-marquee: marquee 40s linear infinite;
 
   --animate-nudge: nudge 3.5s ease-in-out infinite;
+  --animate-tick: tick 1s ease-out infinite;
   --animate-heartbeat: heartbeat 1.6s ease-in-out infinite;
   --animate-burst: burst 1.2s cubic-bezier(0.15, 0.7, 0.3, 1) forwards;
 
@@ -26,6 +27,14 @@
     }
     94% {
       rotate: -2deg;
+    }
+  }
+  @keyframes tick {
+    12% {
+      scale: 1.06;
+    }
+    30% {
+      scale: 1;
     }
   }
   @keyframes heartbeat {

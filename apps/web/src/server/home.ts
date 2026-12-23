@@ -16,6 +16,7 @@ export const getHome = createServerFn().handler(async () => {
     groom: { full: groom.full, short: groom.short },
     longDay: formatLongDay(weddingAt),
     day: formatWeddingDay(weddingAt),
+    weddingAt,
     isoDay: toIsoDay(new Date(weddingAt)),
     city,
     hashtag,

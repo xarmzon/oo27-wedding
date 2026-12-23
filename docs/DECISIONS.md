@@ -92,7 +92,11 @@ targets stay the same.
 | A tile opens with one tap as well as by rubbing | Keyboards and screen readers can't rub, and many guests will just tap. |
 | The calendar entry is for the whole day | The time isn't final. A wrong hour in a guest's calendar is worse than none. |
 | “Use Google Calendar instead” is under “Add to calendar” | Android phones often only download the calendar file, and guests may not know how to open it. |
-| “Formal invitation to follow” always shows for now | The `live` endpoint will say when the invitation is out. |
+| “Formal invitation to follow” becomes “Our invitations are out” when they are marked as sent in Settings | No publish is needed. The `/invite` PR turns it into a link. |
+| Before the page's code has loaded, the countdown shows dashes | The page is built once and read for days, so numbers in it would be wrong. |
+| The number of people coming shows only above zero | “0 people are coming” is worse than nothing. |
+| `pnpm db:migrate:local` also makes the tables for `pnpm preview` | The built site uses the production database’s ID, simulated on this machine. It stays without content, because the pages carry theirs. |
+| `/api/live` can be reused for 30 seconds | A guest who moves between pages costs one database read, and nothing in it is that urgent. |
 
 ## Open questions for the couple
 
