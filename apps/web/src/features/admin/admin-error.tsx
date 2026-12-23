@@ -1,7 +1,6 @@
-import { Button, buttonVariants } from '@oo27/ui/components/button';
 import { useQueryErrorResetBoundary } from '@tanstack/react-query';
 import { type ErrorComponentProps, useRouter } from '@tanstack/react-router';
-import type { ReactNode } from 'react';
+import { ErrorFrame, mainAction, otherAction } from '../errors/error-frame.tsx';
 import { isRefused } from './is-refused.ts';
 
 export function AdminError({ error }: ErrorComponentProps) {
@@ -10,21 +9,19 @@ export function AdminError({ error }: ErrorComponentProps) {
 
   if (isRefused(error)) {
     return (
-      <Message title="You can’t open the admin">
-        <p className="max-w-md text-balance text-muted-foreground">
-          It’s only for the couple and their planner. If that’s you, sign in again. To use another
-          email address, sign out first.
-        </p>
+      <ErrorFrame
+        eyebrow="Private"
+        title="You can’t open the admin"
+        text="It’s only for the couple and their planner. If that’s you, sign in again. To use another email address, sign out first."
+      >
         {/* Cloudflare handles both, so they need a full page load. */}
-        <div className="flex justify-center gap-3">
-          <a href="/admin" className={buttonVariants()}>
-            Sign in
-          </a>
-          <a href="/cdn-cgi/access/logout" className={buttonVariants({ variant: 'outline' })}>
-            Sign out
-          </a>
-        </div>
-      </Message>
+        <a href="/admin" className={mainAction}>
+          Sign in
+        </a>
+        <a href="/cdn-cgi/access/logout" className={otherAction}>
+          Sign out
+        </a>
+      </ErrorFrame>
     );
   }
 
@@ -33,22 +30,18 @@ export function AdminError({ error }: ErrorComponentProps) {
     router.invalidate();
   };
   return (
-    <Message title="The admin didn’t load">
-      <p className="max-w-md text-balance text-muted-foreground">
-        Check your connection, then try again. Nothing you saved is lost.
-      </p>
-      <Button className="mx-auto" onClick={retry}>
+    <ErrorFrame
+      eyebrow="Sorry about that"
+      title="The admin didn’t load"
+      text="Check your connection, then try again. Nothing you saved is lost."
+      error={error}
+    >
+      <button type="button" onClick={retry} className={mainAction}>
         Try again
-      </Button>
-    </Message>
-  );
-}
-
-function Message({ title, children }: { title: string; children: ReactNode }) {
-  return (
-    <main className="grid min-h-svh place-content-center gap-4 p-6 text-center">
-      <h1 className="font-bold text-3xl tracking-tight">{title}</h1>
-      {children}
-    </main>
+      </button>
+      <a href="/admin" className={otherAction}>
+        Go to the dashboard
+      </a>
+    </ErrorFrame>
   );
 }

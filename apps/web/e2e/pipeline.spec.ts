@@ -45,15 +45,35 @@ test('an unknown page is a 404', async ({ page }) => {
   const response = await page.goto('/no-such-page');
   expect(response?.status()).toBe(404);
   await expect(page.getByRole('heading', { name: 'We can’t find that page' })).toBeVisible();
+  await page.getByRole('link', { name: 'Back to our save the date' }).click();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Oluwasayofunmi & Oluwakayode');
 });
 
-test('the home page has no horizontal scroll at 320 px', async ({ page }) => {
+test('a page that fails says what to do, and loads again', async ({ page }) => {
+  await page.goto('/no-such-page');
+  await page.waitForFunction(() => !('$_TSR' in window));
+  await page.route(/_serverFn/, (route) => route.abort());
+  // Moving inside the app asks the server for data, unlike a full page load.
+  await page.evaluate(() => {
+    history.pushState({}, '', '/');
+    dispatchEvent(new PopStateEvent('popstate'));
+  });
+  await expect(page.getByRole('heading', { name: 'This page didn’t load' })).toBeVisible();
+  await expect(page.getByText('Something went wrong!')).toHaveCount(0);
+
+  await page.getByRole('button', { name: 'Try again' }).click();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Oluwasayofunmi & Oluwakayode');
+});
+
+test('no public page has horizontal scroll at 320 px', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 640 });
-  await page.goto('/');
-  const overflow = await page.evaluate(
-    () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
-  );
-  expect(overflow).toBe(0);
+  for (const path of ['/', '/no-such-page']) {
+    await page.goto(path);
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    );
+    expect(overflow, path).toBe(0);
+  }
 });
 
 test('the home page stays inside the JavaScript budget', async ({ request }) => {

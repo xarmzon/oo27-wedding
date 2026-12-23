@@ -1,7 +1,8 @@
 import appCss from '@oo27/ui/globals.css?url';
 import type { QueryClient } from '@tanstack/react-query';
-import { createRootRouteWithContext, HeadContent, Link, Scripts } from '@tanstack/react-router';
+import { createRootRouteWithContext, HeadContent, Scripts } from '@tanstack/react-router';
 import { lazy, type ReactNode, Suspense } from 'react';
+import { ErrorPage, NotFound } from '@/features/errors/error-page.tsx';
 
 const QueryDevtools = import.meta.env.DEV
   ? lazy(async () => {
@@ -15,6 +16,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: 'utf-8' },
       { name: 'viewport', content: 'width=device-width, initial-scale=1' },
+      { title: 'Sayo & Kayode' },
       { name: 'theme-color', content: '#4A1A33' },
     ],
     links: [
@@ -22,6 +24,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { rel: 'icon', href: '/favicon.svg', type: 'image/svg+xml' },
     ],
   }),
+  errorComponent: ErrorPage,
   notFoundComponent: NotFound,
   shellComponent: RootDocument,
 });
@@ -44,16 +47,5 @@ function RootDocument({ children }: { children: ReactNode }) {
         <Scripts />
       </body>
     </html>
-  );
-}
-
-function NotFound() {
-  return (
-    <main className="grid min-h-svh place-content-center gap-4 p-6 text-center">
-      <h1 className="font-bold text-3xl tracking-tight">We can’t find that page</h1>
-      <Link to="/" className="inline-flex min-h-11 items-center justify-center underline">
-        Back to our save the date
-      </Link>
-    </main>
   );
 }
