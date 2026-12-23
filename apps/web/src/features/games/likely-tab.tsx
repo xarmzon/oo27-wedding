@@ -69,7 +69,7 @@ export function LikelyTab({ rows }: { rows: Item<'likely'>[] }) {
       >
         {({ id, question }) => (
           <>
-            <h3 className="font-semibold">{question}</h3>
+            <h2 className="font-semibold">{question}</h2>
             {votes && <Split votes={votesFor(id)} />}
           </>
         )}

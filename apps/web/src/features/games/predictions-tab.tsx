@@ -57,7 +57,7 @@ export function PredictionsTab({ content }: { content: Content }) {
       >
         {(row) => (
           <>
-            <h3 className="font-semibold">{row.question}</h3>
+            <h2 className="font-semibold">{row.question}</h2>
             <Guesses row={row} votes={votesFor(row.id)} />
             <div className="flex flex-wrap items-end gap-3 pt-2">
               <Answer row={row} />

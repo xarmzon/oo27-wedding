@@ -21,23 +21,23 @@ export function AdminSidebar({ current }: { current: NavItem }) {
 
   return (
     <Sidebar collapsible="icon">
-      <SidebarHeader className="h-16 justify-center border-b px-4 group-data-[collapsible=icon]:px-1">
-        <Link
-          to="/admin"
-          onClick={() => setOpenMobile(false)}
-          className="flex min-h-11 w-fit items-center rounded-md"
-        >
-          <img
-            src={logo}
-            alt="O & O 2027, go to the dashboard"
-            width={50}
-            height={32}
-            className="h-8 w-auto max-w-full object-contain"
-          />
-        </Link>
-      </SidebarHeader>
-      <SidebarContent>
-        <nav aria-label="Admin sections">
+      <nav aria-label="Admin sections" className="flex min-h-0 flex-1 flex-col">
+        <SidebarHeader className="h-16 justify-center border-b px-4 group-data-[collapsible=icon]:px-1">
+          <Link
+            to="/admin"
+            onClick={() => setOpenMobile(false)}
+            className="flex min-h-11 w-fit items-center rounded-md"
+          >
+            <img
+              src={logo}
+              alt="O & O 2027, go to the dashboard"
+              width={50}
+              height={32}
+              className="h-8 w-auto max-w-full object-contain"
+            />
+          </Link>
+        </SidebarHeader>
+        <SidebarContent>
           {navGroups.map((group) => (
             <SidebarGroup key={group.label}>
               <SidebarGroupLabel>{group.label}</SidebarGroupLabel>
@@ -66,22 +66,22 @@ export function AdminSidebar({ current }: { current: NavItem }) {
               </SidebarGroupContent>
             </SidebarGroup>
           ))}
-        </nav>
-      </SidebarContent>
-      <SidebarFooter className="border-t">
-        <SidebarMenu>
-          <SidebarMenuItem>
-            <SidebarMenuButton
-              tooltip="View site"
-              className="h-11 hover:bg-sidebar-accent/50"
-              render={<a href="/" target="_blank" rel="noreferrer" aria-label="View site" />}
-            >
-              <ExternalLinkIcon />
-              <span>View site</span>
-            </SidebarMenuButton>
-          </SidebarMenuItem>
-        </SidebarMenu>
-      </SidebarFooter>
+        </SidebarContent>
+        <SidebarFooter className="border-t">
+          <SidebarMenu>
+            <SidebarMenuItem>
+              <SidebarMenuButton
+                tooltip="View site"
+                className="h-11 hover:bg-sidebar-accent/50"
+                render={<a href="/" target="_blank" rel="noreferrer" aria-label="View site" />}
+              >
+                <ExternalLinkIcon />
+                <span>View site</span>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+          </SidebarMenu>
+        </SidebarFooter>
+      </nav>
     </Sidebar>
   );
 }

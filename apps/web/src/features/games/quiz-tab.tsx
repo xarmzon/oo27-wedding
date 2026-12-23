@@ -43,7 +43,7 @@ export function QuizTab({ content: { quiz, perGame } }: { content: Content }) {
       >
         {({ question, options, correctIndex, feedback }) => (
           <>
-            <h3 className="font-semibold">{question}</h3>
+            <h2 className="font-semibold">{question}</h2>
             <ul className="grid gap-0.5 text-sm">
               {options.map((option, i) => (
                 <li
