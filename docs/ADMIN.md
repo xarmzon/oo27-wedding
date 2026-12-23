@@ -98,8 +98,8 @@ The audit log: who, what, when, with a before/after diff in a Drawer. Filter by 
 
 - [x] Access + `requireAdmin` work on the deployed preview. An unauthenticated or non-listed email gets 403 on every admin server function (covered by tests).
 - [x] The seed script loads all of `seed.json`, plus ~40 sample sign-ups, ~15 orders across statuses, ~10 wishes (2 flagged), songs, votes and scores. All are marked `isSample` so they can be purged.
-- [ ] Every section above works end-to-end against local D1 and R2, and on the preview deployment. **Left to check:** a signed-in walk through on a deployed site, with a photo uploaded from an iPhone.
-- [ ] CSV exports open correctly in Excel and Google Sheets (UTF-8 BOM, ISO dates, ₦ as numbers). **Left to check:** opening both files. Tests cover the format.
+- [ ] Every section above works end-to-end against local D1 and R2, and on the preview deployment. Photos upload from an iPhone on the live site. **Left to check:** the Games page on that iPhone.
+- [ ] CSV exports open correctly in Excel and Google Sheets (UTF-8 BOM, ISO dates, ₦ as numbers). The orders file opens correctly in WPS Office. **Left to check:** the guests file, and both in Google Sheets.
 - [x] Every admin write creates an audit row. Publish triggers the deploy hook and logs it. The snapshot endpoint returns published content and rejects a missing or wrong token.
 - [x] Usable one-handed at 375 px: no horizontal scroll, all actions reachable, forms in Drawers with sticky Save.
 - [x] Lighthouse Accessibility = 100 and Best Practices = 100 on `/admin` (Performance isn't gated here, but keep admin code out of the public bundle: check the build output).
