@@ -151,6 +151,9 @@
 }
 
 /* The painted flowers are cut straight where they were meant to meet the edge of the page. */
-@utility fade-top {
-  mask-image: linear-gradient(to bottom, transparent, black 30%);
+@utility fade-edges {
+  mask-image:
+    linear-gradient(to bottom, transparent, black 30%),
+    linear-gradient(to right, transparent, black 30%);
+  mask-composite: intersect;
 }
