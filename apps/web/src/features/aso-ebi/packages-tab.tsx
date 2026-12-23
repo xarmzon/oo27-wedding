@@ -69,7 +69,7 @@ export function PackagesTab({ isMobile }: { isMobile: boolean }) {
                 <strong>{formatNaira(item.priceKobo)}</strong> · <Taken item={item} />
               </p>
             </div>
-            <div className="ml-auto flex">
+            <div className="flex w-full justify-end md:w-auto">
               <MoveButtons name={item.name} index={i} ids={ids} onMove={reorder.mutate} />
               <PackageMenu item={item} edit={() => setEditing(item)} />
             </div>
