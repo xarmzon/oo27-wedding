@@ -47,3 +47,22 @@ test('the photo is the picture the browser times the page by', async ({ page, is
   );
   expect(pictures.at(-1)).toContain('couple-green');
 });
+
+test('no flower or petal lies over the faces in the photo', async ({ page, isMobile }) => {
+  test.skip(!isMobile, 'Only phones have flowers around the photo');
+  await page.goto('/');
+  const photo = page.locator('#top').getByRole('img', { name: /matching green/ });
+  const covered = await photo.evaluate((img) => {
+    for (const element of document.querySelectorAll<HTMLElement>('#top [aria-hidden] *')) {
+      element.style.pointerEvents = 'auto';
+    }
+    const { left, top, width, height } = img.getBoundingClientRect();
+    const points = [0.3, 0.4, 0.5, 0.6].flatMap((y) =>
+      [0.1, 0.3, 0.5, 0.7, 0.9].map((x) => [x, y]),
+    );
+    return points.filter(
+      ([x = 0, y = 0]) => document.elementFromPoint(left + x * width, top + y * height) !== img,
+    );
+  });
+  expect(covered).toEqual([]);
+});

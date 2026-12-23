@@ -11,10 +11,7 @@ const petals = [
 ];
 
 export const Petals = () => (
-  <div
-    aria-hidden="true"
-    className="pointer-events-none absolute inset-0 z-10 motion-reduce:hidden"
-  >
+  <div aria-hidden="true" className="pointer-events-none absolute inset-0 motion-reduce:hidden">
     {petals.map(({ left, size, seconds, start }) => (
       <span
         key={left}
