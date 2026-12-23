@@ -71,6 +71,11 @@ targets stay the same.
 | "People coming" leaves out guests who declined, but counts those not confirmed yet | They signed up to say they want to come. The public "going" count must use the same rule. |
 | The dashboard's "ordered" money and units leave out cancelled orders | It must match the Aso-ebi summary. |
 | Dashboard charts load after the numbers | The chart library is large, and only the dashboard needs it. |
+| Guests can be anonymised only from the day after the wedding | Without phone numbers nobody can be messaged. The server refuses too, not only the button. |
+| Anonymising deletes phone numbers, IP hashes, payment references and notes, and keeps names | Names belong with the wishes and the guest list, which the couple want to keep. Notes and references are free text, so they can hold anything. |
+| It also empties the before and after of guest and order entries in the audit log | They hold copies of the same phone numbers. Who did what, and when, stays. |
+| Device hashes of votes and scores stay | They come from a random ID, not from the person, and stop a second vote. |
+| The export has every table but no photos | The photos can be too big for one download. An export is recorded in Activity, because it holds every phone number. |
 
 ## Open questions for the couple
 

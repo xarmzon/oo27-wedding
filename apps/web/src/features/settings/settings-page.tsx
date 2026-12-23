@@ -8,6 +8,7 @@ import { Link } from '@tanstack/react-router';
 import { ChevronRightIcon, PencilIcon } from 'lucide-react';
 import { type ReactNode, useState } from 'react';
 import { EditDrawer } from '../content/edit-drawer.tsx';
+import { DangerZone } from './danger-zone.tsx';
 import {
   AsoEbiForm,
   GiftsForm,
@@ -183,6 +184,7 @@ export function SettingsPage() {
           Cloudflare.
         </p>
       </section>
+      <DangerZone />
       <EditDrawer open={editing !== null} close={close}>
         {Editor && <Editor forms={forms} close={close} />}
       </EditDrawer>

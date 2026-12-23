@@ -88,7 +88,7 @@ Naming: `admin.<feature>.<verb>`. One file per feature in `apps/web/src/server/a
 - `media.upload({ file, purpose })`: images only (jpeg, png, webp, avif), max 10 MB, stored at `content/<purpose>/<ulid>.<ext>`, returns `{ key, width, height }`. `media.remove`
 - `publish.status`, `publish.trigger` (POST `DEPLOY_HOOK_URL`, insert into `publish_log`), `publish.changesSince` (audit rows since the last publish)
 - `activity.listActivity({ area, actor, page })`: 50 at a time, with the before and after already in the words of the forms
-- `data.exportAll` (JSON of every table), `data.purgeSamples` (removes rows seeded as samples, guarded by typed confirmation)
+- `data.exportAll` (JSON of every table), `data.purgeSamples` (removes rows seeded as samples), `data.anonymiseGuests` (after the wedding only). All three are guarded by typed confirmation
 
 ## Public API
 
@@ -134,4 +134,4 @@ The snapshot endpoint must be live before `BUILD_TOKEN` becomes a build variable
 
 - D1 Time Travel gives point-in-time restore (check the current retention window in the docs). Admin `data.exportAll` lets the couple keep their own copy.
 - Phone numbers and order details are visible only in the admin. Public lists show names and messages only.
-- After the wedding, offer a one-click "anonymise guest data" (clear phones and IP hashes) in Settings → Danger zone.
+- After the wedding, "Anonymise guests" in Settings → Danger zone clears phones, IP hashes, payment references and notes, and the copies of them in `audit_log`. A Time Travel restore can still bring them back until its window ends.

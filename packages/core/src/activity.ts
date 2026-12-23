@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { guestData } from './danger.ts';
 import { formatNaira } from './money.ts';
 import { formatPhone } from './phone.ts';
 import { changeAreas, settingNames } from './publish.ts';
@@ -14,6 +15,7 @@ export const activityAreas = {
   song: 'Songs',
   score: 'Scores',
   banned_term: 'Banned words',
+  all_data: 'All data',
   ...changeAreas,
 } as const;
 export type ActivityArea = keyof typeof activityAreas;
@@ -48,6 +50,9 @@ export const actionLabels: Record<string, string> = {
   payment: 'Payment recorded',
   merge: 'Merged',
   reset_votes: 'Votes reset',
+  export: 'Downloaded',
+  purge: 'Deleted for good',
+  anonymise: 'Phone numbers and notes deleted',
 };
 
 type Fields = Record<string, unknown>;
@@ -176,8 +181,15 @@ function nameIn(value: unknown): string | undefined {
   return field && String(value[field]);
 }
 
+const allDataNames: Record<string, string> = {
+  export: 'All data',
+  purge: 'Sample data',
+  anonymise: 'Guests’ details',
+};
+
 export function entryName({ action, entity, entityId, before, after }: Entry, nameOf: NameOf) {
   if (action === 'reorder') return 'The order';
+  if (entity === 'all_data') return allDataNames[action] ?? 'All data';
   if (entity === 'setting') return settingNames[entityId ?? ''] ?? 'A setting';
   const name = (entityId && nameOf(entityId)) || nameIn(after) || nameIn(before);
   if (entity === 'puzzle_image') return name ? `Photo ${name}` : 'A photo';
@@ -203,6 +215,12 @@ export function entryDetails(entry: Entry, nameOf: NameOf): Detail[] {
       { label: 'Votes for Sayo', before: String(sayo ?? 0), after: '0' },
       { label: 'Votes for Kayode', before: String(kayode ?? 0), after: '0' },
     ];
+  }
+  if (action === 'purge') {
+    const removed = isFields(after) ? after : {};
+    return Object.entries(guestData).flatMap(([key, [, many]]) =>
+      removed[key] ? { label: word(many, {}), before: String(removed[key]), after: '0' } : [],
+    );
   }
   if (action === 'payment') return compare(null, isFields(after) ? after : null);
   if (entity === 'setting' && !isFields(before) && !isFields(after)) {
