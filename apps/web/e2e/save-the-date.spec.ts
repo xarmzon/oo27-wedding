@@ -47,3 +47,12 @@ test('the wedding can be added to a calendar', async ({ page, request }) => {
   const google = section.getByRole('link', { name: 'Use Google Calendar instead' });
   expect(await google.getAttribute('href')).toContain('dates=20270626%2F20270627');
 });
+
+test('phones get “Scroll down” and wider screens “See the date”', async ({ page, isMobile }) => {
+  await page.goto('/');
+  const hero = page.locator('#top');
+  await expect(hero.getByRole('link', { name: 'Scroll down' })).toBeVisible({ visible: isMobile });
+  await expect(hero.getByRole('link', { name: 'See the date' })).toBeVisible({
+    visible: !isMobile,
+  });
+});

@@ -27,7 +27,7 @@ export function SaveTheDate({ bride, groom, day, isoDay, city, hashtag, googleUr
   return (
     <section
       id="save-the-date"
-      className="relative isolate overflow-hidden bg-plum px-5.5 py-16 text-center text-ivory md:py-30"
+      className="relative isolate overflow-hidden bg-plum px-5.5 pt-16 pb-28 text-center text-ivory md:py-30"
     >
       {photo ? (
         <Img photoKey={photo.key} alt="" {...background} />

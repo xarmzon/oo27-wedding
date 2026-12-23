@@ -26,11 +26,14 @@ export function RevealTile({ label, value, onReveal }: Props) {
         type="button"
         onPointerMove={rub}
         onClick={() => rubTo(RUBS)}
-        aria-label={open ? `${label}: ${value}` : `Reveal the ${label.toLowerCase()}`}
         className="relative grid aspect-square w-full cursor-grab touch-pan-y select-none place-items-center overflow-hidden rounded-[18px] border border-border bg-card outline-none focus-visible:ring-3 focus-visible:ring-ring data-[open=true]:cursor-default"
         data-open={open}
       >
-        <span className="font-bold text-[clamp(1.375rem,7vw,1.625rem)] text-plum tracking-[-0.03em] md:text-5xl">
+        <span className="sr-only">{open ? `${label}: ` : `Reveal the ${label.toLowerCase()}`}</span>
+        <span
+          aria-hidden={!open}
+          className="font-bold text-[clamp(1.375rem,7vw,1.625rem)] text-plum tracking-[-0.03em] md:text-5xl"
+        >
           {value}
         </span>
         <span
