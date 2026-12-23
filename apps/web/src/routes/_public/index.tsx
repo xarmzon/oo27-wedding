@@ -6,6 +6,7 @@ import { Hero } from '@/features/hero/hero.tsx';
 import { Marquee } from '@/features/hero/marquee.tsx';
 import { OurDay } from '@/features/save-the-date/our-day.tsx';
 import { SaveTheDate } from '@/features/save-the-date/save-the-date.tsx';
+import { Splash } from '@/features/splash/splash.tsx';
 import { getHome } from '@/server/home.ts';
 
 export const Route = createFileRoute('/_public/')({
@@ -40,6 +41,7 @@ function Home() {
   const home = Route.useLoaderData();
   return (
     <>
+      <Splash names={`${home.bride.full} & ${home.groom.full}`} isoDay={home.isoDay} />
       <main>
         <Hero {...home} />
         <Marquee
