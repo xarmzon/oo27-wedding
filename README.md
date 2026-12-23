@@ -24,8 +24,8 @@ browser, and the API runs live.
 
 ## Status
 
-**Phase 1 of 8: database and admin.** The database and its seed content are done, and we are building the admin now.
-The public site is a single placeholder page until Phase 2.
+**Phase 2 of 8: design system and the top of the page.** The admin is finished and live. The public site is being built
+section by section, starting with the hero.
 
 | Phase | What it adds                                           |
 | ----- | ------------------------------------------------------ |
