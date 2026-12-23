@@ -5,6 +5,14 @@ const day = lagos({ day: 'numeric', month: 'short', year: 'numeric' });
 const clock = lagos({ hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
 const isoDay = lagos({ year: 'numeric', month: '2-digit', day: '2-digit' });
 
+const longDay = lagos({ weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+
+/** `Saturday, 26 June 2027`, whichever comma the browser or server prefers. */
+export function formatLongDay(iso: string): string {
+  const [weekday, ...rest] = longDay.format(new Date(iso)).replace(',', '').split(' ');
+  return `${weekday}, ${rest.join(' ')}`;
+}
+
 export const formatDay = (iso: string) => day.format(new Date(iso));
 
 /** `2027-03-31` in Lagos, for files and date inputs. */

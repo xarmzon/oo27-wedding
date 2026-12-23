@@ -7,7 +7,7 @@ import { cleanStorage } from './clean-storage.ts';
 import { getStorage, storeCouplePhoto } from './photos.ts';
 import { createTestDb } from './test-db.ts';
 
-const { moments, publishLog, storageUsage, storedFiles } = schema;
+const { moments, storageUsage, storedFiles } = schema;
 const HOUR = 3_600_000;
 const DAY = 24 * HOUR;
 const limit = storageLimits.preview.couple;
@@ -23,12 +23,7 @@ beforeAll(async () => {
 });
 afterAll(() => close());
 beforeEach(async () => {
-  await db.batch([
-    db.delete(storedFiles),
-    db.delete(storageUsage),
-    db.delete(moments),
-    db.delete(publishLog),
-  ]);
+  await db.batch([db.delete(storedFiles), db.delete(storageUsage), db.delete(moments)]);
   for (const { key } of (await bucket.list()).objects) await bucket.delete(key);
 });
 
@@ -89,8 +84,12 @@ describe('uploads', () => {
 
 describe('the nightly job', () => {
   const now = Date.now();
+  let liveAt: string | null;
+  beforeEach(() => {
+    liveAt = null;
+  });
   const nights = async (...days: number[]) => {
-    for (const day of days) await cleanStorage(db, bucket, now + day * DAY);
+    for (const day of days) await cleanStorage(db, bucket, liveAt, now + day * DAY);
   };
   const upload = async () => {
     const result = await store();
@@ -118,17 +117,12 @@ describe('the nightly job', () => {
     expect((await db.select().from(storedFiles))[0]?.status).toBe('stored');
   });
 
-  it('waits for a publish, because the live site may still show the photo', async () => {
-    const publishedAt = (day: number) => ({
-      actorEmail: 'kayode@example.com',
-      triggeredAt: new Date(now + day * DAY).toISOString(),
-      status: 'success',
-    });
-    await db.insert(publishLog).values(publishedAt(-1));
+  it('waits for newer pages, because the live site may still show the photo', async () => {
+    liveAt = new Date(now - DAY).toISOString();
     await upload();
     await nights(0, 5);
     expect(await inBucket()).toBe(1);
-    await db.insert(publishLog).values(publishedAt(6));
+    liveAt = new Date(now + 6 * DAY).toISOString();
     await nights(7);
     expect(await inBucket()).toBe(0);
   });

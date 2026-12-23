@@ -1,9 +1,9 @@
 import { photoSchema } from '@oo27/core/photos';
 import { storageShares } from '@oo27/core/storage';
 import { type Db, schema } from '@oo27/db';
-import { desc, eq, inArray, isNotNull, isNull, sql } from 'drizzle-orm';
+import { eq, inArray, isNotNull, isNull, sql } from 'drizzle-orm';
 
-const { memories, moments, publishLog, puzzleImages, settings, squadMembers } = schema;
+const { memories, moments, puzzleImages, settings, squadMembers } = schema;
 const { guestUploads, storageUsage, storedFiles, storyMilestones } = schema;
 
 const HOUR = 3_600_000;
@@ -52,19 +52,23 @@ async function filesInBucket(bucket: R2Bucket) {
 
 /**
  * Runs every night. A photo that nothing uses is marked first, and deleted a day later at the
- * earliest. If the site has been published, it also waits for a publish after the mark, because the
- * live pages may still show it.
+ * earliest. The live pages may still show it, so it also waits until they are built from content
+ * taken after the mark. `liveContentAt` is null while the site shows none of the couple's photos.
  */
-export async function cleanStorage(db: Db, bucket: R2Bucket, now = Date.now()) {
+export async function cleanStorage(
+  db: Db,
+  bucket: R2Bucket,
+  liveContentAt: string | null,
+  now = Date.now(),
+) {
   const before = (age: number) => new Date(now - age).toISOString();
-  const [used, objects, files, [published]] = await Promise.all([
+  const [used, objects, files] = await Promise.all([
     usedKeys(db),
     filesInBucket(bucket),
     db.select().from(storedFiles),
-    db.select().from(publishLog).orderBy(desc(publishLog.triggeredAt)).limit(1),
   ]);
   const siteHasMovedOn = (since: string) =>
-    !published || (published.triggeredAt > since && published.triggeredAt < before(HOUR));
+    !liveContentAt || (liveContentAt > since && liveContentAt < before(HOUR));
 
   const gone = files.filter((file) => !objects.has(file.key) && file.createdAt < before(DAY));
   const expired = files.filter(
