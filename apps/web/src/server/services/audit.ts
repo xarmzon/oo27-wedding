@@ -14,7 +14,10 @@ type Entry = {
     | 'hide'
     | 'show'
     | 'reveal'
-    | 'reset_votes';
+    | 'reset_votes'
+    | 'export'
+    | 'purge'
+    | 'anonymise';
   entity: string;
   entityId?: string;
   before?: unknown;

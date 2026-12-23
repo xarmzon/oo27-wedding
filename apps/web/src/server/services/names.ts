@@ -31,7 +31,7 @@ const lists = {
   puzzle_image: [puzzleImages, puzzleImages.slot],
   aso_package: [asoPackages, asoPackages.name],
 } as const satisfies Record<
-  Exclude<ActivityArea, 'setting'>,
+  Exclude<ActivityArea, 'setting' | 'all_data'>,
   readonly [{ id: SQLiteColumn }, SQLiteColumn]
 >;
 
