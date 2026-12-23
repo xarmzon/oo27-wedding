@@ -1,6 +1,6 @@
-import { toCsv } from '@oo27/core/csv';
+import { phoneCell, toCsv } from '@oo27/core/csv';
 import type { SignupStatus } from '@oo27/core/enums';
-import { formatPhone, normalisePhone } from '@oo27/core/phone';
+import { normalisePhone } from '@oo27/core/phone';
 import { SIGNUPS_PER_PAGE, type SignupSearch, type SignupValues } from '@oo27/core/signups';
 import { toIsoDay } from '@oo27/core/time';
 import { type Db, schema } from '@oo27/db';
@@ -194,7 +194,7 @@ export async function exportSignups(db: Db, search: SignupSearch, ids?: string[]
     ['Name', 'Phone', 'People', 'Coming from', 'WhatsApp updates', 'Status', 'Note', 'Signed up'],
     guests.map((guest) => [
       guest.name,
-      guest.phoneE164 && formatPhone(guest.phoneE164),
+      guest.phoneE164 && phoneCell(guest.phoneE164),
       guest.partySize,
       guest.fromCity,
       guest.whatsappOptIn ? 'Yes' : 'No',

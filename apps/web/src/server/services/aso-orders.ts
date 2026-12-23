@@ -8,9 +8,9 @@ import {
   settleStatus,
   toKobo,
 } from '@oo27/core/aso-ebi';
-import { toCsv } from '@oo27/core/csv';
+import { phoneCell, toCsv } from '@oo27/core/csv';
 import type { OrderStatus } from '@oo27/core/enums';
-import { formatPhone, normalisePhone } from '@oo27/core/phone';
+import { normalisePhone } from '@oo27/core/phone';
 import { toIsoDay } from '@oo27/core/time';
 import { type Db, schema } from '@oo27/db';
 import { and, count, desc, eq, inArray, isNull, ne, sql, sum } from 'drizzle-orm';
@@ -187,7 +187,7 @@ export async function exportOrders(db: Db, search: OrderSearch) {
     ],
     rows.map((order) => [
       order.name,
-      formatPhone(order.phoneE164),
+      phoneCell(order.phoneE164),
       order.packageName,
       order.qty,
       order.unitPriceKobo / 100,
