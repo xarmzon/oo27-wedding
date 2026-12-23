@@ -8,6 +8,9 @@ test('the dev server compiles the admin', async ({ page }) => {
   await expect(page.getByRole('heading', { level: 1, name: 'Dashboard' })).toBeVisible({
     timeout: 25_000,
   });
+  await expect(page.getByRole('group', { name: /^Sign-ups a day/ })).toBeVisible({
+    timeout: 25_000,
+  });
   await page.goto('/admin/aso-ebi');
   await expect(page.getByRole('tab', { name: 'Orders' })).toBeVisible({ timeout: 25_000 });
   await page.goto('/admin/moderation');
