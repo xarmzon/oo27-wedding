@@ -30,6 +30,18 @@ export const daysUntil = (iso: string, now = new Date()) =>
 /** `08:30` in Lagos, for time inputs. */
 export const toClock = (iso: string) => clock.format(new Date(iso));
 
+const ago = new Intl.RelativeTimeFormat('en-GB', { numeric: 'auto' });
+
+/** `5 minutes ago`, then the date once it is over a week old. */
+export function formatAgo(iso: string, now = new Date()): string {
+  const minutes = Math.floor((now.getTime() - Date.parse(iso)) / 60_000);
+  if (minutes < 1) return 'Just now';
+  if (minutes < 60) return ago.format(-minutes, 'minute');
+  if (minutes < 24 * 60) return ago.format(-Math.floor(minutes / 60), 'hour');
+  const days = -daysUntil(iso, now);
+  return days <= 7 ? ago.format(-days, 'day') : formatDay(iso);
+}
+
 export const formatDayTime = (iso: string) => `${formatDay(iso)}, ${toClock(iso)}`;
 
 /** Lagos has no summer time, so it is always an hour ahead of UTC. */
