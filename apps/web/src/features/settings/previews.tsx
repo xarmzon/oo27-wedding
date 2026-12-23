@@ -1,5 +1,6 @@
 import { fillPaymentMessage } from '@oo27/core/aso-ebi';
-import { type Photo, photoUrl, UPLOADING } from '@oo27/core/photos';
+import { photoUrl } from '@oo27/core/photo-url';
+import { type Photo, UPLOADING } from '@oo27/core/photos';
 import type { SettingsForms } from '@oo27/core/settings';
 import { formatDay } from '@oo27/core/time';
 import { ImageIcon } from 'lucide-react';

@@ -1,4 +1,5 @@
-import { type Photo, photoUrl, UPLOADING } from '@oo27/core/photos';
+import { photoUrl } from '@oo27/core/photo-url';
+import { type Photo, UPLOADING } from '@oo27/core/photos';
 import { Field as FormField, useSelector } from '@tanstack/react-form';
 import { cn } from 'cn';
 import { ImagePlusIcon, PlusIcon, XIcon } from 'lucide-react';

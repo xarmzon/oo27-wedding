@@ -1,4 +1,4 @@
-import { photoUrl, photoWidths } from '@oo27/core/photos';
+import { photoUrl, photoWidths } from '@oo27/core/photo-url';
 import type { ComponentProps } from 'react';
 
 type Props = Omit<ComponentProps<'img'>, 'src' | 'srcSet'> & {

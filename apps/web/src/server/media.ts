@@ -1,5 +1,6 @@
 import { env, waitUntil } from 'cloudflare:workers';
-import { isPhotoKey, type PhotoWidth, photoWidths } from '@oo27/core/photos';
+import { type PhotoWidth, photoWidths } from '@oo27/core/photo-url';
+import { isPhotoKey } from '@oo27/core/photos';
 import { createDb, schema } from '@oo27/db';
 import { eq } from 'drizzle-orm';
 import { findAdmin } from './auth/find-admin.ts';
