@@ -5,7 +5,8 @@
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
-    "./schema": "./src/schema/index.ts"
+    "./schema": "./src/schema/index.ts",
+    "./seed": "./src/seed/build.ts"
   },
   "scripts": {
     "typecheck": "tsc && tsc -p tsconfig.node.json",

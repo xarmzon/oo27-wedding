@@ -25,6 +25,7 @@ import { Route as MediaSplatRouteImport } from './routes/media.$'
 import { Route as AdminContentIndexRouteImport } from './routes/admin/content/index'
 import { Route as AdminContentBlockRouteImport } from './routes/admin/content/$block'
 import { Route as AdminContentPhotosRouteImport } from './routes/admin/content/photos'
+import { Route as ApiContentSnapshotRouteImport } from './routes/api/content.snapshot'
 
 const PublicRouteRoute = PublicRouteRouteImport.update({
   id: '/_public',
@@ -105,6 +106,11 @@ const AdminContentPhotosRoute = AdminContentPhotosRouteImport.update({
   path: '/content/photos',
   getParentRoute: () => AdminRouteRoute,
 } as any)
+const ApiContentSnapshotRoute = ApiContentSnapshotRouteImport.update({
+  id: '/api/content/snapshot',
+  path: '/api/content/snapshot',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof PublicIndexRoute
@@ -121,6 +127,7 @@ export interface FileRoutesByFullPath {
   '/admin/': typeof AdminIndexRoute
   '/admin/content/$block': typeof AdminContentBlockRoute
   '/admin/content/photos': typeof AdminContentPhotosRoute
+  '/api/content/snapshot': typeof ApiContentSnapshotRoute
   '/admin/content/': typeof AdminContentIndexRoute
 }
 export interface FileRoutesByTo {
@@ -137,6 +144,7 @@ export interface FileRoutesByTo {
   '/admin': typeof AdminIndexRoute
   '/admin/content/$block': typeof AdminContentBlockRoute
   '/admin/content/photos': typeof AdminContentPhotosRoute
+  '/api/content/snapshot': typeof ApiContentSnapshotRoute
   '/admin/content': typeof AdminContentIndexRoute
 }
 export interface FileRoutesById {
@@ -156,6 +164,7 @@ export interface FileRoutesById {
   '/admin/': typeof AdminIndexRoute
   '/admin/content/$block': typeof AdminContentBlockRoute
   '/admin/content/photos': typeof AdminContentPhotosRoute
+  '/api/content/snapshot': typeof ApiContentSnapshotRoute
   '/admin/content/': typeof AdminContentIndexRoute
 }
 export interface FileRouteTypes {
@@ -175,6 +184,7 @@ export interface FileRouteTypes {
     | '/admin/'
     | '/admin/content/$block'
     | '/admin/content/photos'
+    | '/api/content/snapshot'
     | '/admin/content/'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -191,6 +201,7 @@ export interface FileRouteTypes {
     | '/admin'
     | '/admin/content/$block'
     | '/admin/content/photos'
+    | '/api/content/snapshot'
     | '/admin/content'
   id:
     | '__root__'
@@ -209,6 +220,7 @@ export interface FileRouteTypes {
     | '/admin/'
     | '/admin/content/$block'
     | '/admin/content/photos'
+    | '/api/content/snapshot'
     | '/admin/content/'
   fileRoutesById: FileRoutesById
 }
@@ -217,6 +229,7 @@ export interface RootRouteChildren {
   AdminRouteRoute: typeof AdminRouteRouteWithChildren
   ApiHealthRoute: typeof ApiHealthRoute
   MediaSplatRoute: typeof MediaSplatRoute
+  ApiContentSnapshotRoute: typeof ApiContentSnapshotRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -333,6 +346,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminContentPhotosRouteImport
       parentRoute: typeof AdminRouteRoute
     }
+    '/api/content/snapshot': {
+      id: '/api/content/snapshot'
+      path: '/api/content/snapshot'
+      fullPath: '/api/content/snapshot'
+      preLoaderRoute: typeof ApiContentSnapshotRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -385,6 +405,7 @@ const rootRouteChildren: RootRouteChildren = {
   AdminRouteRoute: AdminRouteRouteWithChildren,
   ApiHealthRoute: ApiHealthRoute,
   MediaSplatRoute: MediaSplatRoute,
+  ApiContentSnapshotRoute: ApiContentSnapshotRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
