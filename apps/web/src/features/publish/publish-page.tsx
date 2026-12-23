@@ -1,3 +1,4 @@
+import { actionLabels } from '@oo27/core/activity';
 import { changeAreas, settingNames } from '@oo27/core/publish';
 import { formatDayTime, toClock } from '@oo27/core/time';
 import { Badge } from '@oo27/ui/components/badge';
@@ -124,17 +125,6 @@ function Status({ status }: { status: PublishStatus }) {
     </section>
   );
 }
-
-const actionLabels: Record<string, string> = {
-  create: 'Added',
-  update: 'Edited',
-  delete: 'Deleted',
-  restore: 'Brought back',
-  hide: 'Hidden',
-  show: 'Shown',
-  reorder: 'Changed',
-  reveal: 'Answer revealed',
-};
 
 const areaOf = ({ area }: Change) => changeAreas[area as keyof typeof changeAreas];
 

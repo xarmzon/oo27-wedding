@@ -50,4 +50,8 @@ export const settingNames: Record<string, string> = {
   storyQuote: 'Story quote',
   quiz: 'Questions per game',
   heroPhoto: 'Main photo',
+  moderation: 'Approving wishes and songs',
+  asoEbiMessage: 'Payment message',
+  goingCountOffset: 'Extra people to count',
+  liveStreamUrl: 'Live-stream link',
 };
