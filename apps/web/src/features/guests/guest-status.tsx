@@ -19,7 +19,9 @@ export const StatusBadge = ({ status }: { status: SignupStatus }) => (
   <Badge variant={variants[status]}>{statusLabels[status]}</Badge>
 );
 
-export const DuplicateBadge = () => <Badge className="bg-champagne text-ink">Duplicate?</Badge>;
+export const DuplicateBadge = () => (
+  <Badge className="border-champagne bg-champagne/20 text-amber-900">Duplicate?</Badge>
+);
 
 export const statusOptions = signupStatuses.map((status) => ({
   value: status,
