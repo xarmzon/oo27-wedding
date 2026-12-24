@@ -6,6 +6,7 @@ import { Countdown } from '@/features/countdown/countdown.tsx';
 import { Footer } from '@/features/footer/footer.tsx';
 import { Hero } from '@/features/hero/hero.tsx';
 import { Marquee } from '@/features/hero/marquee.tsx';
+import { HomeScreen } from '@/features/home-screen/home-screen.tsx';
 import { OurDay } from '@/features/save-the-date/our-day.tsx';
 import { SaveTheDate } from '@/features/save-the-date/save-the-date.tsx';
 import { pageHead } from '@/features/site/page-head.ts';
@@ -44,6 +45,7 @@ function Home() {
         <SaveTheDate {...home} />
         <Countdown weddingAt={home.weddingAt} />
         <Vault slots={home.vault} />
+        <HomeScreen />
       </main>
       <Footer
         bride={home.bride.short}
