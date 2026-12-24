@@ -25,6 +25,8 @@ export default defineConfig({
       prerender: {
         enabled: true,
         crawlLinks: true,
+        // As invite.html, Cloudflare serves it at /invite. As invite/index.html, it redirects to /invite/.
+        autoSubfolderIndex: false,
         failOnError: true,
         filter: ({ path }) => isPrerendered(path),
         onSuccess: headers.onPrerendered,

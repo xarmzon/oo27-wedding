@@ -93,13 +93,17 @@ targets stay the same.
 | A tile opens with one tap as well as by rubbing | Keyboards and screen readers can't rub, and many guests will just tap. |
 | The calendar entry is for the whole day | The time isn't final. A wrong hour in a guest's calendar is worse than none. |
 | “Use Google Calendar instead” is under “Add to calendar” | Android phones often only download the calendar file, and guests may not know how to open it. |
-| “Formal invitation to follow” becomes “Our invitations are out” when they are marked as sent in Settings | No publish is needed. The `/invite` PR turns it into a link. |
+| “Formal invitation to follow” becomes “Our invitations are out” when they are marked as sent in Settings | No publish is needed. It links to `/invite`. |
 | Before the page's code has loaded, the countdown shows dashes | The page is built once and read for days, so numbers in it would be wrong. |
 | The number of people coming shows only above zero | “0 people are coming” is worse than nothing. |
 | `pnpm db:migrate:local` also makes the tables for `pnpm preview` | The built site uses the production database’s ID, simulated on this machine. It stays without content, because the pages carry theirs. |
 | The splash lasts 1.45 seconds and a tap anywhere skips it | `DESIGN.md` allows 1.5. The reference ran for over 4, which is long on a phone. |
 | No splash for a link to a section, or in a browser that blocks storage | A guest sent to one part of the page wants that part. Without storage the splash would come back on every visit. |
 | The secret message is asked for on the fourth tap and shown on the seventh | It isn’t in the page’s source, so it can’t be found by looking there. The dialog’s code isn’t loaded for everyone else. |
+| `/invite` is the envelope, not the photo version | `DESIGN.md` describes the envelope and `PLAN.md` asks for it. The home page already opens with the photo. |
+| The seal is a link to the card, and CSS opens the envelope | It works before the page’s code has loaded, and the phone’s back button closes it. |
+| The card says “Save the date” until invitations are marked as sent, then “You’re invited” | One address to share, before and after. |
+| No splash after the envelope | Two openings in a row are one too many. |
 | The footer leaves out “Invitation to follow” | “Save the date” already says it, and changes when the invitations are out. |
 | `/api/live` can be reused for 30 seconds | A guest who moves between pages costs one database read, and nothing in it is that urgent. |
 

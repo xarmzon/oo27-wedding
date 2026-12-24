@@ -30,7 +30,7 @@ test('every kind of response has the security headers', async ({ request }) => {
     expect(headers['referrer-policy'], path).toBe('strict-origin-when-cross-origin');
     expect(headers['permissions-policy'], path).toContain('camera=(self)');
   }
-  for (const path of ['/', '/admin', '/no-such-page']) {
+  for (const path of ['/', '/invite', '/admin', '/no-such-page']) {
     const policy = (await request.get(path)).headers()['content-security-policy'] ?? '';
     const scriptSrc = policy.match(/script-src [^;]+/)?.[0];
     expect(scriptSrc, path).toMatch(/'(nonce|sha256)-/);
@@ -69,7 +69,7 @@ test('a page that fails says what to do, and loads again', async ({ page }) => {
 
 test('no public page has horizontal scroll at 320 px', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 640 });
-  for (const path of ['/', '/no-such-page']) {
+  for (const path of ['/', '/invite', '/invite#open', '/no-such-page']) {
     await page.goto(path);
     const overflow = await page.evaluate(
       () => document.documentElement.scrollWidth - document.documentElement.clientWidth,

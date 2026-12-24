@@ -145,7 +145,7 @@
     @apply bg-background text-foreground;
   }
   /* Safari on iPhone paints the strips behind the clock and its toolbar in this colour. */
-  body:has(#top) {
+  body:has(#top, #invite) {
     @apply bg-plum;
   }
 }

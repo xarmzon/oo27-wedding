@@ -13,6 +13,7 @@ import { Route as PublicRouteRouteImport } from './routes/_public/route'
 import { Route as AdminRouteRouteImport } from './routes/admin/route'
 import { Route as SaveTheDateDoticsRouteImport } from './routes/save-the-date[.]ics'
 import { Route as PublicIndexRouteImport } from './routes/_public/index'
+import { Route as PublicInviteRouteImport } from './routes/_public/invite'
 import { Route as AdminIndexRouteImport } from './routes/admin/index'
 import { Route as AdminActivityRouteImport } from './routes/admin/activity'
 import { Route as AdminAsoEbiRouteImport } from './routes/admin/aso-ebi'
@@ -46,6 +47,11 @@ const SaveTheDateDoticsRoute = SaveTheDateDoticsRouteImport.update({
 const PublicIndexRoute = PublicIndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => PublicRouteRoute,
+} as any)
+const PublicInviteRoute = PublicInviteRouteImport.update({
+  id: '/invite',
+  path: '/invite',
   getParentRoute: () => PublicRouteRoute,
 } as any)
 const AdminIndexRoute = AdminIndexRouteImport.update({
@@ -128,6 +134,7 @@ export interface FileRoutesByFullPath {
   '/': typeof PublicIndexRoute
   '/admin': typeof AdminRouteRouteWithChildren
   '/save-the-date.ics': typeof SaveTheDateDoticsRoute
+  '/invite': typeof PublicInviteRoute
   '/admin/activity': typeof AdminActivityRoute
   '/admin/aso-ebi': typeof AdminAsoEbiRoute
   '/admin/games': typeof AdminGamesRoute
@@ -146,6 +153,7 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/save-the-date.ics': typeof SaveTheDateDoticsRoute
+  '/invite': typeof PublicInviteRoute
   '/admin/activity': typeof AdminActivityRoute
   '/admin/aso-ebi': typeof AdminAsoEbiRoute
   '/admin/games': typeof AdminGamesRoute
@@ -168,6 +176,7 @@ export interface FileRoutesById {
   '/_public': typeof PublicRouteRouteWithChildren
   '/admin': typeof AdminRouteRouteWithChildren
   '/save-the-date.ics': typeof SaveTheDateDoticsRoute
+  '/_public/invite': typeof PublicInviteRoute
   '/admin/activity': typeof AdminActivityRoute
   '/admin/aso-ebi': typeof AdminAsoEbiRoute
   '/admin/games': typeof AdminGamesRoute
@@ -191,6 +200,7 @@ export interface FileRouteTypes {
     | '/'
     | '/admin'
     | '/save-the-date.ics'
+    | '/invite'
     | '/admin/activity'
     | '/admin/aso-ebi'
     | '/admin/games'
@@ -209,6 +219,7 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/save-the-date.ics'
+    | '/invite'
     | '/admin/activity'
     | '/admin/aso-ebi'
     | '/admin/games'
@@ -230,6 +241,7 @@ export interface FileRouteTypes {
     | '/_public'
     | '/admin'
     | '/save-the-date.ics'
+    | '/_public/invite'
     | '/admin/activity'
     | '/admin/aso-ebi'
     | '/admin/games'
@@ -286,6 +298,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof PublicIndexRouteImport
+      parentRoute: typeof PublicRouteRoute
+    }
+    '/_public/invite': {
+      id: '/_public/invite'
+      path: '/invite'
+      fullPath: '/invite'
+      preLoaderRoute: typeof PublicInviteRouteImport
       parentRoute: typeof PublicRouteRoute
     }
     '/admin/': {
@@ -397,10 +416,12 @@ declare module '@tanstack/react-router' {
 }
 
 interface PublicRouteRouteChildren {
+  PublicInviteRoute: typeof PublicInviteRoute
   PublicIndexRoute: typeof PublicIndexRoute
 }
 
 const PublicRouteRouteChildren: PublicRouteRouteChildren = {
+  PublicInviteRoute: PublicInviteRoute,
   PublicIndexRoute: PublicIndexRoute,
 }
 

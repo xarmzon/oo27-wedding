@@ -13,6 +13,7 @@
   --animate-splash-spiral: splash-spiral 1.45s ease-out both;
   --animate-splash-logo: splash-logo 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both;
   --animate-splash-words: rise-in 0.4s ease 0.35s both;
+  --animate-ring: ring 2s ease-out infinite;
   --animate-tick: tick 1s ease-out infinite;
   --animate-heartbeat: heartbeat 1.6s ease-in-out infinite;
   --animate-burst: burst 1.2s cubic-bezier(0.15, 0.7, 0.3, 1) forwards;
@@ -51,6 +52,16 @@
     from {
       opacity: 0;
       scale: 0.7;
+    }
+  }
+  @keyframes ring {
+    from {
+      scale: 0.9;
+      opacity: 0.7;
+    }
+    to {
+      scale: 1.5;
+      opacity: 0;
     }
   }
   @keyframes tick {
