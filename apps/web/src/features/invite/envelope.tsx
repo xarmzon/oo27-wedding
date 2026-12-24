@@ -10,7 +10,7 @@ const flower = 'opacity-40';
 export function Envelope() {
   preloadBouquet(faintFlower.sizes);
   return (
-    <div className="relative aspect-35/62 w-[min(350px,100%,calc((100svh-10.5rem)*35/62))] motion-safe:duration-900 motion-safe:ease-in-out perspective-[1400px] group-has-target:invisible group-has-target:translate-y-[60svh] group-has-target:opacity-0 motion-safe:transition-[translate,opacity,visibility] motion-safe:group-has-target:delay-300">
+    <div className="relative aspect-35/62 w-[min(350px,100%,calc((100svh-7rem)*35/62))] motion-safe:duration-900 motion-safe:ease-in-out perspective-[1400px] group-has-target:invisible group-has-target:translate-y-[60svh] group-has-target:opacity-0 motion-safe:transition-[translate,opacity,visibility] motion-safe:group-has-target:delay-300">
       <div
         aria-hidden="true"
         className="absolute inset-0 overflow-hidden rounded-[18px] bg-[#f8e8ee] shadow-[0_30px_60px_rgb(0_0_0/0.35)]"
@@ -34,8 +34,10 @@ export function Envelope() {
         <div className="size-full drop-shadow-[0_3px_4px_rgb(0_0_0/0.15)]">
           <div className="size-full rounded-t-[18px] bg-[#fcf1f5] [clip-path:polygon(0_0,100%_0,50%_100%)]" />
         </div>
-        <Bouquet {...faintFlower} className={`top-0 left-0 w-[48.5%] ${flower}`} />
-        <Bouquet {...faintFlower} className={`top-0 right-0 w-[48.5%] -scale-x-100 ${flower}`} />
+        <div className="absolute inset-0 overflow-hidden rounded-t-[18px]">
+          <Bouquet {...faintFlower} className={`top-0 left-0 w-[48.5%] ${flower}`} />
+          <Bouquet {...faintFlower} className={`top-0 right-0 w-[48.5%] -scale-x-100 ${flower}`} />
+        </div>
       </div>
       <div className="absolute top-[58%] left-1/2 aspect-square w-[33%] -translate-1/2 motion-safe:duration-500 group-has-target:scale-40 group-has-target:opacity-0 motion-safe:transition-[scale,opacity]">
         <span

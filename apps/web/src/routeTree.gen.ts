@@ -9,7 +9,6 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as PublicRouteRouteImport } from './routes/_public/route'
 import { Route as AdminRouteRouteImport } from './routes/admin/route'
 import { Route as SaveTheDateDoticsRouteImport } from './routes/save-the-date[.]ics'
 import { Route as PublicIndexRouteImport } from './routes/_public/index'
@@ -30,10 +29,6 @@ import { Route as AdminContentBlockRouteImport } from './routes/admin/content/$b
 import { Route as AdminContentPhotosRouteImport } from './routes/admin/content/photos'
 import { Route as ApiContentSnapshotRouteImport } from './routes/api/content.snapshot'
 
-const PublicRouteRoute = PublicRouteRouteImport.update({
-  id: '/_public',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const AdminRouteRoute = AdminRouteRouteImport.update({
   id: '/admin',
   path: '/admin',
@@ -45,14 +40,14 @@ const SaveTheDateDoticsRoute = SaveTheDateDoticsRouteImport.update({
   getParentRoute: () => rootRouteImport,
 } as any)
 const PublicIndexRoute = PublicIndexRouteImport.update({
-  id: '/',
+  id: '/_public/',
   path: '/',
-  getParentRoute: () => PublicRouteRoute,
+  getParentRoute: () => rootRouteImport,
 } as any)
 const PublicInviteRoute = PublicInviteRouteImport.update({
-  id: '/invite',
+  id: '/_public/invite',
   path: '/invite',
-  getParentRoute: () => PublicRouteRoute,
+  getParentRoute: () => rootRouteImport,
 } as any)
 const AdminIndexRoute = AdminIndexRouteImport.update({
   id: '/',
@@ -131,7 +126,6 @@ const ApiContentSnapshotRoute = ApiContentSnapshotRouteImport.update({
 } as any)
 
 export interface FileRoutesByFullPath {
-  '/': typeof PublicIndexRoute
   '/admin': typeof AdminRouteRouteWithChildren
   '/save-the-date.ics': typeof SaveTheDateDoticsRoute
   '/invite': typeof PublicInviteRoute
@@ -145,6 +139,7 @@ export interface FileRoutesByFullPath {
   '/api/health': typeof ApiHealthRoute
   '/api/live': typeof ApiLiveRoute
   '/media/$': typeof MediaSplatRoute
+  '/': typeof PublicIndexRoute
   '/admin/': typeof AdminIndexRoute
   '/admin/content/$block': typeof AdminContentBlockRoute
   '/admin/content/photos': typeof AdminContentPhotosRoute
@@ -173,7 +168,6 @@ export interface FileRoutesByTo {
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
-  '/_public': typeof PublicRouteRouteWithChildren
   '/admin': typeof AdminRouteRouteWithChildren
   '/save-the-date.ics': typeof SaveTheDateDoticsRoute
   '/_public/invite': typeof PublicInviteRoute
@@ -197,7 +191,6 @@ export interface FileRoutesById {
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
-    | '/'
     | '/admin'
     | '/save-the-date.ics'
     | '/invite'
@@ -211,6 +204,7 @@ export interface FileRouteTypes {
     | '/api/health'
     | '/api/live'
     | '/media/$'
+    | '/'
     | '/admin/'
     | '/admin/content/$block'
     | '/admin/content/photos'
@@ -238,7 +232,6 @@ export interface FileRouteTypes {
     | '/admin/content'
   id:
     | '__root__'
-    | '/_public'
     | '/admin'
     | '/save-the-date.ics'
     | '/_public/invite'
@@ -261,24 +254,18 @@ export interface FileRouteTypes {
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
-  PublicRouteRoute: typeof PublicRouteRouteWithChildren
   AdminRouteRoute: typeof AdminRouteRouteWithChildren
   SaveTheDateDoticsRoute: typeof SaveTheDateDoticsRoute
+  PublicInviteRoute: typeof PublicInviteRoute
   ApiHealthRoute: typeof ApiHealthRoute
   ApiLiveRoute: typeof ApiLiveRoute
   MediaSplatRoute: typeof MediaSplatRoute
+  PublicIndexRoute: typeof PublicIndexRoute
   ApiContentSnapshotRoute: typeof ApiContentSnapshotRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/_public': {
-      id: '/_public'
-      path: ''
-      fullPath: '/'
-      preLoaderRoute: typeof PublicRouteRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/admin': {
       id: '/admin'
       path: '/admin'
@@ -298,14 +285,14 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof PublicIndexRouteImport
-      parentRoute: typeof PublicRouteRoute
+      parentRoute: typeof rootRouteImport
     }
     '/_public/invite': {
       id: '/_public/invite'
       path: '/invite'
       fullPath: '/invite'
       preLoaderRoute: typeof PublicInviteRouteImport
-      parentRoute: typeof PublicRouteRoute
+      parentRoute: typeof rootRouteImport
     }
     '/admin/': {
       id: '/admin/'
@@ -415,20 +402,6 @@ declare module '@tanstack/react-router' {
   }
 }
 
-interface PublicRouteRouteChildren {
-  PublicInviteRoute: typeof PublicInviteRoute
-  PublicIndexRoute: typeof PublicIndexRoute
-}
-
-const PublicRouteRouteChildren: PublicRouteRouteChildren = {
-  PublicInviteRoute: PublicInviteRoute,
-  PublicIndexRoute: PublicIndexRoute,
-}
-
-const PublicRouteRouteWithChildren = PublicRouteRoute._addFileChildren(
-  PublicRouteRouteChildren,
-)
-
 interface AdminRouteRouteChildren {
   AdminActivityRoute: typeof AdminActivityRoute
   AdminAsoEbiRoute: typeof AdminAsoEbiRoute
@@ -462,12 +435,13 @@ const AdminRouteRouteWithChildren = AdminRouteRoute._addFileChildren(
 )
 
 const rootRouteChildren: RootRouteChildren = {
-  PublicRouteRoute: PublicRouteRouteWithChildren,
   AdminRouteRoute: AdminRouteRouteWithChildren,
   SaveTheDateDoticsRoute: SaveTheDateDoticsRoute,
+  PublicInviteRoute: PublicInviteRoute,
   ApiHealthRoute: ApiHealthRoute,
   ApiLiveRoute: ApiLiveRoute,
   MediaSplatRoute: MediaSplatRoute,
+  PublicIndexRoute: PublicIndexRoute,
   ApiContentSnapshotRoute: ApiContentSnapshotRoute,
 }
 export const routeTree = rootRouteImport

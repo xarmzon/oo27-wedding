@@ -1,6 +1,7 @@
 import { siteUrl } from '@oo27/core/site';
 import { weddingStructuredData } from '@oo27/core/structured-data';
 import { createFileRoute } from '@tanstack/react-router';
+import { AdminLink } from '@/features/admin/admin-link.tsx';
 import { Countdown } from '@/features/countdown/countdown.tsx';
 import { Footer } from '@/features/footer/footer.tsx';
 import { Hero } from '@/features/hero/hero.tsx';
@@ -48,6 +49,7 @@ function Home() {
         day={home.day}
         hashtag={home.hashtag}
       />
+      <AdminLink />
     </>
   );
 }

@@ -63,7 +63,8 @@ test('the card is an invitation once invitations are out', async ({ page }) => {
   await expect(page.getByText('You’re invited to the wedding of')).toBeVisible();
 });
 
-test('“View admin” is there and covers nothing', async ({ page }) => {
+test('closed or open, it fits on the first screen, without “View admin”', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
   for (const [width, height] of [
     [320, 568],
     [375, 667],
@@ -74,20 +75,9 @@ test('“View admin” is there and covers nothing', async ({ page }) => {
     for (const path of ['/invite', '/invite#open']) {
       await page.goto('about:blank');
       await page.goto(path);
-      const admin = page.getByRole('link', { name: 'View admin' });
-      await expect(admin).toBeInViewport({ ratio: 1 });
-      const other = path === '/invite' ? page.getByText('Tap the seal to open') : onward(page);
-      await expect(other).toBeInViewport({ ratio: 1 });
-      const a = await admin.boundingBox();
-      await expect
-        .poll(
-          async () => {
-            const b = await other.boundingBox();
-            return a && b && b.y + b.height <= a.y;
-          },
-          { message: `${path} at ${width} × ${height}` },
-        )
-        .toBe(true);
+      const last = path === '/invite' ? page.getByText('Tap the seal to open') : onward(page);
+      await expect(last, `${path} at ${width} × ${height}`).toBeInViewport({ ratio: 1 });
+      await expect(page.getByRole('link', { name: 'View admin' })).toHaveCount(0);
     }
   }
 });
