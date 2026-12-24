@@ -9,7 +9,7 @@ import { publicVault } from './services/vault.ts';
 
 /** Only what the page shows. Whatever this returns can be read by every guest. */
 export const getHome = createServerFn().handler(async () => {
-  const { settings, memories, story } = await siteContent();
+  const { settings, memories, story, moments } = await siteContent();
   const { bride, groom, weddingAt, city, venue, hashtag, hero, sharing } = settings;
   const { title, description, photo } = sharing;
   return {
@@ -26,6 +26,7 @@ export const getHome = createServerFn().handler(async () => {
     photo: hero?.key ? hero : null,
     vault: publicVault(memories),
     story,
+    moments,
     quote: settings.storyQuote,
     title,
     description,

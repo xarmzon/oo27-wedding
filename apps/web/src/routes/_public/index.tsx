@@ -7,6 +7,7 @@ import { Footer } from '@/features/footer/footer.tsx';
 import { Hero } from '@/features/hero/hero.tsx';
 import { Marquee } from '@/features/hero/marquee.tsx';
 import { HomeScreen } from '@/features/home-screen/home-screen.tsx';
+import { Moments } from '@/features/moments/moments.tsx';
 import { OurDay } from '@/features/save-the-date/our-day.tsx';
 import { SaveTheDate } from '@/features/save-the-date/save-the-date.tsx';
 import { pageHead } from '@/features/site/page-head.ts';
@@ -48,6 +49,7 @@ function Home() {
         <Vault slots={home.vault} />
         <HomeScreen />
         <Story milestones={home.story} quote={home.quote} />
+        <Moments moments={home.moments} />
       </main>
       <Footer
         bride={home.bride.short}
