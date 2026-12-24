@@ -79,7 +79,16 @@ export function SaveTheDate({ bride, groom, day, isoDay, city, hashtag, googleUr
         </a>
       </p>
       <p className="mt-3 text-balance font-semibold text-[13px] text-onion-50 uppercase tracking-[0.2em]">
-        {invitationReleased ? 'Our invitations are out' : 'Formal invitation to follow'}
+        {invitationReleased ? (
+          <a
+            href="/invite"
+            className="inline-flex min-h-11 items-center rounded-lg px-3 underline underline-offset-4 outline-none hover:text-ivory focus-visible:ring-3 focus-visible:ring-ivory"
+          >
+            Our invitations are out
+          </a>
+        ) : (
+          'Formal invitation to follow'
+        )}
       </p>
       <p className="mt-2 font-semibold text-[15px] text-champagne">{hashtag}</p>
     </section>

@@ -44,7 +44,10 @@ test('the page shows who is coming and that invitations are out', async ({ page 
   await answer(page, { going: 1204, invitationReleased: true });
   await page.goto('/');
   await expect(page.getByText('1,204 people are coming so far')).toBeVisible();
-  await expect(page.getByText('Our invitations are out')).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Our invitations are out' })).toHaveAttribute(
+    'href',
+    '/invite',
+  );
   await expect(page.getByText('Formal invitation to follow')).toHaveCount(0);
 });
 

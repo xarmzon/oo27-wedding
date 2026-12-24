@@ -1,12 +1,13 @@
 import { ScriptOnce } from '@tanstack/react-router';
 
 /**
- * Shows the splash on a first visit. A link to a section, a browser that blocks storage and a wish
- * for less motion all skip it. The splash isn't on the page yet, so this listens for it.
+ * Shows the splash on a first visit. The envelope, a link to a section, a browser that blocks
+ * storage and a wish for less motion all skip it. The splash isn't on the page yet, so this listens for it.
  */
 const decide = `(() => {
   const root = document.documentElement;
   try {
+    if (/^\\/invite\\/?$/.test(location.pathname)) localStorage.setItem('oo27-welcomed', '1');
     if (location.pathname !== '/' || location.hash || localStorage.getItem('oo27-welcomed')) return;
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     localStorage.setItem('oo27-welcomed', '1');
