@@ -7,7 +7,8 @@ import { ScriptOnce } from '@tanstack/react-router';
  * It also marks a guest who already signed up, so they never see the empty form (join-card.tsx), and
  * lets the browser skip the sections far down while the page opens (globals.css). Safari jumps if it
  * meets a skipped section while scrolling, so the guest's first move ends it, and a page that opens
- * further down never starts it.
+ * further down never starts it. A screen reader can jump without a touch or a key, so what is in the
+ * middle of the screen then stays there.
  */
 const decide = `(() => {
   const root = document.documentElement;
@@ -15,8 +16,11 @@ const decide = `(() => {
     root.dataset.opening = '';
     const moves = ['pointerdown', 'touchstart', 'wheel', 'keydown', 'scroll'];
     const opened = () => {
-      delete root.dataset.opening;
       for (const move of moves) removeEventListener(move, opened, true);
+      const seen = scrollY > 0 && document.elementFromPoint(innerWidth / 2, innerHeight / 2);
+      const top = seen && seen.getBoundingClientRect().top;
+      delete root.dataset.opening;
+      if (seen) scrollBy({ top: seen.getBoundingClientRect().top - top, behavior: 'instant' });
     };
     for (const move of moves) addEventListener(move, opened, { capture: true, passive: true });
   }

@@ -30,3 +30,19 @@ test('a page that opens further down never waits', async ({ page }) => {
   await page.reload();
   expect(await isSkipping(page)).toBe(false);
 });
+
+test('a jump without a touch or a key, as a screen reader makes, stays where it lands', async ({
+  page,
+}) => {
+  await page.goto('/');
+  const title = page.locator('#moments-title');
+  await title.evaluate((heading) => heading.scrollIntoView({ block: 'center' }));
+  await expect.poll(() => isSkipping(page)).toBe(false);
+  await expect(title).toBeInViewport();
+  const middle = await title.evaluate((heading) => {
+    const { top, bottom } = heading.getBoundingClientRect();
+    return (top + bottom) / 2 / window.innerHeight;
+  });
+  expect(middle).toBeGreaterThan(0.4);
+  expect(middle).toBeLessThan(0.6);
+});
