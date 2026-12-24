@@ -124,6 +124,9 @@ targets stay the same.
 | The grid works out its rows from the number of milestones | They can be added and removed in the admin, and the design only covers six. |
 | A milestone without a photo has painted flowers on wide screens and only its words on phones | The page looks finished before all photos are in. |
 | “Our love story” is the heading on every screen, and titles have no added full stop | The design has two versions. Titles show as the couple type them. |
+| The moments have arrow buttons for a mouse, and “Swipe through” only on touch screens | A mouse can’t swipe. |
+| Moments are polaroids with captions on every screen, and run to the edge of the screen | `DESIGN.md` asks for polaroids. A card cut off at the edge shows there is more. |
+| A moment without a photo shows painted flowers | Guests should not see an empty box or a file name. |
 
 ## Open questions for the couple
 
