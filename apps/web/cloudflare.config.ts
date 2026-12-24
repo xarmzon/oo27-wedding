@@ -10,7 +10,7 @@ const databases = {
 
 /** Shown in the page, so not secret. */
 const turnstileSiteKey = {
-  production: '1x00000000000000000000AA',
+  production: '0x4AAAAAAHACepFOnTJRV6Tc',
   test: '1x00000000000000000000AA',
 };
 
