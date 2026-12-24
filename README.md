@@ -108,15 +108,15 @@ run `pnpm db:migrate:preview`.
 
 ## Find your way around
 
-| Path                             | What lives there                                               |
-| -------------------------------- | -------------------------------------------------------------- |
-| [`apps/web`](apps/web)           | The app: public site, `/admin` and `/api`                      |
-| [`packages/ui`](packages/ui)     | shadcn/ui components, colours and fonts                        |
-| [`packages/db`](packages/db)     | Drizzle schema and D1 migrations                               |
-| [`packages/core`](packages/core) | Rules shared by browser and server, such as money formatting   |
-| [`tooling`](tooling)             | Shared TypeScript and Biome settings                           |
-| [`docs`](docs)                   | Specs, seed content and the [decisions log](docs/DECISIONS.md) |
-| [`design`](design)               | The approved design, for reference only                        |
+| Path                             | What lives there                                                                                                    |
+| -------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| [`apps/web`](apps/web)           | The app: public site, `/admin` and `/api`                                                                           |
+| [`packages/ui`](packages/ui)     | shadcn/ui components, colours and fonts                                                                             |
+| [`packages/db`](packages/db)     | Drizzle schema and D1 migrations                                                                                    |
+| [`packages/core`](packages/core) | Rules shared by browser and server, such as money formatting                                                        |
+| [`tooling`](tooling)             | Shared TypeScript and Biome settings                                                                                |
+| [`docs`](docs)                   | Specs, seed content, [Cloudflare values and secrets](docs/CLOUDFLARE.md) and the [decisions log](docs/DECISIONS.md) |
+| [`design`](design)               | The approved design, for reference only                                                                             |
 
 ## The bar we hold
 

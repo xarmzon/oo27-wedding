@@ -9,20 +9,7 @@
 | `RL_PUBLIC` | Rate Limiting | e.g. 10 writes / 60 s per key on public endpoints |
 | `ASSETS` | Static Assets | prerendered pages and the client build |
 
-Vars and secrets (`.dev.vars` locally, dashboard/`wrangler secret` in prod):
-
-| Name | Kind | Purpose |
-|---|---|---|
-| `SITE_URL` | optional build variable | where the build reads the content. The default is the live site |
-| `ACCESS_TEAM_DOMAIN` | var | `https://<team>.cloudflareaccess.com` |
-| `ACCESS_AUD` | var | Access application AUD tag |
-| `ADMIN_EMAILS` | secret | comma list. A second check on top of the Access policy |
-| `TURNSTILE_SITE_KEY` | var in `cloudflare.config.ts` | the public half of the Turnstile widget |
-| `TURNSTILE_SECRET` | secret | the private half. Previews and laptops use Cloudflare’s public test keys, which let everyone through |
-| `HASH_SALT` | secret | HMAC salt for voter/device hashes and IP hashes. Never change it: old hashes would stop matching |
-| `BUILD_TOKEN` | secret, and the same value as a build variable | lets the build pull the content snapshot |
-| `DEPLOY_HOOK_URL` | secret | Workers Builds deploy hook, used by the admin **Publish** button |
-| `DEV_ADMIN_EMAIL` | `.dev.vars` only | auth bypass when `import.meta.env.DEV` is true. Never set in prod |
+The other values and secrets are in [CLOUDFLARE.md](CLOUDFLARE.md): what each one does, and how to set it.
 
 ## Schema (Drizzle → D1)
 
