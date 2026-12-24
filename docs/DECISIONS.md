@@ -118,6 +118,8 @@ targets stay the same.
 | A memory opens by itself on its day, without a publish | `/api/live` sends it. Moving an open memory to a later date does need a publish. |
 | A memory’s photo opens large with a tap | The design shows it only 84 px wide. |
 | An open memory without a photo shows a heart | Guests should not see an empty box or a file name. |
+| “Add us to your home screen” is ready before the rest of “On the day”, under the memory vault | The couple asked for it. A new memory each month is the reason to come back. |
+| Guests see only the steps for their own phone. Computers show both | One short list is easier to follow. |
 
 ## Open questions for the couple
 
