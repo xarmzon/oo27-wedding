@@ -157,3 +157,9 @@
     linear-gradient(to right, transparent, black 30%);
   mask-composite: intersect;
 }
+
+/* Far down the page, so they wait for the guest's first move (splash-script.tsx). */
+[data-opening] #save-the-date ~ section {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 1000px;
+}

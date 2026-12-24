@@ -141,6 +141,7 @@ targets stay the same.
 | “We’ve saved 2 spots” leaves out the city | “Your spot for you coming from Elsewhere” reads badly. |
 | The travel guide marks the routes of everyone signed up in the browser, and opens on the first tab with the latest guest’s route | A guest from abroad has no road route, so “By road” would show them nothing. |
 | Switching the travel tabs loads its code as the guest comes near. All four tabs are in the page from the start | Base UI’s tabs would put the page over its 150 KB limit. |
+| The browser skips the sections after Save the date while the page opens, until the guest’s first touch, key or scroll | Laying out the whole page at once cost the 100 in Lighthouse. Skipping them for longer made Safari jump by about 100 px. |
 | Once the venue is shown, the travel guide names it and the Maps link opens it | One switch in Settings changes every place. |
 
 ## Open questions for the couple
