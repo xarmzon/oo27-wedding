@@ -52,8 +52,8 @@
     -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter Variable", "Inter Fallback Android",
     "Inter Fallback", system-ui, sans-serif;
   --font-display:
-    -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter Variable", "Inter Fallback Display",
-    system-ui, sans-serif;
+    -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter Variable", "Inter Fallback Android",
+    "Inter Fallback Display", system-ui, sans-serif;
 
   --color-plum: #4a1a33;
   --color-plum-2: #8a3d63;

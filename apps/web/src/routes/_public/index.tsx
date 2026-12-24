@@ -14,6 +14,7 @@ import { SaveTheDate } from '@/features/save-the-date/save-the-date.tsx';
 import { pageHead } from '@/features/site/page-head.ts';
 import { Splash } from '@/features/splash/splash.tsx';
 import { Story } from '@/features/story/story.tsx';
+import { Travel } from '@/features/travel/travel.tsx';
 import { Vault } from '@/features/vault/vault.tsx';
 import { getHome } from '@/server/home.ts';
 
@@ -56,6 +57,7 @@ function Home() {
           maxParty={home.maxParty}
           turnstileKey={home.turnstileKey}
         />
+        <Travel tabs={home.travel} city={home.city} venue={home.venue} mapUrl={home.mapUrl} />
       </main>
       <Footer
         bride={home.bride.short}

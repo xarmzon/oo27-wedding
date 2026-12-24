@@ -139,6 +139,9 @@ targets stay the same.
 | Signing up twice from two phones makes two sign-ups | Changing one by its phone number would let anyone change someone else’s. The guest list marks duplicates, to merge. |
 | Guests see a range such as “200–249” coming, here and in the countdown. The exact number never leaves the server | The couple asked for it. The admin still shows the real count. |
 | “We’ve saved 2 spots” leaves out the city | “Your spot for you coming from Elsewhere” reads badly. |
+| The travel guide marks the routes of everyone signed up in the browser, and opens on the first tab with the latest guest’s route | A guest from abroad has no road route, so “By road” would show them nothing. |
+| Switching the travel tabs loads its code as the guest comes near. All four tabs are in the page from the start | Base UI’s tabs would put the page over its 150 KB limit. |
+| Once the venue is shown, the travel guide names it and the Maps link opens it | One switch in Settings changes every place. |
 
 ## Open questions for the couple
 
