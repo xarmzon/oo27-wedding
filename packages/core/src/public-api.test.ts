@@ -35,7 +35,7 @@ describe('joining', () => {
   it('needs a number only for WhatsApp updates', () => {
     expect(joinSchema.parse({ ...guest, phone: '', whatsappOptIn: false }).phone).toBeNull();
     expect(problems(joinSchema.safeParse({ ...guest, phone: '' }))).toEqual({
-      phone: 'We need your number to send WhatsApp updates',
+      phone: 'Enter your number, or switch updates off',
     });
   });
 

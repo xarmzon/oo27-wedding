@@ -128,6 +128,18 @@ targets stay the same.
 | Moments are polaroids with captions on every screen, and run to the edge of the screen | `DESIGN.md` asks for polaroids. A card cut off at the edge shows there is more. |
 | A moment without a photo shows painted flowers | Guests should not see an empty box or a file name. |
 
+## Phase 4: be there
+
+| Decision | Why |
+|---|---|
+| The sign-up form is on the page from the start, but its code loads only as the guest comes near it | The checks for phone numbers are heavy, and most of the page is above it. |
+| Production refuses every form until `TURNSTILE_SECRET` and `HASH_SALT` are set | A missing key must not quietly switch the spam check off. |
+| A guest’s browser remembers their answer, so “Change my answer” changes the same sign-up | Otherwise every change would count the guest twice. |
+| Several people can sign up on one phone. It lists them, each with their own “Change” | Families share phones. The second guest would otherwise replace the first. |
+| Signing up twice from two phones makes two sign-ups | Changing one by its phone number would let anyone change someone else’s. The guest list marks duplicates, to merge. |
+| Guests see a range such as “200–249” coming, here and in the countdown. The exact number never leaves the server | The couple asked for it. The admin still shows the real count. |
+| “We’ve saved 2 spots” leaves out the city | “Your spot for you coming from Elsewhere” reads badly. |
+
 ## Open questions for the couple
 
 Question 5 is answered above. The rest of the list is at the end of [PLAN.md](PLAN.md).

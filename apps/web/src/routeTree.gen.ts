@@ -23,6 +23,7 @@ import { Route as AdminPublishRouteImport } from './routes/admin/publish'
 import { Route as AdminSettingsRouteImport } from './routes/admin/settings'
 import { Route as ApiHealthRouteImport } from './routes/api/health'
 import { Route as ApiLiveRouteImport } from './routes/api/live'
+import { Route as ApiSignupsRouteImport } from './routes/api/signups'
 import { Route as MediaSplatRouteImport } from './routes/media.$'
 import { Route as AdminContentIndexRouteImport } from './routes/admin/content/index'
 import { Route as AdminContentBlockRouteImport } from './routes/admin/content/$block'
@@ -99,6 +100,11 @@ const ApiLiveRoute = ApiLiveRouteImport.update({
   path: '/api/live',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiSignupsRoute = ApiSignupsRouteImport.update({
+  id: '/api/signups',
+  path: '/api/signups',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const MediaSplatRoute = MediaSplatRouteImport.update({
   id: '/media/$',
   path: '/media/$',
@@ -138,6 +144,7 @@ export interface FileRoutesByFullPath {
   '/admin/settings': typeof AdminSettingsRoute
   '/api/health': typeof ApiHealthRoute
   '/api/live': typeof ApiLiveRoute
+  '/api/signups': typeof ApiSignupsRoute
   '/media/$': typeof MediaSplatRoute
   '/': typeof PublicIndexRoute
   '/admin/': typeof AdminIndexRoute
@@ -158,6 +165,7 @@ export interface FileRoutesByTo {
   '/admin/settings': typeof AdminSettingsRoute
   '/api/health': typeof ApiHealthRoute
   '/api/live': typeof ApiLiveRoute
+  '/api/signups': typeof ApiSignupsRoute
   '/media/$': typeof MediaSplatRoute
   '/': typeof PublicIndexRoute
   '/admin': typeof AdminIndexRoute
@@ -180,6 +188,7 @@ export interface FileRoutesById {
   '/admin/settings': typeof AdminSettingsRoute
   '/api/health': typeof ApiHealthRoute
   '/api/live': typeof ApiLiveRoute
+  '/api/signups': typeof ApiSignupsRoute
   '/media/$': typeof MediaSplatRoute
   '/_public/': typeof PublicIndexRoute
   '/admin/': typeof AdminIndexRoute
@@ -203,6 +212,7 @@ export interface FileRouteTypes {
     | '/admin/settings'
     | '/api/health'
     | '/api/live'
+    | '/api/signups'
     | '/media/$'
     | '/'
     | '/admin/'
@@ -223,6 +233,7 @@ export interface FileRouteTypes {
     | '/admin/settings'
     | '/api/health'
     | '/api/live'
+    | '/api/signups'
     | '/media/$'
     | '/'
     | '/admin'
@@ -244,6 +255,7 @@ export interface FileRouteTypes {
     | '/admin/settings'
     | '/api/health'
     | '/api/live'
+    | '/api/signups'
     | '/media/$'
     | '/_public/'
     | '/admin/'
@@ -259,6 +271,7 @@ export interface RootRouteChildren {
   PublicInviteRoute: typeof PublicInviteRoute
   ApiHealthRoute: typeof ApiHealthRoute
   ApiLiveRoute: typeof ApiLiveRoute
+  ApiSignupsRoute: typeof ApiSignupsRoute
   MediaSplatRoute: typeof MediaSplatRoute
   PublicIndexRoute: typeof PublicIndexRoute
   ApiContentSnapshotRoute: typeof ApiContentSnapshotRoute
@@ -364,6 +377,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiLiveRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/signups': {
+      id: '/api/signups'
+      path: '/api/signups'
+      fullPath: '/api/signups'
+      preLoaderRoute: typeof ApiSignupsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/media/$': {
       id: '/media/$'
       path: '/media/$'
@@ -440,6 +460,7 @@ const rootRouteChildren: RootRouteChildren = {
   PublicInviteRoute: PublicInviteRoute,
   ApiHealthRoute: ApiHealthRoute,
   ApiLiveRoute: ApiLiveRoute,
+  ApiSignupsRoute: ApiSignupsRoute,
   MediaSplatRoute: MediaSplatRoute,
   PublicIndexRoute: PublicIndexRoute,
   ApiContentSnapshotRoute: ApiContentSnapshotRoute,

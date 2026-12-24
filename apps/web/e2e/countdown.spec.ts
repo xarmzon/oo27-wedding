@@ -2,7 +2,7 @@ import { expect, type Page, test } from '@playwright/test';
 
 const live = {
   now: '2027-06-24T08:00:00.000Z',
-  going: 0,
+  going: null as string | null,
   memories: [],
   liveStream: { isOpen: false, url: null },
   uploadsOpen: false,
@@ -41,9 +41,9 @@ test('the countdown stops at the wedding', async ({ page }) => {
 });
 
 test('the page shows who is coming and that invitations are out', async ({ page }) => {
-  await answer(page, { going: 1204, invitationReleased: true });
+  await answer(page, { going: '200–249', invitationReleased: true });
   await page.goto('/');
-  await expect(page.getByText('1,204 people are coming so far')).toBeVisible();
+  await expect(page.getByText('200–249 people are coming so far')).toBeVisible();
   await expect(page.getByRole('link', { name: 'Our invitations are out' })).toHaveAttribute(
     'href',
     '/invite',
@@ -65,5 +65,5 @@ test('the live address answers with fresh data', async ({ request }) => {
   expect(response.headers()['cache-control']).toBe('public, max-age=30');
   const body = await response.json();
   expect(Date.parse(body.now)).toBeGreaterThan(0);
-  expect(body.going).toBeGreaterThanOrEqual(0);
+  expect(body.going === null || body.going.includes('–')).toBe(true);
 });

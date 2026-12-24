@@ -11,16 +11,20 @@ export const baseHeaders = {
   'Permissions-Policy': 'camera=(self), microphone=(), geolocation=(), payment=(), usb=()',
 } as const;
 
+/** Turnstile, which checks that a person sends our forms. */
+const turnstile = 'https://challenges.cloudflare.com';
+
 /** `scriptSources` are the nonce or hashes that allow this page's own inline scripts. */
 export function contentSecurityPolicy(scriptSources: readonly string[]): string {
   return [
     "default-src 'self'",
-    ["script-src 'self'", ...scriptSources].join(' '),
+    ["script-src 'self'", turnstile, ...scriptSources].join(' '),
     // React and the shadcn components set inline style attributes.
     "style-src 'self' 'unsafe-inline'",
     "img-src 'self' data: blob:",
     "font-src 'self'",
     "connect-src 'self'",
+    `frame-src ${turnstile}`,
     "object-src 'none'",
     "base-uri 'self'",
     "form-action 'self'",

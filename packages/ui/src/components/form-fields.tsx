@@ -2,7 +2,7 @@ import { photoUrl } from '@oo27/core/photo-url';
 import { type Photo, UPLOADING } from '@oo27/core/photos';
 import { Field as FormField, useSelector } from '@tanstack/react-form';
 import { cn } from 'cn';
-import { ImagePlusIcon, PlusIcon, XIcon } from 'lucide-react';
+import { ImagePlusIcon, MinusIcon, PlusIcon, XIcon } from 'lucide-react';
 import * as React from 'react';
 import {
   fieldContext,
@@ -16,7 +16,7 @@ import { Field, FieldDescription, FieldError, FieldLabel } from './field.tsx';
 import { Input } from './input.tsx';
 import { NumberInput } from './number-input.tsx';
 import { OptionSelect } from './option-select.tsx';
-import { RadioGroup, RadioGroupItem } from './radio-group.tsx';
+import { RadioChip, RadioGroup, RadioGroupItem } from './radio-group.tsx';
 import { Switch } from './switch.tsx';
 import { Textarea } from './textarea.tsx';
 
@@ -55,7 +55,7 @@ function FormFieldGroup({
   const errors = useFieldError();
   return (
     <Field data-invalid={errors !== null}>
-      <FieldLabel htmlFor={name}>
+      <FieldLabel id={`${name}-label`} htmlFor={name}>
         {label}
         {required && (
           <span aria-hidden className="-ml-1 text-destructive">
@@ -177,6 +177,70 @@ export function SelectField({
         options={options}
         onChange={handleChange}
       />
+    </FormFieldGroup>
+  );
+}
+
+type ChipsFieldProps = GroupProps & { options: readonly string[]; className?: string };
+
+/** One choice from a few short ones, all in view. */
+export function ChipsField({ options, className, ...group }: ChipsFieldProps) {
+  const { handleChange } = useFieldContext<string>();
+  const control = useControl(group);
+  return (
+    <FormFieldGroup {...group}>
+      <RadioGroup
+        {...control}
+        aria-labelledby={`${control.id}-label`}
+        className={cn('flex flex-wrap', className)}
+        onValueChange={(value) => handleChange(String(value))}
+      >
+        {options.map((option) => (
+          <RadioChip key={option} value={option}>
+            {option}
+          </RadioChip>
+        ))}
+      </RadioGroup>
+    </FormFieldGroup>
+  );
+}
+
+type StepperFieldProps = GroupProps & {
+  min: number;
+  max: number;
+  /** What to show for a number, such as “Just me” for 1. */
+  format?: (value: number) => string;
+};
+
+/** A small number, changed with two buttons. Holds a number, not text. */
+export function StepperField({ min, max, format = String, ...group }: StepperFieldProps) {
+  const { name, state, handleChange } = useFieldContext<number>();
+  const { value } = state;
+  const step = (label: string, next: number, icon: React.ReactNode) => (
+    <Button
+      variant="outline"
+      size="icon"
+      className="size-12 rounded-full border-onion bg-card aria-disabled:cursor-default aria-disabled:opacity-40"
+      aria-label={label}
+      // Not `disabled` at the limit: that would drop the keyboard's place in the form.
+      aria-disabled={next < min || next > max}
+      onClick={() => handleChange(Math.min(max, Math.max(min, next)))}
+    >
+      {icon}
+    </Button>
+  );
+  return (
+    <FormFieldGroup {...group}>
+      <div
+        role="group"
+        aria-labelledby={`${name}-label`}
+        aria-describedby={`${name}-note`}
+        className="flex items-center gap-3"
+      >
+        {step('Fewer', value - 1, <MinusIcon />)}
+        <output className="min-w-27 text-center font-bold text-lg">{format(value)}</output>
+        {step('More', value + 1, <PlusIcon />)}
+      </div>
     </FormFieldGroup>
   );
 }
@@ -389,12 +453,31 @@ export function CheckboxField({ label }: { label: string }) {
   );
 }
 
-export function SwitchField({ label }: { label: string }) {
+type SwitchFieldProps = {
+  label: string;
+  description?: string;
+  size?: React.ComponentProps<typeof Switch>['size'];
+  className?: string;
+};
+
+export function SwitchField({ label, description, size, className }: SwitchFieldProps) {
   const field = useFieldContext<boolean>();
   return (
-    <FieldLabel className="min-h-11 items-center justify-between has-data-checked:bg-transparent">
-      {label}
-      <Switch checked={field.state.value} onCheckedChange={field.handleChange} />
+    <FieldLabel
+      className={cn(
+        'min-h-11 items-center justify-between has-data-checked:bg-transparent',
+        className,
+      )}
+    >
+      {description ? (
+        <span className="grid gap-0.5">
+          {label}
+          <span className="font-normal text-muted-foreground">{description}</span>
+        </span>
+      ) : (
+        label
+      )}
+      <Switch size={size} checked={field.state.value} onCheckedChange={field.handleChange} />
     </FieldLabel>
   );
 }
@@ -541,7 +624,8 @@ export function Form(props: Omit<React.ComponentProps<'form'>, 'onSubmit' | 'noV
         event.preventDefault();
         const element = event.currentTarget;
         await form.handleSubmit();
-        element.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus();
+        const wrong = element.querySelector<HTMLElement>('[aria-invalid="true"]');
+        (wrong?.querySelector<HTMLElement>('[role=radio]') ?? wrong)?.focus();
       }}
     />
   );

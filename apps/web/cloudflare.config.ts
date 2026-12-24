@@ -8,6 +8,12 @@ const databases = {
   local: { name: 'oo27-preview', id: '00000000-0000-4000-8000-000000000027' },
 };
 
+/** Shown in the page, so not secret. */
+const turnstileSiteKey = {
+  production: '0x4AAAAAAHACepFOnTJRV6Tc',
+  test: '1x00000000000000000000AA',
+};
+
 /**
  * One Worker serves the site, the admin and the API. `main` deploys production; every other
  * branch deploys a Worker Preview, which uses the preview database and bucket. Local
@@ -46,6 +52,11 @@ export default defineConfig(({ isPreview, mode }) => {
           simple: { limit: 10, period: 60 },
         }),
         ASSETS: bindings.assets(),
+        // Everywhere but production uses Cloudflare's public test keys, which let everyone through.
+        // Production's TURNSTILE_SECRET and HASH_SALT are secrets, set on the Worker.
+        TURNSTILE_SITE_KEY: bindings.text(turnstileSiteKey[isProduction ? 'production' : 'test']),
+        TURNSTILE_SECRET: !isProduction && bindings.text('1x0000000000000000000000000000000AA'),
+        HASH_SALT: !isProduction && bindings.text('not-a-secret'),
         // Neither value is secret: both show up in the login address. See docs/ACCESS.md.
         ACCESS_TEAM_DOMAIN: bindings.text('https://purple-smoke-da41.cloudflareaccess.com'),
         ACCESS_AUD: bindings.text(

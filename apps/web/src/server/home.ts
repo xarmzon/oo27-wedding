@@ -1,3 +1,4 @@
+import { env } from 'cloudflare:workers';
 import { googleCalendarUrl } from '@oo27/core/calendar';
 import { photoUrl } from '@oo27/core/photo-url';
 import { siteUrl } from '@oo27/core/site';
@@ -28,6 +29,9 @@ export const getHome = createServerFn().handler(async () => {
     story,
     moments,
     quote: settings.storyQuote,
+    fromOptions: settings.fromOptions,
+    maxParty: settings.maxParty,
+    turnstileKey: env.TURNSTILE_SITE_KEY,
     title,
     description,
     picture: photo.key

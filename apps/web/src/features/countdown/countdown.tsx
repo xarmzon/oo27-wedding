@@ -14,7 +14,7 @@ export function Countdown({ weddingAt }: { weddingAt: string }) {
   // The page is built long before it is read, so only the browser knows what is left.
   const now = useSyncExternalStore(everySecond, thisSecond, () => null);
   const left = now === null ? null : countdown(weddingAt, now);
-  const going = useLive()?.going ?? 0;
+  const going = useLive()?.going;
   const percent = left?.percent ?? 0;
   return (
     <section id="countdown" className="bg-card px-5.5 py-13 text-center md:py-28">
@@ -62,8 +62,7 @@ export function Countdown({ weddingAt }: { weddingAt: string }) {
           We’re <strong className="text-plum">{percent}%</strong> of the way to forever.
         </p>
         <p className="mt-5 min-h-6 font-semibold text-plum">
-          {going > 0 &&
-            `${going.toLocaleString('en-GB')} ${going === 1 ? 'person is' : 'people are'} coming so far`}
+          {going && `${going} people are coming so far`}
         </p>
       </div>
     </section>

@@ -42,8 +42,10 @@ it('counts everyone but declined and deleted guests, and adds the couple’s own
       { ...guest, status: 'declined' },
       { ...guest, deletedAt: 'now' },
     ]);
-  await set('goingCountOffset', 10);
-  expect((await at('2027-01-01T00:00:00Z')).going).toBe(16);
+  await set('goingCountOffset', 18);
+  expect((await at('2027-01-01T00:00:00Z')).going).toBe('10–24');
+  await set('goingCountOffset', 19);
+  expect((await at('2027-01-01T00:00:00Z')).going).toBe('25–49');
 });
 
 it('keeps the stream link secret until it opens', async () => {

@@ -1,6 +1,7 @@
 import { createFormHook } from '@tanstack/react-form';
 import {
   CheckboxField,
+  ChipsField,
   ColoursField,
   DateField,
   Form,
@@ -9,6 +10,7 @@ import {
   OptionsField,
   PhotoField,
   SelectField,
+  StepperField,
   SubmitButton,
   SwitchField,
   TextareaField,
@@ -25,6 +27,7 @@ export const { useAppForm } = createFormHook({
   formContext,
   fieldComponents: {
     CheckboxField,
+    ChipsField,
     ColoursField,
     DateField,
     MoneyField,
@@ -32,6 +35,7 @@ export const { useAppForm } = createFormHook({
     OptionsField,
     PhotoField,
     SelectField,
+    StepperField,
     SwitchField,
     TextareaField,
     TextField,

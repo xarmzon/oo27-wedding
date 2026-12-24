@@ -9,19 +9,7 @@
 | `RL_PUBLIC` | Rate Limiting | e.g. 10 writes / 60 s per key on public endpoints |
 | `ASSETS` | Static Assets | prerendered pages and the client build |
 
-Vars and secrets (`.dev.vars` locally, dashboard/`wrangler secret` in prod):
-
-| Name | Kind | Purpose |
-|---|---|---|
-| `SITE_URL` | optional build variable | where the build reads the content. The default is the live site |
-| `ACCESS_TEAM_DOMAIN` | var | `https://<team>.cloudflareaccess.com` |
-| `ACCESS_AUD` | var | Access application AUD tag |
-| `ADMIN_EMAILS` | secret | comma list. A second check on top of the Access policy |
-| `TURNSTILE_SECRET` / `VITE_TURNSTILE_SITE_KEY` | secret / public var | |
-| `HASH_SALT` | secret | HMAC salt for voter/device hashes and IP hashes |
-| `BUILD_TOKEN` | secret, and the same value as a build variable | lets the build pull the content snapshot |
-| `DEPLOY_HOOK_URL` | secret | Workers Builds deploy hook, used by the admin **Publish** button |
-| `DEV_ADMIN_EMAIL` | `.dev.vars` only | auth bypass when `import.meta.env.DEV` is true. Never set in prod |
+The other values and secrets are in [CLOUDFLARE.md](CLOUDFLARE.md): what each one does, and how to set it.
 
 ## Schema (Drizzle → D1)
 
@@ -98,8 +86,8 @@ Every write: zod → Turnstile → rate limit (`RL_PUBLIC`, keyed by ipHash) →
 
 | Call | Address | Does | Phase |
 |---|---|---|---|
-| `live` | `GET /api/live` | going count (Σ partySize of active sign-ups + offset), the open memories, live stream, uploads, invitation, sold-out aso-ebi, server time | 2 |
-| `join` | `POST /api/signups` | adds a sign-up. The server also checks the couple's own limit on people | 4 |
+| `live` | `GET /api/live` | the range the going count is in (Σ partySize of active sign-ups + offset), never the number, the open memories, live stream, uploads, invitation, sold-out aso-ebi, server time | 2 |
+| `join` | `POST /api/signups` | adds a sign-up, or changes the one whose `id` is sent. The server also checks the couple's own limit on people | 4 |
 | `order` | `POST /api/aso-orders` | reserves aso-ebi. `closed` after the deadline, `soldOut` without enough stock | 4 |
 | `wishes`, `sendWish` | `/api/wishes` | approved wishes, 20 at a time; a new one waits or shows at once, per the moderation setting | 6 |
 | `songs`, `suggestSong`, `voteSong` | `/api/songs`, `/api/songs/votes` | the top 50; a suggestion also counts as a vote | 6 |

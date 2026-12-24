@@ -52,13 +52,11 @@ The full plan is in [docs/PLAN.md](docs/PLAN.md).
 | Database   | [Cloudflare D1](https://developers.cloudflare.com/d1/) (SQLite) through [Drizzle ORM](https://orm.drizzle.team)                                                                                          |
 | Photos     | [Cloudflare R2](https://developers.cloudflare.com/r2/), held inside the free 10 GB by a [storage budget](docs/STORAGE.md), and resized by [Cloudflare Images](https://developers.cloudflare.com/images/) |
 | Admin lock | [Cloudflare Access](https://developers.cloudflare.com/cloudflare-one/access-controls/), checked again on the server with [jose](https://github.com/panva/jose)                                           |
-| Security   | A strict content security policy, and Cloudflare rate limits for public forms                                                                                                                            |
+| Security   | A strict content security policy, and Turnstile and Cloudflare rate limits for public forms                                                                                                              |
 | Build      | [Vite 8](https://vite.dev), Cloudflare’s `cf` CLI and [pnpm](https://pnpm.io) workspaces                                                                                                                 |
 | Tests      | [Vitest](https://vitest.dev), [Playwright](https://playwright.dev) and [Lighthouse CI](https://github.com/GoogleChrome/lighthouse-ci)                                                                    |
 | Quality    | [Biome](https://biomejs.dev) for formatting and linting, [Husky](https://typicode.github.io/husky/) for git hooks, GitHub Actions for CI                                                                 |
 | Deploys    | [Workers Builds](https://developers.cloudflare.com/workers/ci-cd/builds/), with a preview for every branch                                                                                               |
-
-Coming with the feature that needs it: Turnstile against spam on public forms.
 
 ## Get started
 
@@ -110,15 +108,15 @@ run `pnpm db:migrate:preview`.
 
 ## Find your way around
 
-| Path                             | What lives there                                               |
-| -------------------------------- | -------------------------------------------------------------- |
-| [`apps/web`](apps/web)           | The app: public site, `/admin` and `/api`                      |
-| [`packages/ui`](packages/ui)     | shadcn/ui components, colours and fonts                        |
-| [`packages/db`](packages/db)     | Drizzle schema and D1 migrations                               |
-| [`packages/core`](packages/core) | Rules shared by browser and server, such as money formatting   |
-| [`tooling`](tooling)             | Shared TypeScript and Biome settings                           |
-| [`docs`](docs)                   | Specs, seed content and the [decisions log](docs/DECISIONS.md) |
-| [`design`](design)               | The approved design, for reference only                        |
+| Path                             | What lives there                                                                                                    |
+| -------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| [`apps/web`](apps/web)           | The app: public site, `/admin` and `/api`                                                                           |
+| [`packages/ui`](packages/ui)     | shadcn/ui components, colours and fonts                                                                             |
+| [`packages/db`](packages/db)     | Drizzle schema and D1 migrations                                                                                    |
+| [`packages/core`](packages/core) | Rules shared by browser and server, such as money formatting                                                        |
+| [`tooling`](tooling)             | Shared TypeScript and Biome settings                                                                                |
+| [`docs`](docs)                   | Specs, seed content, [Cloudflare values and secrets](docs/CLOUDFLARE.md) and the [decisions log](docs/DECISIONS.md) |
+| [`design`](design)               | The approved design, for reference only                                                                             |
 
 ## The bar we hold
 

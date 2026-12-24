@@ -77,6 +77,7 @@ docs/  design/       specs and design reference (read-only)
 
 - Conventional commits (`feat(admin): …`), small and focused, one per logical change.
 - **Never add a `Co-Authored-By: Claude …` trailer or any Claude/Anthropic attribution to commits or PRs.**
+- Document every new or changed Cloudflare value, secret or widget in `docs/CLOUDFLARE.md`, in the same PR: how to set it, and a dated line. Names only, never values.
 - Don't commit secrets, `.dev.vars`, `.env*` or `src/content/snapshot.json`.
 
 ## Working style
