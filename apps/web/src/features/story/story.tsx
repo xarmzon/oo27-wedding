@@ -50,7 +50,7 @@ export function Story({ milestones, quote }: { milestones: Milestone[]; quote: s
         <h2 className="font-bold text-3xl leading-[1.05] tracking-[-0.03em] lg:text-[3.5rem]">
           Our love story
         </h2>
-        <p className="mt-2 mb-7.5 max-w-160 text-pretty text-muted-foreground leading-normal lg:mt-3.5 lg:mb-11 lg:font-semibold lg:text-2xl lg:leading-tight lg:tracking-[-0.02em]">
+        <p className="mt-2 mb-7.5 max-w-160 text-muted-foreground leading-normal lg:mt-3.5 lg:mb-11 lg:font-semibold lg:text-2xl lg:leading-tight lg:tracking-[-0.02em]">
           It started at a night class, with a question he was too busy to answer.
         </p>
         <div className="lg:grid lg:grid-cols-12 lg:gap-5">
@@ -114,7 +114,7 @@ function Card({ eyebrow, title, text, imageKey, imageAlt, cell, span }: CardProp
       <h3 className="mt-0.5 break-words font-bold text-[1.375rem] leading-tight tracking-[-0.02em] lg:mt-2.5 lg:text-[2rem] lg:leading-[1.1] lg:tracking-[-0.03em]">
         {title}
       </h3>
-      <p className="mt-1.5 whitespace-pre-line text-pretty break-words text-[15px] text-muted-foreground leading-normal lg:mt-2.5 lg:text-[17px]">
+      <p className="mt-1.5 whitespace-pre-line break-words text-[15px] text-muted-foreground leading-normal lg:mt-2.5 lg:text-[17px]">
         {text}
       </p>
       {imageKey ? (
