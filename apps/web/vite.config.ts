@@ -8,9 +8,9 @@ import { compressPreview } from './vite/compress-preview.ts';
 import { imageLimit } from './vite/image-limit.ts';
 import { isPrerendered } from './vite/prerender.ts';
 import { siteContent } from './vite/site-content.ts';
-import { staticHeaders } from './vite/static-headers.ts';
+import { staticFiles } from './vite/static-files.ts';
 
-const headers = staticHeaders();
+const files = staticFiles();
 
 export default defineConfig({
   resolve: { tsconfigPaths: true },
@@ -29,10 +29,10 @@ export default defineConfig({
         autoSubfolderIndex: false,
         failOnError: true,
         filter: ({ path }) => isPrerendered(path),
-        onSuccess: headers.onPrerendered,
+        onSuccess: files.onPrerendered,
       },
     }),
     react(),
-    headers.plugin,
+    files.plugin,
   ],
 });

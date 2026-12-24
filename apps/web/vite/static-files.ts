@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto';
 import { writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
+import { siteUrl } from '@oo27/core/site';
 import type { Plugin } from 'vite';
 import { baseHeaders, contentSecurityPolicy } from '../src/server/security-headers.ts';
 
@@ -33,15 +34,27 @@ export function headersFile(pages: ReadonlyMap<string, string>): string {
   ].join('\n\n')}\n`;
 }
 
+/** Lists the prerendered pages. Start's own sitemap also lists the admin. */
+export const sitemap = (paths: Iterable<string>, day: string): string =>
+  [
+    '<?xml version="1.0" encoding="UTF-8"?>',
+    '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
+    ...[...paths].map(
+      (path) => `  <url><loc>${siteUrl}${path}</loc><lastmod>${day}</lastmod></url>`,
+    ),
+    '</urlset>\n',
+  ].join('\n');
+
 /**
  * Static files never run the Worker, so they can't have a nonce. This records each page as it
- * is prerendered, then writes a `_headers` file that allows that page's scripts by hash.
+ * is prerendered, then writes a `_headers` file that allows that page's scripts by hash, and the
+ * sitemap.
  */
-export function staticHeaders() {
+export function staticFiles() {
   const pages = new Map<string, string>();
 
   const plugin: Plugin = {
-    name: 'oo27:static-headers',
+    name: 'oo27:static-files',
     apply: 'build',
     // Start prerenders in a late buildApp hook, so this has to come after it.
     enforce: 'post',
@@ -51,7 +64,10 @@ export function staticHeaders() {
         const outDir = builder.environments.client?.config.build.outDir;
         if (!outDir) throw new Error('No client build to write _headers for');
         if (pages.size === 0) throw new Error('No prerendered pages to write _headers for');
-        await writeFile(resolve(builder.config.root, outDir, '_headers'), headersFile(pages));
+        const write = (name: string, text: string) =>
+          writeFile(resolve(builder.config.root, outDir, name), text);
+        await write('_headers', headersFile(pages));
+        await write('sitemap.xml', sitemap(pages.keys(), new Date().toISOString().slice(0, 10)));
       },
     },
   };

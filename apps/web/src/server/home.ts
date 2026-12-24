@@ -9,7 +9,7 @@ import { siteContent } from './content.ts';
 /** Only what the page shows. Whatever this returns can be read by every guest. */
 export const getHome = createServerFn().handler(async () => {
   const { settings } = await siteContent();
-  const { bride, groom, weddingAt, city, hashtag, hero, sharing } = settings;
+  const { bride, groom, weddingAt, city, venue, hashtag, hero, sharing } = settings;
   const { title, description, photo } = sharing;
   return {
     bride: { full: bride.full, short: bride.short },
@@ -19,11 +19,17 @@ export const getHome = createServerFn().handler(async () => {
     weddingAt,
     isoDay: toIsoDay(new Date(weddingAt)),
     city,
+    venue,
     hashtag,
     googleUrl: googleCalendarUrl(weddingEvent(settings)),
     photo: hero?.key ? hero : null,
     title,
     description,
-    picture: photo.key ? { url: `${siteUrl}${photoUrl(photo.key)}`, alt: photo.alt } : null,
+    picture: photo.key
+      ? { url: `${siteUrl}${photoUrl(photo.key)}`, alt: photo.alt }
+      : {
+          url: `${siteUrl}/share.jpg`,
+          alt: `${bride.full} and ${groom.full} beside a 27 written in their names`,
+        },
   };
 });

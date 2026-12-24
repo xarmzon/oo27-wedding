@@ -1,6 +1,6 @@
 /**
  * Security headers for every response. Prerendered files get them from the generated
- * `_headers` file (vite/static-headers.ts), and Worker responses from the middleware.
+ * `_headers` file (vite/static-files.ts), and Worker responses from the middleware.
  */
 export const baseHeaders = {
   'Strict-Transport-Security': 'max-age=31536000; includeSubDomains',

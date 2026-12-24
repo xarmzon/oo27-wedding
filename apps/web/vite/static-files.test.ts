@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { isPrerendered } from './prerender.ts';
-import { headersFile, inlineScriptHashes } from './static-headers.ts';
+import { headersFile, inlineScriptHashes, sitemap } from './static-files.ts';
 
 describe('inlineScriptHashes', () => {
   it('hashes inline scripts and skips external ones', () => {
@@ -23,6 +23,15 @@ describe('headersFile', () => {
 
   it('sets the base headers on every path', () => {
     expect(file).toMatch(/^\/\*\n {2}Strict-Transport-Security: /);
+  });
+});
+
+describe('sitemap', () => {
+  it('has the full address of each page', () => {
+    const [first, second] = [
+      ...sitemap(['/', '/invite'], '2026-12-24').matchAll(/<loc>(.+?)<\/loc>/g),
+    ].map(([, address]) => new URL(address ?? '').pathname);
+    expect([first, second]).toEqual(['/', '/invite']);
   });
 });
 

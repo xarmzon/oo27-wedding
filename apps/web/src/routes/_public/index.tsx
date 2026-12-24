@@ -1,3 +1,5 @@
+import { siteUrl } from '@oo27/core/site';
+import { weddingStructuredData } from '@oo27/core/structured-data';
 import { createFileRoute } from '@tanstack/react-router';
 import { Countdown } from '@/features/countdown/countdown.tsx';
 import { Footer } from '@/features/footer/footer.tsx';
@@ -11,7 +13,13 @@ import { getHome } from '@/server/home.ts';
 
 export const Route = createFileRoute('/_public/')({
   loader: () => getHome(),
-  head: ({ loaderData }) => (loaderData ? pageHead('/', loaderData) : {}),
+  head: ({ loaderData }) => {
+    if (!loaderData) return {};
+    const { meta, links } = pageHead('/', loaderData);
+    const pictureUrl = loaderData.picture.url;
+    const event = weddingStructuredData({ ...loaderData, pictureUrl, url: `${siteUrl}/` });
+    return { meta: [...meta, { 'script:ld+json': event } as object], links };
+  },
   component: Home,
 });
 
