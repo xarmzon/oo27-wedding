@@ -7,6 +7,7 @@ import { Footer } from '@/features/footer/footer.tsx';
 import { Hero } from '@/features/hero/hero.tsx';
 import { Marquee } from '@/features/hero/marquee.tsx';
 import { HomeScreen } from '@/features/home-screen/home-screen.tsx';
+import { Join } from '@/features/join/join.tsx';
 import { Moments } from '@/features/moments/moments.tsx';
 import { OurDay } from '@/features/save-the-date/our-day.tsx';
 import { SaveTheDate } from '@/features/save-the-date/save-the-date.tsx';
@@ -50,6 +51,11 @@ function Home() {
         <HomeScreen />
         <Story milestones={home.story} quote={home.quote} />
         <Moments moments={home.moments} />
+        <Join
+          fromOptions={home.fromOptions}
+          maxParty={home.maxParty}
+          turnstileKey={home.turnstileKey}
+        />
       </main>
       <Footer
         bride={home.bride.short}

@@ -1,8 +1,16 @@
+import { goingRange } from '@oo27/core/going';
 import type { PublicOutput } from '@oo27/core/public-api';
 import { type Db, schema } from '@oo27/db';
 import { and, asc, eq, getTableColumns, gte, isNull, lte, ne, sql, sum } from 'drizzle-orm';
 
 const { asoOrders, asoPackages, memories, settings, signups } = schema;
+
+/** The same rule as "People coming" on the dashboard. */
+export const peopleComing = (db: Db) =>
+  db
+    .select({ total: sum(signups.partySize).mapWith(Number) })
+    .from(signups)
+    .where(and(isNull(signups.deletedAt), ne(signups.status, 'declined')));
 
 /** What changes between publishes, read together. */
 export async function getLive(db: Db, now = new Date()): Promise<PublicOutput<'live'>> {
@@ -10,11 +18,7 @@ export async function getLive(db: Db, now = new Date()): Promise<PublicOutput<'l
   const units = sql<number>`coalesce(sum(${asoOrders.qty}), 0)`;
   const [rows, [people], vault, soldOut] = await db.batch([
     db.select({ key: settings.key, value: settings.value }).from(settings),
-    // The same rule as "People coming" on the dashboard.
-    db
-      .select({ total: sum(signups.partySize).mapWith(Number) })
-      .from(signups)
-      .where(and(isNull(signups.deletedAt), ne(signups.status, 'declined'))),
+    peopleComing(db),
     db
       .select({ n, title, text, imageKey, imageAlt })
       .from(memories)
@@ -44,7 +48,7 @@ export async function getLive(db: Db, now = new Date()): Promise<PublicOutput<'l
   const isStreaming = url !== null && hasPassed('liveStreamOpensAt');
   return {
     now: now.toISOString(),
-    going: (people?.total ?? 0) + (Number(values.goingCountOffset) || 0),
+    going: goingRange((people?.total ?? 0) + (Number(values.goingCountOffset) || 0)),
     memories: vault.map((memory) => ({ ...memory, imageAlt: memory.imageAlt ?? '' })),
     liveStream: { isOpen: isStreaming, url: isStreaming ? url : null },
     uploadsOpen: hasPassed('guestUploadsOpenAt'),

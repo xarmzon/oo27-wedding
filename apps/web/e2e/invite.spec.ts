@@ -51,7 +51,7 @@ test('the way back closes the envelope', async ({ page }) => {
 test('the card is an invitation once invitations are out', async ({ page }) => {
   const live = {
     now: '2027-03-01T08:00:00.000Z',
-    going: 0,
+    going: null,
     memories: [],
     liveStream: { isOpen: false, url: null },
     uploadsOpen: false,

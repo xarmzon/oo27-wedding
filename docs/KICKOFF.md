@@ -22,5 +22,5 @@ After I review, continue with **Phase 1 (the admin)**. Don't start Phase 2 until
 - Connect the Git repo to Workers Builds (production branch `main`) and set the build variables `SITE_URL` and `BUILD_TOKEN`.
 - Create a Deploy Hook (Worker → Settings → Builds → Deploy Hooks) and save its URL as the `DEPLOY_HOOK_URL` secret.
 - Zero Trust → Access → Applications → Self-hosted: path `/admin*` on the site hostname. Policy: your emails, login with a one-time PIN. Copy the **AUD** tag into the `ACCESS_AUD` secret and the team domain into `ACCESS_TEAM_DOMAIN`.
-- Turnstile: create a widget for the domain. Site key → `VITE_TURNSTILE_SITE_KEY`, secret → `TURNSTILE_SECRET`.
+- Turnstile: create a widget for the domain. Site key → `cloudflare.config.ts`, secret → `TURNSTILE_SECRET`.
 - Enable Image Transformations on the zone (for resized R2 photos).

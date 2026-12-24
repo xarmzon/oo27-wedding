@@ -25,25 +25,35 @@ export const SONGS_SHOWN = 50;
 export const TOP_SCORES = 10;
 export const PHOTOS_PER_DEVICE = 30;
 
-export const joinSchema = z
-  .object({
-    name,
-    phone: phone.transform((value, context) => {
-      if (value === '') return null;
-      const known = normalisePhone(value);
-      if (!known) context.addIssue({ code: 'custom', message: badPhone });
-      return known;
-    }),
-    /** The couple can set a lower limit, which the server checks. */
-    partySize: z.number().int().min(1, 'At least 1 person').max(20, 'No more than 20 people'),
-    fromCity: line('where you’re coming from', 40),
-    whatsappOptIn: z.boolean(),
-    turnstile,
-  })
-  .refine((form) => !form.whatsappOptIn || form.phone !== null, {
-    path: ['phone'],
-    message: 'We need your number to send WhatsApp updates',
-  });
+const guest = z.object({
+  name,
+  phone: phone.transform((value, context) => {
+    if (value === '') return null;
+    const known = normalisePhone(value);
+    if (!known) context.addIssue({ code: 'custom', message: badPhone });
+    return known;
+  }),
+  /** The couple can set a lower limit, which the server checks. */
+  partySize: z.number().int().min(1, 'At least 1 person').max(20, 'No more than 20 people'),
+  fromCity: z
+    .string()
+    .trim()
+    .min(1, 'Choose where you’re coming from')
+    .max(40, 'Use 40 characters or fewer'),
+  whatsappOptIn: z.boolean(),
+});
+const canUpdate = (form: { whatsappOptIn: boolean; phone: string | null }) =>
+  !form.whatsappOptIn || form.phone !== null;
+const noNumber = { path: ['phone'], message: 'Enter your number, or switch updates off' };
+
+/** What the guest fills in. */
+export const joinFormSchema = guest.refine(canUpdate, noNumber);
+export type JoinForm = z.input<typeof joinFormSchema>;
+
+/** With the `id` of an earlier sign-up, it changes that one. Only that guest's browser knows it. */
+export const joinSchema = guest
+  .extend({ id: id.optional(), turnstile })
+  .refine(canUpdate, noNumber);
 
 export const orderSchema = z.object({
   packageId: id,
@@ -110,10 +120,13 @@ const wish = z.object({ id, name: z.string(), message: z.string(), createdAt: z.
 const song = z.object({ id, title: z.string(), artist: z.string(), votes: count });
 const review = z.object({ status: z.enum(['pending', 'approved']) });
 
+/** About how many are coming, such as “200–249”. Null when nobody is yet. */
+const going = z.string().nullable();
+
 /** What changes between publishes, so the page asks for it after it loads. */
 const live = z.object({
   now: z.string(),
-  going: count,
+  going,
   /** Only the open ones. A page built earlier can’t hold their words or photo. */
   memories: z.array(
     z.object({
@@ -149,7 +162,7 @@ export const publicApi = {
     method: 'POST',
     path: '/api/signups',
     input: joinSchema,
-    output: z.object({ id, going: count }),
+    output: z.object({ id, going }),
   }),
   order: endpoint({
     method: 'POST',

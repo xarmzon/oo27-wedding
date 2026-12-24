@@ -1,5 +1,5 @@
 import type { PublicOutput } from '@oo27/core/public-api';
-import { queryOptions, useQuery } from '@tanstack/react-query';
+import { type QueryClient, queryOptions, useQuery } from '@tanstack/react-query';
 
 const liveQuery = queryOptions({
   queryKey: ['live'],
@@ -13,3 +13,7 @@ const liveQuery = queryOptions({
 
 /** Undefined until it arrives, and if it can’t. The page must make sense without it. */
 export const useLive = () => useQuery(liveQuery).data;
+
+/** Shows a guest's own sign-up in the count at once. */
+export const setGoing = (queryClient: QueryClient, going: string | null) =>
+  queryClient.setQueryData(liveQuery.queryKey, (live) => live && { ...live, going });

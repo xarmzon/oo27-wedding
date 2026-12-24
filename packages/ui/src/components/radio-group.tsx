@@ -32,4 +32,18 @@ function RadioGroupItem({ className, ...props }: RadioPrimitive.Root.Props) {
   );
 }
 
-export { RadioGroup, RadioGroupItem };
+/** The whole choice as a button to tap. */
+function RadioChip({ className, ...props }: RadioPrimitive.Root.Props) {
+  return (
+    <RadioPrimitive.Root
+      data-slot="radio-chip"
+      className={cn(
+        'inline-flex min-h-11 cursor-pointer items-center rounded-full border border-input bg-card px-4 font-semibold text-[15px] text-foreground outline-none transition-colors not-data-checked:hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50 data-checked:border-primary data-checked:bg-primary data-checked:text-primary-foreground data-checked:hover:bg-primary/85',
+        className,
+      )}
+      {...props}
+    />
+  );
+}
+
+export { RadioChip, RadioGroup, RadioGroupItem };

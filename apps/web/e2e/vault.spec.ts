@@ -3,7 +3,7 @@ import { expect, type Page, test } from '@playwright/test';
 
 const live = {
   now: '2027-01-26T08:00:00.000Z',
-  going: 0,
+  going: null,
   memories: [
     {
       n: 2,
