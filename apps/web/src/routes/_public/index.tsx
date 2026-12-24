@@ -10,6 +10,7 @@ import { OurDay } from '@/features/save-the-date/our-day.tsx';
 import { SaveTheDate } from '@/features/save-the-date/save-the-date.tsx';
 import { pageHead } from '@/features/site/page-head.ts';
 import { Splash } from '@/features/splash/splash.tsx';
+import { Vault } from '@/features/vault/vault.tsx';
 import { getHome } from '@/server/home.ts';
 
 export const Route = createFileRoute('/_public/')({
@@ -42,6 +43,7 @@ function Home() {
         <OurDay day={home.day} />
         <SaveTheDate {...home} />
         <Countdown weddingAt={home.weddingAt} />
+        <Vault slots={home.vault} />
       </main>
       <Footer
         bride={home.bride.short}

@@ -20,6 +20,9 @@ export const formatWeddingDay = (iso: string) => dayMonth.format(new Date(iso));
 
 export const formatDay = (iso: string) => day.format(new Date(iso));
 
+/** `26 Jan` */
+export const formatShortDay = (iso: string) => formatDay(iso).split(' ').slice(0, 2).join(' ');
+
 /** `2027-03-31` in Lagos, for files and date inputs. */
 export function toIsoDay(date: Date): string {
   const [d, m, y] = isoDay.format(date).split('/');
@@ -31,6 +34,13 @@ const DAY = 86_400_000;
 /** Counts calendar days in Lagos: 0 is today, and a day that has passed is negative. */
 export const daysUntil = (iso: string, now = new Date()) =>
   Math.round((Date.parse(toIsoDay(new Date(iso))) - Date.parse(toIsoDay(now))) / DAY);
+
+/** `in 33 days`, `tomorrow` or `today` */
+export function formatDaysLeft(iso: string, now: Date): string {
+  const days = daysUntil(iso, now);
+  if (days < 1) return 'today';
+  return days === 1 ? 'tomorrow' : `in ${days} days`;
+}
 
 /** `08:30` in Lagos, for time inputs. */
 export const toClock = (iso: string) => clock.format(new Date(iso));
