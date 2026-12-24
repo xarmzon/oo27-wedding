@@ -3,7 +3,6 @@ import { photoUrl } from '@oo27/core/photo-url';
 import { type Photo, UPLOADING } from '@oo27/core/photos';
 import type { SettingsForms } from '@oo27/core/settings';
 import { formatDay } from '@oo27/core/time';
-import { ImageIcon } from 'lucide-react';
 import type { ReactNode } from 'react';
 
 const Preview = ({ label, children }: { label: string; children: ReactNode }) => (
@@ -49,18 +48,11 @@ export function SharePreview({ title, description, photo, shareText }: CardProps
     <Preview label="How it looks in WhatsApp">
       <div className="grid gap-2 rounded-xl rounded-tl-none bg-secondary p-1.5">
         <div className="overflow-hidden rounded-lg bg-card">
-          {hasPhoto ? (
-            <img
-              src={photoUrl(photo.key)}
-              alt=""
-              className="aspect-[1200/630] w-full object-cover"
-            />
-          ) : (
-            <div className="grid aspect-[1200/630] place-content-center justify-items-center gap-1 text-muted-foreground text-sm">
-              <ImageIcon aria-hidden className="size-6" />
-              No picture yet
-            </div>
-          )}
+          <img
+            src={hasPhoto ? photoUrl(photo.key) : '/share.jpg'}
+            alt=""
+            className="aspect-[1200/630] w-full object-cover"
+          />
           <div className="grid gap-0.5 p-3 text-sm">
             <p className="line-clamp-2 break-words font-semibold">{title}</p>
             <p className="line-clamp-2 break-words text-muted-foreground">{description}</p>

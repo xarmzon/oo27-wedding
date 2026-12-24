@@ -12,7 +12,7 @@ Choices made while building, newest phase last. Specs live in the other files in
 | shadcn in monorepo mode, in `packages/ui`, Base UI, Nova style | shadcn supports TanStack Start monorepos, so the package stays. Base UI is shadcn’s default; we moved from Radix while only the button used it. |
 | No Turborepo | pnpm's own workspace commands are enough for four packages. |
 | TypeScript 6 | It is the version shadcn's current Start template uses. |
-| Prerendered pages allow their inline scripts by hash; Worker responses use a nonce | Static files never run the Worker, so they can't have a fresh nonce. `vite/static-headers.ts` writes the hashes at build time. |
+| Prerendered pages allow their inline scripts by hash; Worker responses use a nonce | Static files never run the Worker, so they can't have a fresh nonce. `vite/static-files.ts` writes the hashes at build time. |
 | `style-src` allows `'unsafe-inline'` | React and the shadcn components set inline style attributes. Scripts never get it. |
 | No CSP on the dev server | Vite injects inline scripts of its own. Every other security header is on. |
 | The pre-push hook runs `pnpm check`, and CI adds browser tests and Lighthouse | The hook stays near 15 seconds, so nobody is tempted to skip it. |
@@ -104,6 +104,9 @@ targets stay the same.
 | The seal is a link to the card, and CSS opens the envelope | It works before the page’s code has loaded, and the phone’s back button closes it. |
 | The card says “Save the date” until invitations are marked as sent, then “You’re invited” | One address to share, before and after. |
 | No splash after the envelope | Two openings in a row are one too many. |
+| Links show `share.jpg` until a link picture is uploaded in Settings | A link without a picture is easy to miss in a WhatsApp chat. The preview in Settings shows the same one. |
+| Google gets the day of the wedding but not the time | The time isn’t final, as with the calendar entry. |
+| The home screen icon is two rings, not the full OO27 logo | The names in the logo can’t be read at that size. |
 | The footer leaves out “Invitation to follow” | “Save the date” already says it, and changes when the invitations are out. |
 | `/api/live` can be reused for 30 seconds | A guest who moves between pages costs one database read, and nothing in it is that urgent. |
 
