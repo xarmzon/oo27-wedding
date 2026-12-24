@@ -3,7 +3,9 @@ import {
   daysUntil,
   formatAgo,
   formatDay,
+  formatDaysLeft,
   formatLongDay,
+  formatShortDay,
   formatWeddingDay,
   toIsoDay,
 } from './time.ts';
@@ -11,6 +13,7 @@ import {
 it('uses the date in Lagos, not UTC', () => {
   expect(toIsoDay(new Date('2027-03-31T23:30:00Z'))).toBe('2027-04-01');
   expect(formatDay('2027-03-31T23:30:00Z')).toBe('1 Apr 2027');
+  expect(formatShortDay('2027-03-31T23:30:00Z')).toBe('1 Apr');
   expect(formatLongDay('2027-06-25T23:30:00Z')).toBe('Saturday, 26 June 2027');
   expect(formatWeddingDay('2027-06-25T23:30:00Z')).toBe('26 June 2027');
 });
@@ -21,6 +24,14 @@ it.each([
   ['2027-04-01T00:01:00+01:00', -1],
 ])('counts days to the deadline from %s', (now, days) => {
   expect(daysUntil('2027-03-31T23:59:59+01:00', new Date(now))).toBe(days);
+});
+
+it.each([
+  ['2027-01-24T12:00:00+01:00', 'in 2 days'],
+  ['2027-01-25T23:59:00+01:00', 'tomorrow'],
+  ['2027-01-26T00:01:00+01:00', 'today'],
+])('says how long is left from %s', (now, expected) => {
+  expect(formatDaysLeft('2027-01-26T00:00:00+01:00', new Date(now))).toBe(expected);
 });
 
 it.each([

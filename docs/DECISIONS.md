@@ -110,6 +110,15 @@ targets stay the same.
 | The footer leaves out “Invitation to follow” | “Save the date” already says it, and changes when the invitations are out. |
 | `/api/live` can be reused for 30 seconds | A guest who moves between pages costs one database read, and nothing in it is that urgent. |
 
+## Phase 3: story
+
+| Decision | Why |
+|---|---|
+| A locked memory sends the page only its number and opening day | Anything more could be read in the page’s source. |
+| A memory opens by itself on its day, without a publish | `/api/live` sends it. Moving an open memory to a later date does need a publish. |
+| A memory’s photo opens large with a tap | The design shows it only 84 px wide. |
+| An open memory without a photo shows a heart | Guests should not see an empty box or a file name. |
+
 ## Open questions for the couple
 
 Question 5 is answered above. The rest of the list is at the end of [PLAN.md](PLAN.md).

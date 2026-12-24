@@ -5,10 +5,11 @@ import { formatLongDay, formatWeddingDay, toIsoDay } from '@oo27/core/time';
 import { createServerFn } from '@tanstack/react-start';
 import { weddingEvent } from './calendar.ts';
 import { siteContent } from './content.ts';
+import { publicVault } from './services/vault.ts';
 
 /** Only what the page shows. Whatever this returns can be read by every guest. */
 export const getHome = createServerFn().handler(async () => {
-  const { settings } = await siteContent();
+  const { settings, memories } = await siteContent();
   const { bride, groom, weddingAt, city, venue, hashtag, hero, sharing } = settings;
   const { title, description, photo } = sharing;
   return {
@@ -23,6 +24,7 @@ export const getHome = createServerFn().handler(async () => {
     hashtag,
     googleUrl: googleCalendarUrl(weddingEvent(settings)),
     photo: hero?.key ? hero : null,
+    vault: publicVault(memories),
     title,
     description,
     picture: photo.key
