@@ -8,13 +8,13 @@ import { Envelope } from './envelope.tsx';
 type Person = { full: string; short: string };
 type Props = { bride: Person; groom: Person; longDay: string; isoDay: string; city: string };
 
-/** The envelope that shared links open. The bottom of the page stays free for “View admin”. */
+/** The envelope that shared links open. */
 export function Invite({ bride, groom, longDay, isoDay, city }: Props) {
   const isInvitation = useLive()?.invitationReleased;
   return (
     <main
       id="invite"
-      className="group relative isolate grid min-h-svh place-items-center overflow-clip bg-plum px-5 pt-6 pb-20 text-ivory"
+      className="group relative isolate grid min-h-svh place-items-center overflow-clip bg-plum px-5 py-6 text-ivory"
     >
       <h1 className="sr-only">
         A card from {bride.short} & {groom.short}
