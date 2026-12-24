@@ -11,6 +11,7 @@ import { OurDay } from '@/features/save-the-date/our-day.tsx';
 import { SaveTheDate } from '@/features/save-the-date/save-the-date.tsx';
 import { pageHead } from '@/features/site/page-head.ts';
 import { Splash } from '@/features/splash/splash.tsx';
+import { Story } from '@/features/story/story.tsx';
 import { Vault } from '@/features/vault/vault.tsx';
 import { getHome } from '@/server/home.ts';
 
@@ -46,6 +47,7 @@ function Home() {
         <Countdown weddingAt={home.weddingAt} />
         <Vault slots={home.vault} />
         <HomeScreen />
+        <Story milestones={home.story} quote={home.quote} />
       </main>
       <Footer
         bride={home.bride.short}

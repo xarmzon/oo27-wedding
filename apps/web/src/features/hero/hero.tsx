@@ -127,9 +127,15 @@ export function Hero({ bride, groom, longDay, isoDay, city, photo }: Props) {
         Scroll down
         <ChevronDown aria-hidden="true" className="size-5" />
       </a>
-      <div className="mt-8 hidden md:block">
+      <div className="mt-8 hidden items-center gap-6 md:flex">
         <a href="#save-the-date" className={`${mainAction} shine text-[17px]`}>
           See the date
+        </a>
+        <a
+          href="#story"
+          className="inline-flex min-h-12 items-center rounded-lg px-2 text-[17px] text-onion-50 outline-none hover:text-ivory focus-visible:ring-3 focus-visible:ring-ivory"
+        >
+          Our story<span aria-hidden="true">&nbsp;›</span>
         </a>
       </div>
     </section>

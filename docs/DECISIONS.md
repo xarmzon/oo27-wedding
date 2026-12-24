@@ -120,6 +120,10 @@ targets stay the same.
 | An open memory without a photo shows a heart | Guests should not see an empty box or a file name. |
 | “Add us to your home screen” is ready before the rest of “On the day”, under the memory vault | The couple asked for it. A new memory each month is the reason to come back. |
 | Guests see only the steps for their own phone. Computers show both | One short list is easier to follow. |
+| The story is a timeline up to tablets and a grid of cards from 1024 px | Three cards side by side are too narrow on a tablet. |
+| The grid works out its rows from the number of milestones | They can be added and removed in the admin, and the design only covers six. |
+| A milestone without a photo has painted flowers on wide screens and only its words on phones | The page looks finished before all photos are in. |
+| “Our love story” is the heading on every screen, and titles have no added full stop | The design has two versions. Titles show as the couple type them. |
 
 ## Open questions for the couple
 
