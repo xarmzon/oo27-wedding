@@ -51,12 +51,12 @@ function stepsFor({ samples, weddingAt }: DangerZoneData): Record<DangerAction, 
     purge: {
       title: 'Delete sample data',
       about: madeUp
-        ? 'The made-up guests for trying things out. Real guests stay.'
+        ? 'The made-up guests and spending for trying things out. What is real stays.'
         : 'There is no sample data, so there is nothing to delete.',
       button: 'Delete samples',
       isReady: madeUp !== '',
       question: 'Delete all sample data?',
-      warning: `This deletes ${madeUp}, all made up. Real guests and your content stay. You can’t undo this.`,
+      warning: `This deletes ${madeUp}, all made up. Real guests, your own spending and your content stay. You can’t undo this.`,
       confirm: 'Delete for good',
       loading: 'Deleting…',
     },

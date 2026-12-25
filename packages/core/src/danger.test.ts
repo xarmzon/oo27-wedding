@@ -11,7 +11,16 @@ it.each([
 });
 
 it('says what there is, and leaves out what there is not', () => {
-  const none = { signups: 0, orders: 0, wishes: 0, songs: 0, votes: 0, scores: 0 };
+  const none = {
+    signups: 0,
+    orders: 0,
+    wishes: 0,
+    songs: 0,
+    votes: 0,
+    scores: 0,
+    expenses: 0,
+    budgets: 0,
+  };
   expect(listCounts(none)).toBe('');
   expect(listCounts({ ...none, signups: 1, wishes: 2, votes: 1200 })).toBe(
     '1 sign-up, 2 wishes and 1,200 votes',

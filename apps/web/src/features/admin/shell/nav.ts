@@ -10,6 +10,7 @@ import {
   SettingsIcon,
   ShirtIcon,
   UsersIcon,
+  WalletIcon,
 } from 'lucide-react';
 
 export type NavItem = { to: NonNullable<LinkProps['to']>; label: string; icon: LucideIcon };
@@ -25,6 +26,7 @@ const moderation: NavItem = {
 
 export const navGroups: { label: string; items: NavItem[] }[] = [
   { label: 'Day to day', items: [dashboard, guests, asoEbi, moderation] },
+  { label: 'Planning', items: [{ to: '/admin/money', label: 'Money', icon: WalletIcon }] },
   {
     label: 'The site',
     items: [

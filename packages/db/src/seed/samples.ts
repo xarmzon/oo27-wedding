@@ -1,4 +1,5 @@
 import type { OrderStatus, SignupStatus } from '@oo27/core/enums';
+import { toIsoDay } from '@oo27/core/time';
 import seed from '../../../../docs/seed/seed.json' with { type: 'json' };
 import * as schema from '../schema/index.ts';
 import { ulid } from '../ulid.ts';
@@ -22,6 +23,74 @@ const pick = <T>(list: readonly T[], i: number): T => {
 /** Ofcom keeps +44 7700 900000–900999 for drama, so these can never reach a real person. */
 const fakePhone = (i: number) => `+447700900${String(i).padStart(3, '0')}`;
 const voter = (i: number) => `sample-voter-${i}`;
+
+/** Ofcom's made-up London numbers, so no vendor here is real. */
+const fakeVendorPhone = (i: number) => `+4420794600${String(i).padStart(2, '0')}`;
+
+/** Made-up spending: one budget that is over, one nearly used, and something overdue. */
+function moneyRows(now: number): Insert[] {
+  const made = { isSample: true };
+  const day = (daysAhead: number) => toIsoDay(new Date(now + daysAhead * DAY));
+  const naira = (amount: number) => amount * 100;
+  const list = [
+    ['Reception hall', 'wedding', 'venue', 1, 1_500_000, 45, 'Sample Hall', [750_000, 250_000]],
+    ['Food for guests', 'wedding', 'food', 300, 6_500, 120, 'Sample Kitchen', [500_000]],
+    ['Drinks', 'wedding', 'drinks', 60, 9_000, 150, 'Sample Drinks', []],
+    ['Hall decoration', 'wedding', 'decoration', 1, 900_000, 100, 'Sample Decor', [300_000]],
+    ['Photos and film', 'wedding', 'photos', 1, 700_000, 20, 'Sample Studio', [350_000]],
+    ['Live band', 'wedding', 'music', 1, 600_000, -4, 'Sample Band', [200_000]],
+    ['Wedding gown', 'bride', 'none', 1, 850_000, 60, 'Sample Bridal', [850_000]],
+    ['Make-up and gele', 'bride', 'none', 2, 120_000, 130, 'Sample Beauty', []],
+    ['Agbada', 'groom', 'none', 1, 380_000, 75, 'Sample Tailor', [150_000]],
+    ['Shoes', 'groom', 'none', 2, 65_000, null, null, []],
+    ['Rings', 'wedding', 'rings', 2, 275_000, 30, 'Sample Jeweller', [300_000]],
+    ['Souvenirs', 'wedding', 'souvenirs', 200, 1_800, null, null, []],
+  ] as const;
+  const payer = ['groom', 'bride', 'both', 'groom_family', 'bride_family'] as const;
+  const expenses = list.map(([name, side, category, qty, price, due, vendor], i) => ({
+    id: ulid(now - i * DAY),
+    name,
+    side,
+    category,
+    qty,
+    unitPriceKobo: naira(price),
+    dueOn: due === null ? null : day(due),
+    vendor,
+    phoneE164: vendor && fakeVendorPhone(i),
+    bought: name === 'Wedding gown',
+    ...made,
+  }));
+  return [
+    { table: schema.expenses, rows: expenses },
+    {
+      table: schema.expensePayments,
+      rows: list.flatMap(([, , , , , , , paid], i) =>
+        paid.map((amount, n) => ({
+          expenseId: pick(expenses, i).id,
+          amountKobo: naira(amount),
+          paidOn: day(-10 - i * 9 + n * 5),
+          paidBy: pick(payer, i + n),
+          reference: `SAMPLE-${200 + i}${n}`,
+          ...made,
+        })),
+      ),
+    },
+    {
+      table: schema.budgets,
+      rows: (
+        [
+          ['total', 9_000_000],
+          ['side_wedding', 7_500_000],
+          ['side_bride', 1_500_000],
+          ['side_groom', 550_000],
+          ['category_venue', 1_600_000],
+          ['category_food', 2_400_000],
+          ['category_decoration', 800_000],
+        ] as const
+      ).map(([scope, amount]) => ({ scope, amountKobo: naira(amount), ...made })),
+    },
+  ];
+}
 
 /** Made-up guests for trying out the admin. Every row has isSample set. */
 export function sampleRows(ids: ContentIds, now: number): Insert[] {
@@ -154,5 +223,6 @@ export function sampleRows(ids: ContentIds, now: number): Insert[] {
         })),
       ),
     },
+    ...moneyRows(now),
   ];
 }

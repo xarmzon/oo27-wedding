@@ -1,15 +1,16 @@
-import { canAnonymise, type GuestCounts } from '@oo27/core/danger';
+import { canAnonymise, type SampleCounts } from '@oo27/core/danger';
 import { type Db, schema } from '@oo27/db';
 import { count, eq, getTableName, inArray, isNotNull, ne, sql } from 'drizzle-orm';
 import type { SQLiteColumn, SQLiteTable } from 'drizzle-orm/sqlite-core';
 import { audit } from './audit.ts';
 
-const { asoOrders, auditLog, likelyVotes, predictionVotes, scores, settings } = schema;
+const { asoOrders, auditLog, budgets, expenses, likelyVotes, predictionVotes, scores, settings } =
+  schema;
 const { signups, songs, songVotes, wishes } = schema;
 
 const entity = 'all_data';
 
-async function countSamples(db: Db): Promise<GuestCounts> {
+async function countSamples(db: Db): Promise<SampleCounts> {
   const samplesIn = (table: SQLiteTable & { isSample: SQLiteColumn }) =>
     db.select({ total: count() }).from(table).where(eq(table.isSample, true));
   const rows = await db.batch([
@@ -18,17 +19,23 @@ async function countSamples(db: Db): Promise<GuestCounts> {
     samplesIn(wishes),
     samplesIn(songs),
     samplesIn(scores),
+    samplesIn(expenses),
+    samplesIn(budgets),
     samplesIn(songVotes),
     samplesIn(likelyVotes),
     samplesIn(predictionVotes),
   ]);
-  const [guests, orders, notes, tracks, plays, ...votes] = rows.map(([row]) => row?.total ?? 0);
+  const [guests, orders, notes, tracks, plays, spending, limits, ...votes] = rows.map(
+    ([row]) => row?.total ?? 0,
+  );
   return {
     signups: guests ?? 0,
     orders: orders ?? 0,
     wishes: notes ?? 0,
     songs: tracks ?? 0,
     scores: plays ?? 0,
+    expenses: spending ?? 0,
+    budgets: limits ?? 0,
     votes: votes.reduce((all, total) => all + total, 0),
   };
 }
@@ -76,6 +83,8 @@ export async function purgeSamples(db: Db, actor: string) {
     db.delete(signups).where(eq(signups.isSample, true)),
     db.delete(wishes).where(eq(wishes.isSample, true)),
     db.delete(songs).where(eq(songs.isSample, true)),
+    db.delete(expenses).where(eq(expenses.isSample, true)),
+    db.delete(budgets).where(eq(budgets.isSample, true)),
     // A real song keeps only its real votes.
     db.update(songs).set({ votes: votesLeft }).where(ne(songs.votes, votesLeft)),
     audit(db, { actor, action: 'purge', entity, after: removed }),

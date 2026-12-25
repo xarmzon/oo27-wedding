@@ -1,5 +1,6 @@
 import { z } from 'zod';
-import { guestData } from './danger.ts';
+import { sampleData } from './danger.ts';
+import { budgetLabel, categoryLabels, payerLabels, sideLabels } from './expenses.ts';
 import { formatNaira } from './money.ts';
 import { formatPhone } from './phone.ts';
 import { changeAreas, settingNames } from './publish.ts';
@@ -15,6 +16,8 @@ export const activityAreas = {
   song: 'Songs',
   score: 'Scores',
   banned_term: 'Banned words',
+  expense: 'Expenses',
+  budget: 'Budgets',
   all_data: 'All data',
   ...changeAreas,
 } as const;
@@ -48,6 +51,9 @@ export const actionLabels: Record<string, string> = {
   reveal: 'Answer revealed',
   status: 'Status changed',
   payment: 'Payment recorded',
+  payment_update: 'Payment edited',
+  payment_delete: 'Payment deleted',
+  payment_restore: 'Payment brought back',
   merge: 'Merged',
   reset_votes: 'Votes reset',
   export: 'Downloaded',
@@ -69,6 +75,10 @@ const money: Format = (value) => formatNaira(Number(value));
 const option: Format = (value, { options }) =>
   (Array.isArray(options) && options[Number(value)]) || `Answer ${Number(value) + 1}`;
 const status: Format = (value, all) => (value === 'pending' ? 'Waiting' : word(value, all));
+const oneOf =
+  (labels: Record<string, string>): Format =>
+  (value) =>
+    labels[String(value)] ?? String(value);
 const checked: Format = (value) => (value === 'pre' ? 'Yes' : 'No');
 
 const plain: Format = (value) => {
@@ -97,6 +107,15 @@ const fields: Record<string, [label: string, format?: Format]> = {
   date: ['Date paid'],
   status: ['Status', status],
   adminNote: ['Note'],
+  side: ['Whose it is', oneOf(sideLabels)],
+  category: ['Category', oneOf(categoryLabels)],
+  vendor: ['Vendor'],
+  dueOn: ['Due'],
+  bought: ['Bought'],
+  note: ['Note'],
+  paidOn: ['Date paid'],
+  paidBy: ['Paid by', oneOf(payerLabels)],
+  budgetKobo: ['Budget', money],
   eyebrow: ['When or where'],
   title: ['Title'],
   artist: ['Artist'],
@@ -190,6 +209,7 @@ const allDataNames: Record<string, string> = {
 export function entryName({ action, entity, entityId, before, after }: Entry, nameOf: NameOf) {
   if (action === 'reorder') return 'The order';
   if (entity === 'all_data') return allDataNames[action] ?? 'All data';
+  if (entity === 'budget') return budgetLabel(entityId ?? '');
   if (entity === 'setting') return settingNames[entityId ?? ''] ?? 'A setting';
   const name = (entityId && nameOf(entityId)) || nameIn(after) || nameIn(before);
   if (entity === 'puzzle_image') return name ? `Photo ${name}` : 'A photo';
@@ -218,7 +238,7 @@ export function entryDetails(entry: Entry, nameOf: NameOf): Detail[] {
   }
   if (action === 'purge') {
     const removed = isFields(after) ? after : {};
-    return Object.entries(guestData).flatMap(([key, [, many]]) =>
+    return Object.entries(sampleData).flatMap(([key, [, many]]) =>
       removed[key] ? { label: word(many, {}), before: String(removed[key]), after: '0' } : [],
     );
   }

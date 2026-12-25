@@ -172,6 +172,14 @@ targets stay the same.
 | To take offline support away, publish a `/sw.js` that deletes its caches and unregisters itself. Don’t only delete the file | Phones that already have it would keep the old one for a while. |
 | Phase 5 starts with planning tools: money, calculations, a board and notes. The games follow | The couple asked for them, and the spending has already started. The phase numbers stay, because other docs use them. |
 | Everyone who can open the admin sees all the money | There is one kind of admin. Ask before adding a planner to it. |
+| The Money page loads everything at once, and filters and adds up in the browser | A wedding has a few hundred expenses at most. The form can then say what an expense leaves in its budgets as you type. |
+| Categories and who paid are fixed lists | Free text would split “Food” and “food” into two totals. The reference can say more, such as which aunt. |
+| Only wedding expenses have a category | The couple asked for it: a gown is already under Bride. The categories are the parts of the Wedding budget, so nothing is counted in two places. |
+| When more was paid than the price, the budget counts what was paid | The money is gone either way, and a budget must not look better than it is. |
+| Money from aso-ebi shows beside the spending and never lowers it | It mostly pays for the fabric, so taking it off would hide what the wedding costs. |
+| All budgets are in one form, and an empty box means no budget | Setting twenty one by one would be slow. ₦0 is a budget too: spend nothing here. |
+| The site’s entry file doesn’t list the files each admin page needs | Guests download the entry, so every new admin page made the home page heavier. The page being opened is still preloaded from its HTML. |
+| Saving budgets sends only the ones that changed | Two people can set different budgets at the same time. |
 
 ## Open questions for the couple
 

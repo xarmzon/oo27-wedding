@@ -1,0 +1,200 @@
+import {
+  budgetFormSchema,
+  budgetLines,
+  expenseFormSchema,
+  expensePaymentFormSchema,
+} from '@oo27/core/expenses';
+import { type Db, schema } from '@oo27/db';
+import { buildSeed } from '@oo27/db/seed';
+import { afterAll, beforeAll, beforeEach, expect, it } from 'vitest';
+import { listActivity } from './activity.ts';
+import { getLive } from './live.ts';
+import {
+  getMoney,
+  removeExpense,
+  removePayment,
+  restoreExpense,
+  restorePayment,
+  saveBudgets,
+  saveExpense,
+  savePayment,
+  setBought,
+} from './money.ts';
+import { buildSnapshot } from './snapshot.ts';
+import { createTestDb } from './test-db.ts';
+
+const { asoOrders, asoPackages, auditLog, budgets, expensePayments, expenses } = schema;
+const actor = 'kayode@example.com';
+
+let db: Db;
+let close: () => Promise<void>;
+beforeAll(async () => {
+  const test = await createTestDb();
+  ({ db, close } = test);
+  await test.database.batch(buildSeed({ samples: false }).map((sql) => test.database.prepare(sql)));
+});
+afterAll(() => close());
+beforeEach(async () => {
+  await db.batch([
+    db.delete(expensePayments),
+    db.delete(expenses),
+    db.delete(budgets),
+    db.delete(asoOrders),
+    db.delete(auditLog),
+  ]);
+});
+
+const form = (values: object = {}) =>
+  expenseFormSchema.parse({
+    name: 'Secret hall',
+    side: 'wedding',
+    category: 'venue',
+    qty: '2',
+    unitPrice: '1,000.50',
+    dueOn: '2027-03-01',
+    vendor: 'Private vendor',
+    vendorPhone: '0803 123 4567',
+    bought: false,
+    note: '',
+    ...values,
+  });
+const payment = (amount: string, paidBy = 'bride') =>
+  expensePaymentFormSchema.parse({ amount, paidOn: '2026-01-05', paidBy, reference: 'REF' });
+const limits = (values: object) =>
+  budgetFormSchema.parse({
+    ...Object.fromEntries(budgetLines([], {}).map(({ scope }) => [scope, ''])),
+    ...values,
+  });
+
+async function add(values?: object) {
+  await saveExpense(db, actor, undefined, form(values));
+  const [newest] = (await getMoney(db)).expenses;
+  if (!newest) throw new Error('Nothing was saved');
+  return newest;
+}
+const only = async () => (await getMoney(db)).expenses[0];
+const log = async () =>
+  (await listActivity(db, { page: 1 })).rows.map(({ name, action }) => `${action} ${name}`);
+
+it('saves an expense in kobo, and edits it', async () => {
+  const hall = await add();
+  expect(hall).toMatchObject({
+    unitPriceKobo: 100_050,
+    totalKobo: 200_100,
+    owedKobo: 200_100,
+    phoneE164: '+2348031234567',
+    note: null,
+  });
+  expect(await saveExpense(db, actor, hall.id, form({ qty: '3', vendorPhone: '' }))).toBe(true);
+  expect(await only()).toMatchObject({ id: hall.id, totalKobo: 300_150, phoneE164: null });
+  expect(await saveExpense(db, actor, 'gone', form())).toBe(false);
+  await setBought(db, actor, hall.id, true);
+  await setBought(db, actor, hall.id, true);
+  expect((await only())?.bought).toBe(true);
+  expect((await log()).toSorted()).toEqual([
+    'create Secret hall',
+    'update Secret hall',
+    'update Secret hall',
+  ]);
+});
+
+it('keeps no category for the groom’s or the bride’s own expense', async () => {
+  const hall = await add();
+  expect(hall.category).toBe('venue');
+  await saveExpense(db, actor, hall.id, form({ side: 'groom' }));
+  expect(await only()).toMatchObject({ side: 'groom', category: null });
+  const { rows } = await listActivity(db, { page: 1 });
+  expect(rows.find(({ action }) => action === 'update')?.details).toEqual([
+    { label: 'Whose it is', before: 'Wedding', after: 'Groom' },
+    { label: 'Category', before: 'Venue', after: '' },
+  ]);
+});
+
+it('adds payments up, also after one is edited, deleted or brought back', async () => {
+  const { id } = await add();
+  await savePayment(db, actor, id, undefined, payment('500'));
+  await savePayment(db, actor, id, undefined, payment('250.50', 'groom'));
+  const paid = await only();
+  expect(paid).toMatchObject({ paidKobo: 75_050, owedKobo: 125_050 });
+
+  const first = paid?.payments.find(({ paidBy }) => paidBy === 'bride')?.id ?? '';
+  await savePayment(db, actor, id, first, payment('600'));
+  expect((await only())?.paidKobo).toBe(85_050);
+  await removePayment(db, actor, first);
+  expect((await only())?.paidKobo).toBe(25_050);
+  await restorePayment(db, actor, first);
+  expect((await only())?.paidKobo).toBe(85_050);
+
+  const other = await add({ name: 'Cake' });
+  expect(await savePayment(db, actor, other.id, first, payment('1'))).toBe(false);
+  expect(await savePayment(db, actor, 'gone', undefined, payment('1'))).toBe(false);
+
+  const { rows } = await listActivity(db, { page: 1 });
+  const edited = rows.find(({ action }) => action === 'payment_update');
+  expect(edited).toMatchObject({ name: 'Secret hall', area: 'expense' });
+  expect(edited?.details).toEqual([{ label: 'Amount', before: '₦500', after: '₦600' }]);
+});
+
+it('deletes an expense with its payments, and Undo brings both back', async () => {
+  const { id } = await add();
+  await savePayment(db, actor, id, undefined, payment('500'));
+  await removeExpense(db, actor, id);
+  expect((await getMoney(db)).expenses).toEqual([]);
+  expect(await savePayment(db, actor, id, undefined, payment('1'))).toBe(false);
+  await restoreExpense(db, actor, id);
+  expect(await only()).toMatchObject({ id, paidKobo: 50_000 });
+});
+
+it('saves only the budgets that changed, and an empty one goes', async () => {
+  await saveBudgets(db, actor, limits({ total: '5,000', category_food: '100' }));
+  expect((await getMoney(db)).budgets).toEqual({ total: 500_000, category_food: 10_000 });
+  await saveBudgets(db, actor, limits({ total: '6,000' }));
+  await saveBudgets(db, actor, limits({ total: '6,000' }));
+  expect((await getMoney(db)).budgets).toEqual({ total: 600_000 });
+  await saveBudgets(db, actor, { category_food: 200 });
+  expect((await getMoney(db)).budgets).toEqual({ total: 600_000, category_food: 20_000 });
+  expect((await log()).toSorted()).toEqual([
+    'create Food',
+    'create Food',
+    'create The whole wedding',
+    'delete Food',
+    'update The whole wedding',
+  ]);
+});
+
+it('counts what came in from aso-ebi, without cancelled or deleted orders', async () => {
+  const [item] = await db.select().from(asoPackages);
+  const order = {
+    name: 'Ada',
+    phoneE164: '+2348031234567',
+    packageId: item?.id ?? '',
+    qty: 1,
+    unitPriceKobo: 1000,
+    totalKobo: 1000,
+    amountPaidKobo: 700,
+  };
+  expect((await getMoney(db)).asoPaidKobo).toBe(0);
+  await db
+    .insert(asoOrders)
+    .values([
+      order,
+      order,
+      { ...order, status: 'cancelled' },
+      { ...order, deletedAt: '2027-01-01T00:00:00.000Z' },
+    ]);
+  const money = await getMoney(db);
+  expect(money).toMatchObject({ asoPaidKobo: 1400, weddingDay: '2027-06-26', expenses: [] });
+});
+
+it('never reaches guests', async () => {
+  const { id } = await add({ note: 'Private note' });
+  await savePayment(db, actor, id, undefined, payment('123,456'));
+  await saveBudgets(db, actor, limits({ total: '7,654,321' }));
+  const published = JSON.stringify([
+    await buildSnapshot(db),
+    await getLive(db, new Date('2027-06-26T12:00:00Z')),
+  ]);
+  for (const secret of ['Secret hall', 'Private', '8031234567', '12345600', '765432100']) {
+    expect(published).not.toContain(secret);
+  }
+});

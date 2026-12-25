@@ -12,6 +12,7 @@ async function findProblems(page: Page, path: string) {
 const sections = {
   'the dashboard and guests': ['', 'guests'],
   'aso-ebi': ['aso-ebi', 'aso-ebi?tab=packages', 'aso-ebi?tab=summary'],
+  money: ['money', 'money?tab=expenses', 'money?tab=budgets'],
   moderation: ['moderation', 'moderation?tab=songs&status=approved', 'moderation?tab=leaderboard'],
   content: ['content', 'content/story', 'content/memories', 'content/travel', 'content/photos'],
   games: ['games', 'games?tab=puzzle', 'games?tab=likely', 'games?tab=predictions'],

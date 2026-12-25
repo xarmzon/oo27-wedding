@@ -14,6 +14,14 @@ const files = staticFiles();
 
 export default defineConfig({
   resolve: { tsconfigPaths: true },
+  build: {
+    modulePreload: {
+      // The entry would list the files of every admin page, and guests download the entry. The
+      // page they open is preloaded from its HTML instead.
+      resolveDependencies: (_, files, { hostId }) =>
+        hostId.startsWith('assets/index-') ? [] : files,
+    },
+  },
   plugins: [
     compressPreview(),
     cloudflare({ viteEnvironment: { name: 'ssr' } }),

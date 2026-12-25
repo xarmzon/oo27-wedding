@@ -6,12 +6,13 @@ import type { SQLiteColumn } from 'drizzle-orm/sqlite-core';
 const { asoOrders, bannedTerms, scores, signups, songs, wishes } = schema;
 const { asoPackages, colours, faqs, likelyQuestions, loveNotes, memories, moments } = schema;
 const { predictions, puzzleImages, quizQuestions, squadMembers, storyMilestones } = schema;
-const { travelItems, travelTabs } = schema;
+const { expenses, travelItems, travelTabs } = schema;
 
 /** Where each kind of item lives, and the column people know it by. */
 const lists = {
   signup: [signups, signups.name],
   aso_order: [asoOrders, asoOrders.name],
+  expense: [expenses, expenses.name],
   wish: [wishes, wishes.name],
   song: [songs, songs.title],
   score: [scores, scores.nickname],
@@ -31,7 +32,7 @@ const lists = {
   puzzle_image: [puzzleImages, puzzleImages.slot],
   aso_package: [asoPackages, asoPackages.name],
 } as const satisfies Record<
-  Exclude<ActivityArea, 'setting' | 'all_data'>,
+  Exclude<ActivityArea, 'setting' | 'budget' | 'all_data'>,
   readonly [{ id: SQLiteColumn }, SQLiteColumn]
 >;
 

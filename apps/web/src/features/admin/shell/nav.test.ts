@@ -5,6 +5,7 @@ it.each([
   ['/admin', 'Dashboard'],
   ['/admin/', 'Dashboard'],
   ['/admin/guests', 'Guests'],
+  ['/admin/money', 'Money'],
   ['/admin/content/story', 'Content'],
   ['/admin/guests-of-honour', 'Dashboard'],
 ])('%s belongs to %s', (path, label) => {
