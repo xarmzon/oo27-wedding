@@ -1,4 +1,4 @@
-import { Swatches } from '../admin/swatches.tsx';
+import { Swatches } from '../site/swatches.tsx';
 import { ColourForm, FaqForm, MomentForm, NoteForm, SquadForm } from './forms.tsx';
 import { ItemList } from './item-list.tsx';
 import type { Item } from './queries.ts';
