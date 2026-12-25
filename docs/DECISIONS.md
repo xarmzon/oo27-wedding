@@ -142,6 +142,11 @@ targets stay the same.
 | The travel guide marks the routes of everyone signed up in the browser, and opens on the first tab with the latest guest’s route | A guest from abroad has no road route, so “By road” would show them nothing. |
 | Switching the travel tabs loads its code as the guest comes near. All four tabs are in the page from the start | Base UI’s tabs would put the page over its 150 KB limit. |
 | The browser skips the sections after Save the date while the page opens, until the guest’s first touch, key or scroll | Laying out the whole page at once cost the 100 in Lighthouse. Skipping them for longer made Safari jump by about 100 px. |
+| Aso-ebi is charged at the published price, even when the admin has a newer one | It is the price the guest saw. |
+| The stock is checked in the same statement that saves the order | Two guests ordering together could otherwise both get the last one. |
+| Hiding a package stops orders at once, and guests see “Sold out” until the next publish | The page still shows it until then. |
+| Guests can change an order until we record a payment or move it on. After that they message us | A change would no longer match the money or the fabric. |
+| One phone can hold several orders | A family often needs the ladies’ and the men’s package. |
 | Once the venue is shown, the travel guide names it and the Maps link opens it | One switch in Settings changes every place. |
 
 ## Open questions for the couple

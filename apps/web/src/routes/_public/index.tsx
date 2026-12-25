@@ -9,6 +9,7 @@ import { Marquee } from '@/features/hero/marquee.tsx';
 import { HomeScreen } from '@/features/home-screen/home-screen.tsx';
 import { Join } from '@/features/join/join.tsx';
 import { Moments } from '@/features/moments/moments.tsx';
+import { Reserve } from '@/features/reserve/reserve.tsx';
 import { OurDay } from '@/features/save-the-date/our-day.tsx';
 import { SaveTheDate } from '@/features/save-the-date/save-the-date.tsx';
 import { pageHead } from '@/features/site/page-head.ts';
@@ -58,6 +59,11 @@ function Home() {
           turnstileKey={home.turnstileKey}
         />
         <Travel tabs={home.travel} city={home.city} venue={home.venue} mapUrl={home.mapUrl} />
+        <Reserve
+          packages={home.asoPackages}
+          deadline={home.asoDeadline}
+          turnstileKey={home.turnstileKey}
+        />
       </main>
       <Footer
         bride={home.bride.short}

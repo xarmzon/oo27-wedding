@@ -84,3 +84,13 @@ it('says which aso-ebi is sold out, without counting cancelled orders', async ()
   await db.insert(asoOrders).values(order(limited.id, 1, 'reserved'));
   expect(await soldOut()).toEqual([limited.id]);
 });
+
+it('calls a package sold out as soon as we hide it, before the next publish', async () => {
+  const [first] = await db.select().from(asoPackages);
+  if (!first) throw new Error('No packages');
+  await db
+    .update(asoPackages)
+    .set({ stockLimit: null, active: false })
+    .where(eq(asoPackages.id, first.id));
+  expect((await at('2027-01-01T00:00:00Z')).asoEbi.soldOut).toEqual([first.id]);
+});

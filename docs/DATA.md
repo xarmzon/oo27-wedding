@@ -88,7 +88,7 @@ Every write: zod → Turnstile → rate limit (`RL_PUBLIC`, keyed by ipHash) →
 |---|---|---|---|
 | `live` | `GET /api/live` | the range the going count is in (Σ partySize of active sign-ups + offset), never the number, the open memories, live stream, uploads, invitation, sold-out aso-ebi, server time | 2 |
 | `join` | `POST /api/signups` | adds a sign-up, or changes the one whose `id` is sent. The server also checks the couple's own limit on people | 4 |
-| `order` | `POST /api/aso-orders` | reserves aso-ebi. `closed` after the deadline, `soldOut` without enough stock | 4 |
+| `order` | `POST /api/aso-orders` | reserves aso-ebi. with an earlier `id`, changes that order. `closed` after the deadline, `soldOut` without enough stock, `started` once we took a payment or moved it on | 4 |
 | `wishes`, `sendWish` | `/api/wishes` | approved wishes, 20 at a time; a new one waits or shows at once, per the moderation setting | 6 |
 | `songs`, `suggestSong`, `voteSong` | `/api/songs`, `/api/songs/votes` | the top 50; a suggestion also counts as a vote | 6 |
 | `likely`, `voteLikely` | `/api/likely`, `/api/likely/votes` | votes for Sayo and Kayode | 5 |
