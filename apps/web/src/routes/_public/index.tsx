@@ -2,6 +2,7 @@ import { siteUrl } from '@oo27/core/site';
 import { weddingStructuredData } from '@oo27/core/structured-data';
 import { createFileRoute } from '@tanstack/react-router';
 import { Countdown } from '@/features/countdown/countdown.tsx';
+import { Faq } from '@/features/faq/faq.tsx';
 import { Footer } from '@/features/footer/footer.tsx';
 import { Hero } from '@/features/hero/hero.tsx';
 import { Marquee } from '@/features/hero/marquee.tsx';
@@ -68,6 +69,7 @@ function Home() {
         />
         <Squad members={home.squad} />
         <OnTheDay city={home.city} stream={home.stream} uploadsDay={home.uploadsDay} />
+        <Faq questions={home.faq} />
       </main>
       <Footer
         bride={home.bride.short}

@@ -156,6 +156,10 @@ targets stay the same.
 | On the day, an open page looks for the stream every minute until it starts | “The link appears right here” should be true without a refresh. |
 | The guest photos card says when it opens. It has no button or QR code until uploads work in Phase 8 | A button that does nothing and a code that leads nowhere would confuse guests. |
 | “Add to home screen” is under the vault and again in “On the day”, with the same code | The couple wanted it high on the page, and the design has it here. |
+| The steps for the home screen load their code as the guest comes near | Few guests open them, and the questions needed the room in the 150 KB. |
+| Several questions can be open at once | Closing one while another opens would move the text under the guest’s finger. |
+| Web addresses and Nigerian mobile numbers in an answer can be tapped | Answers are plain text in the admin, and “who do I call?” should be one tap. |
+| Answers with [brackets] stay out of what search engines read | Google should not quote a time or a rule that is still to be confirmed. |
 
 ## Open questions for the couple
 
