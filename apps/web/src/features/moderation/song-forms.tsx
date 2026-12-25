@@ -10,12 +10,17 @@ export function SongForm({ song, close }: { song: Song; close: () => void }) {
     defaultValues,
     validators: { onChange: songFormSchema },
     onSubmit: async ({ value }) => {
-      await update.mutateAsync({ id: song.id, form: value }).then(close, () => {});
+      await update.mutateAsync({ id: song.id, form: value });
+      close();
     },
   });
   return (
     <form.AppForm>
-      <DrawerForm title="Edit song" description="Fix the spelling before it goes on the site.">
+      <DrawerForm
+        draft={`song:${song.id}`}
+        title="Edit song"
+        description="Fix the spelling before it goes on the site."
+      >
         <form.AppField name="title">
           {(field) => <field.TextField label="Title" required />}
         </form.AppField>
@@ -35,14 +40,14 @@ export function MergeForm({ songs, merged }: MergeProps) {
   const form = useAppForm({
     defaultValues: { keep: mostVoted.id },
     onSubmit: async ({ value }) => {
-      await merge
-        .mutateAsync({ keep: value.keep, ids: songs.map(({ id }) => id) })
-        .then(merged, () => {});
+      await merge.mutateAsync({ keep: value.keep, ids: songs.map(({ id }) => id) });
+      merged();
     },
   });
   return (
     <form.AppForm>
       <DrawerForm
+        draft={null}
         title={`Merge ${songs.length} songs`}
         description="Their votes go to the song you keep, and the others are removed. This can’t be undone."
         save="Merge songs"

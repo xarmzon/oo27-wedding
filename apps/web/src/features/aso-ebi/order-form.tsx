@@ -19,7 +19,8 @@ export function OrderForm({ order, close }: { order: Order; close: () => void })
     defaultValues,
     validators: { onChange: orderFormSchema },
     onSubmit: async ({ value }) => {
-      await update.mutateAsync({ id: order.id, form: value }).then(close, () => {});
+      await update.mutateAsync({ id: order.id, form: value });
+      close();
     },
   });
   const price = (qty: string) => {
@@ -29,7 +30,7 @@ export function OrderForm({ order, close }: { order: Order; close: () => void })
 
   return (
     <form.AppForm>
-      <DrawerForm title="Edit order" description={order.packageName}>
+      <DrawerForm draft={`order:${order.id}`} title="Edit order" description={order.packageName}>
         <form.AppField name="name">
           {(field) => <field.TextField label="Name" required />}
         </form.AppField>

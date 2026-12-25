@@ -678,7 +678,8 @@ export function Form(props: Omit<React.ComponentProps<'form'>, 'onSubmit' | 'noV
         onSubmit={async (event) => {
           event.preventDefault();
           const element = event.currentTarget;
-          await form.handleSubmit();
+          // Whoever saves says what went wrong. The form only stays open.
+          await form.handleSubmit().catch(() => {});
           const wrong = element.querySelector<HTMLElement>('[aria-invalid="true"]');
           (wrong?.querySelector<HTMLElement>('[role=radio]') ?? wrong)?.focus();
         }}

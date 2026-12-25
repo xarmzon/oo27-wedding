@@ -20,13 +20,17 @@ export function PackageForm({ item, close }: { item?: AsoPackage; close: () => v
     defaultValues: item ? toForm(item) : empty,
     validators: { onChange: packageFormSchema },
     onSubmit: async ({ value }) => {
-      await save.mutateAsync({ id: item?.id, form: value }).then(close, () => {});
+      await save.mutateAsync({ id: item?.id, form: value });
+      close();
     },
   });
 
   return (
     <form.AppForm>
-      <DrawerForm title={item ? 'Edit package' : 'Add package'}>
+      <DrawerForm
+        draft={`package:${item?.id ?? 'new'}`}
+        title={item ? 'Edit package' : 'Add package'}
+      >
         <form.AppField name="name">
           {(field) => <field.TextField label="Name" required />}
         </form.AppField>

@@ -32,13 +32,15 @@ export function PaymentForm({ order, close }: { order: Order; close: () => void 
     defaultValues,
     validators: { onChange: paymentFormSchema },
     onSubmit: async ({ value }) => {
-      await pay.mutateAsync({ id: order.id, form: value }).then(close, () => {});
+      await pay.mutateAsync({ id: order.id, form: value });
+      close();
     },
   });
 
   return (
     <form.AppForm>
       <DrawerForm
+        draft={`payment:${order.id}`}
         title="Record payment"
         description={`${order.name} · ${order.qty} × ${order.packageName}`}
         save="Record payment"

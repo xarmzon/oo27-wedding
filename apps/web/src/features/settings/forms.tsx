@@ -10,7 +10,10 @@ type Props = { forms: SettingsForms; close: () => void };
 
 function useSubmit(close: () => void) {
   const save = useSaveSettings();
-  return (data: SaveSettingsInput) => save.mutateAsync(data).then(close, () => {});
+  return async (data: SaveSettingsInput) => {
+    await save.mutateAsync(data);
+    close();
+  };
 }
 
 export function WeddingForm({ forms, close }: Props) {
@@ -23,6 +26,7 @@ export function WeddingForm({ forms, close }: Props) {
   return (
     <form.AppForm>
       <DrawerForm
+        draft="settings:wedding"
         title="Wedding"
         description="If the date moves, also change “On the day” and the aso-ebi deadline."
       >
@@ -65,7 +69,11 @@ export function OnTheDayForm({ forms, close }: Props) {
   });
   return (
     <form.AppForm>
-      <DrawerForm title="On the day" description="All times are Nigerian time.">
+      <DrawerForm
+        draft="settings:onTheDay"
+        title="On the day"
+        description="All times are Nigerian time."
+      >
         <form.AppField name="streamUrl">
           {(field) => (
             <field.TextField
@@ -103,6 +111,7 @@ export function GiftsForm({ forms, close }: Props) {
   return (
     <form.AppForm>
       <DrawerForm
+        draft="settings:gifts"
         title="Gifts and bank account"
         description="Aso-ebi payment messages use this account too, even when the site doesn’t show it."
       >
@@ -140,7 +149,7 @@ export function SignupsForm({ forms, close }: Props) {
   });
   return (
     <form.AppForm>
-      <DrawerForm title="Sign-ups">
+      <DrawerForm draft="settings:signups" title="Sign-ups">
         <form.AppField name="maxParty">
           {(field) => (
             <field.NumberField
@@ -184,7 +193,7 @@ export function AsoEbiForm({ forms, close }: Props) {
   });
   return (
     <form.AppForm>
-      <DrawerForm title="Aso-ebi">
+      <DrawerForm draft="settings:asoEbi" title="Aso-ebi">
         <form.AppField name="day">
           {(field) => (
             <field.DateField
@@ -222,7 +231,7 @@ export function SharingForm({ forms, close }: Props) {
   });
   return (
     <form.AppForm>
-      <DrawerForm title="Sharing and search">
+      <DrawerForm draft="settings:sharing" title="Sharing and search">
         <form.AppField name="title">
           {(field) => (
             <field.TextField
@@ -271,7 +280,7 @@ export function SecretForm({ forms, close }: Props) {
   });
   return (
     <form.AppForm>
-      <DrawerForm title="Secret message">
+      <DrawerForm draft="settings:secret" title="Secret message">
         <form.AppField name="message">
           {(field) => (
             <field.TextareaField

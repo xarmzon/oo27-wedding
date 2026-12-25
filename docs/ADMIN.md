@@ -17,6 +17,7 @@ Users: 2–4 people, mostly **on phones**. It must feel like a well-made iOS app
 - Use the site palette (DESIGN.md), lighter: ivory background, white cards, plum primary, onion-pink accents, champagne for highlights. Light theme by default, dark theme optional.
 - Use `Sonner` for every mutation result. Every destructive action gets an `AlertDialog`. Every delete is soft-delete with an **Undo** toast.
 - Data tables: TanStack Table + shadcn `Table` from `md` up. Below `md`, render the same rows as stacked `Card`s with the 2–3 key fields and a row action `DropdownMenu`. Filters go in a `Sheet` on mobile and inline on desktop. Keep filter, sort and page state in the URL (search params validated with zod).
+- A form in a drawer keeps what was typed when it closes by accident, also after a reload. `DrawerForm` asks each form for a `draft` name. Cancel drops the draft, with Undo.
 - Loading uses `Skeleton`s, not spinners. Empty states have a one-line explanation and a primary action.
 
 ## Sections

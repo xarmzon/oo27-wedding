@@ -21,12 +21,13 @@ export function QuizForm({ row, close }: Props<'quiz'>) {
     },
     validators: { onChange: quizFormSchema },
     onSubmit: async ({ value }) => {
-      await save.mutateAsync({ kind: 'quiz', id: row?.id, form: value }).then(close, () => {});
+      await save.mutateAsync({ kind: 'quiz', id: row?.id, form: value });
+      close();
     },
   });
   return (
     <form.AppForm>
-      <DrawerForm title={title(row)}>
+      <DrawerForm draft={`quiz:${row?.id ?? 'new'}`} title={title(row)}>
         <form.AppField name="question">
           {(field) => <field.TextField label="Question" required />}
         </form.AppField>
@@ -61,12 +62,13 @@ export function LikelyForm({ row, close }: Props<'likely'>) {
     defaultValues: { question: row?.question ?? '…' },
     validators: { onChange: likelyFormSchema },
     onSubmit: async ({ value }) => {
-      await save.mutateAsync({ kind: 'likely', id: row?.id, form: value }).then(close, () => {});
+      await save.mutateAsync({ kind: 'likely', id: row?.id, form: value });
+      close();
     },
   });
   return (
     <form.AppForm>
-      <DrawerForm title={title(row)}>
+      <DrawerForm draft={`likely:${row?.id ?? 'new'}`} title={title(row)}>
         <form.AppField name="question">
           {(field) => (
             <field.TextField
@@ -91,14 +93,13 @@ export function PredictionForm({
     defaultValues: { question: row?.question ?? '', options: row?.options ?? ['', '', ''] },
     validators: { onChange: predictionFormSchema },
     onSubmit: async ({ value }) => {
-      await save
-        .mutateAsync({ kind: 'predictions', id: row?.id, form: value })
-        .then(close, () => {});
+      await save.mutateAsync({ kind: 'predictions', id: row?.id, form: value });
+      close();
     },
   });
   return (
     <form.AppForm>
-      <DrawerForm title={title(row)}>
+      <DrawerForm draft={`predictions:${row?.id ?? 'new'}`} title={title(row)}>
         <form.AppField name="question">
           {(field) => <field.TextField label="Question" required />}
         </form.AppField>
