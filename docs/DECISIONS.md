@@ -152,6 +152,10 @@ targets stay the same.
 | Guests and the admin have their own stylesheets: `site.css` and `admin.css` | Guests downloaded the admin’s styles too, a third of the file. A test fails when a public page uses a file that `site.css` leaves out. |
 | “₦” has a font file of its own, `packages/ui/src/fonts/inter-naira.woff2` | Showing prices loaded 85 KB of letters nobody saw. It is cut from Inter’s `latin-ext` file with `pyftsubset --unicodes=U+20A6 --flavor=woff2 --layout-features='*'`. |
 | Phones get the hero photo at the width they show it, and at quality 34 | Ordinary phones now load 23 KB instead of 33 KB. A lighter photo shows about 0.3 s sooner in Lighthouse, which leaves room for GitHub’s slower machines. |
+| “Remind me on the day” adds a calendar entry for that day, with a reminder at 08:00 | We can’t send guests messages by ourselves, and the time may still change. |
+| On the day, an open page looks for the stream every minute until it starts | “The link appears right here” should be true without a refresh. |
+| The guest photos card says when it opens. It has no button or QR code until uploads work in Phase 8 | A button that does nothing and a code that leads nowhere would confuse guests. |
+| “Add to home screen” is under the vault and again in “On the day”, with the same code | The couple wanted it high on the page, and the design has it here. |
 
 ## Open questions for the couple
 

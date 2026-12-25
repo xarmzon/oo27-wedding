@@ -9,7 +9,6 @@ const button =
 
 /** Hidden once the site runs from the home screen. */
 export function HomeScreen() {
-  const { install, isAdded } = useInstall();
   return (
     <section
       id="home-screen"
@@ -33,25 +32,37 @@ export function HomeScreen() {
         <p className="mt-2 mb-5 text-pretty text-[15px] text-muted-foreground leading-normal">
           It opens like an app, with the countdown and every new memory one tap away.
         </p>
-        {isAdded ? (
-          <p role="status" className="font-semibold text-plum">
-            Added! Look for our rings on your home screen.
-          </p>
-        ) : install ? (
-          <button type="button" onClick={install} className={button}>
-            Add to home screen
-          </button>
-        ) : (
-          <details className="group">
-            <summary className={`${button} list-none [&::-webkit-details-marker]:hidden`}>
-              <span className="group-open:hidden">Show me how</span>
-              <span className="hidden group-open:inline">Hide the steps</span>
-            </summary>
-            <Steps />
-          </details>
-        )}
+        <AddToHome />
       </div>
     </section>
+  );
+}
+
+/** One tap where the browser can add the site by itself. Everywhere else, the steps. */
+export function AddToHome() {
+  const { install, isAdded } = useInstall();
+  if (isAdded) {
+    return (
+      <p role="status" className="font-semibold text-plum">
+        Added! Look for our rings on your home screen.
+      </p>
+    );
+  }
+  if (install) {
+    return (
+      <button type="button" onClick={install} className={button}>
+        Add to home screen
+      </button>
+    );
+  }
+  return (
+    <details className="group">
+      <summary className={`${button} list-none [&::-webkit-details-marker]:hidden`}>
+        <span className="group-open:hidden">Show me how</span>
+        <span className="hidden group-open:inline">Hide the steps</span>
+      </summary>
+      <Steps />
+    </details>
   );
 }
 

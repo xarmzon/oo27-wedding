@@ -3,9 +3,9 @@ import { googleCalendarUrl } from '@oo27/core/calendar';
 import { googleMapsUrl } from '@oo27/core/maps';
 import { photoUrl } from '@oo27/core/photo-url';
 import { siteUrl } from '@oo27/core/site';
-import { formatLongDay, formatWeddingDay, toIsoDay } from '@oo27/core/time';
+import { formatDayMonth, formatLongDay, formatWeddingDay, toIsoDay } from '@oo27/core/time';
 import { createServerFn } from '@tanstack/react-start';
-import { weddingEvent } from './calendar.ts';
+import { streamDay, streamEvent, weddingEvent } from './calendar.ts';
 import { siteContent } from './content.ts';
 import { publicVault } from './services/vault.ts';
 
@@ -59,6 +59,12 @@ export const getHome = createServerFn().handler(async () => {
       swatches,
     })),
     asoDeadline: settings.asoEbiDeadline && formatWeddingDay(settings.asoEbiDeadline),
+    stream: {
+      opensAt: streamDay(settings),
+      day: formatDayMonth(streamDay(settings)),
+      googleUrl: googleCalendarUrl(streamEvent(settings)),
+    },
+    uploadsDay: formatDayMonth(settings.guestUploadsOpenAt ?? weddingAt),
     mapUrl: googleMapsUrl(venue ? `${venue}, ${city}` : city),
     turnstileKey: env.TURNSTILE_SITE_KEY,
     title,

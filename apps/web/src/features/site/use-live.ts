@@ -14,6 +14,14 @@ const liveQuery = queryOptions({
 /** Undefined until it arrives, and if it can’t. The page must make sense without it. */
 export const useLive = () => useQuery(liveQuery).data;
 
+/** Also asks again every minute from `opensAt`, until the stream is open. */
+export const useStream = (opensAt: string) =>
+  useQuery({
+    ...liveQuery,
+    refetchInterval: ({ state }) =>
+      Date.now() >= Date.parse(opensAt) && !state.data?.liveStream.isOpen && 60_000,
+  }).data?.liveStream;
+
 /** Shows a guest's own sign-up in the count at once. */
 export const setGoing = (queryClient: QueryClient, going: string | null) =>
   queryClient.setQueryData(liveQuery.queryKey, (live) => live && { ...live, going });

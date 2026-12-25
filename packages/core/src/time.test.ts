@@ -3,6 +3,7 @@ import {
   daysUntil,
   formatAgo,
   formatDay,
+  formatDayMonth,
   formatDaysLeft,
   formatLongDay,
   formatShortDay,
@@ -16,6 +17,7 @@ it('uses the date in Lagos, not UTC', () => {
   expect(formatShortDay('2027-03-31T23:30:00Z')).toBe('1 Apr');
   expect(formatLongDay('2027-06-25T23:30:00Z')).toBe('Saturday, 26 June 2027');
   expect(formatWeddingDay('2027-06-25T23:30:00Z')).toBe('26 June 2027');
+  expect(formatDayMonth('2027-06-25T23:30:00Z')).toBe('26 June');
 });
 
 it.each([

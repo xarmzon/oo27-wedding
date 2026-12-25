@@ -18,6 +18,9 @@ export function formatLongDay(iso: string): string {
 /** `26 June 2027` */
 export const formatWeddingDay = (iso: string) => dayMonth.format(new Date(iso));
 
+/** `26 June` */
+export const formatDayMonth = (iso: string) => formatWeddingDay(iso).replace(/ \d{4}$/, '');
+
 export const formatDay = (iso: string) => day.format(new Date(iso));
 
 /** `26 Jan` */

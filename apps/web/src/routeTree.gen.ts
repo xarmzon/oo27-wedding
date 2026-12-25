@@ -10,6 +10,7 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as AdminRouteRouteImport } from './routes/admin/route'
+import { Route as LiveStreamDoticsRouteImport } from './routes/live-stream[.]ics'
 import { Route as SaveTheDateDoticsRouteImport } from './routes/save-the-date[.]ics'
 import { Route as PublicIndexRouteImport } from './routes/_public/index'
 import { Route as PublicInviteRouteImport } from './routes/_public/invite'
@@ -34,6 +35,11 @@ import { Route as ApiContentSnapshotRouteImport } from './routes/api/content.sna
 const AdminRouteRoute = AdminRouteRouteImport.update({
   id: '/admin',
   path: '/admin',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LiveStreamDoticsRoute = LiveStreamDoticsRouteImport.update({
+  id: '/live-stream.ics',
+  path: '/live-stream.ics',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SaveTheDateDoticsRoute = SaveTheDateDoticsRouteImport.update({
@@ -139,6 +145,7 @@ const ApiContentSnapshotRoute = ApiContentSnapshotRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/admin': typeof AdminRouteRouteWithChildren
+  '/live-stream.ics': typeof LiveStreamDoticsRoute
   '/save-the-date.ics': typeof SaveTheDateDoticsRoute
   '/invite': typeof PublicInviteRoute
   '/admin/activity': typeof AdminActivityRoute
@@ -161,6 +168,7 @@ export interface FileRoutesByFullPath {
   '/admin/content/': typeof AdminContentIndexRoute
 }
 export interface FileRoutesByTo {
+  '/live-stream.ics': typeof LiveStreamDoticsRoute
   '/save-the-date.ics': typeof SaveTheDateDoticsRoute
   '/invite': typeof PublicInviteRoute
   '/admin/activity': typeof AdminActivityRoute
@@ -185,6 +193,7 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/admin': typeof AdminRouteRouteWithChildren
+  '/live-stream.ics': typeof LiveStreamDoticsRoute
   '/save-the-date.ics': typeof SaveTheDateDoticsRoute
   '/_public/invite': typeof PublicInviteRoute
   '/admin/activity': typeof AdminActivityRoute
@@ -210,6 +219,7 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/admin'
+    | '/live-stream.ics'
     | '/save-the-date.ics'
     | '/invite'
     | '/admin/activity'
@@ -232,6 +242,7 @@ export interface FileRouteTypes {
     | '/admin/content/'
   fileRoutesByTo: FileRoutesByTo
   to:
+    | '/live-stream.ics'
     | '/save-the-date.ics'
     | '/invite'
     | '/admin/activity'
@@ -255,6 +266,7 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/admin'
+    | '/live-stream.ics'
     | '/save-the-date.ics'
     | '/_public/invite'
     | '/admin/activity'
@@ -279,6 +291,7 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   AdminRouteRoute: typeof AdminRouteRouteWithChildren
+  LiveStreamDoticsRoute: typeof LiveStreamDoticsRoute
   SaveTheDateDoticsRoute: typeof SaveTheDateDoticsRoute
   PublicInviteRoute: typeof PublicInviteRoute
   ApiAsoOrdersRoute: typeof ApiAsoOrdersRoute
@@ -297,6 +310,13 @@ declare module '@tanstack/react-router' {
       path: '/admin'
       fullPath: '/admin'
       preLoaderRoute: typeof AdminRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/live-stream.ics': {
+      id: '/live-stream.ics'
+      path: '/live-stream.ics'
+      fullPath: '/live-stream.ics'
+      preLoaderRoute: typeof LiveStreamDoticsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/save-the-date.ics': {
@@ -476,6 +496,7 @@ const AdminRouteRouteWithChildren = AdminRouteRoute._addFileChildren(
 
 const rootRouteChildren: RootRouteChildren = {
   AdminRouteRoute: AdminRouteRouteWithChildren,
+  LiveStreamDoticsRoute: LiveStreamDoticsRoute,
   SaveTheDateDoticsRoute: SaveTheDateDoticsRoute,
   PublicInviteRoute: PublicInviteRoute,
   ApiAsoOrdersRoute: ApiAsoOrdersRoute,

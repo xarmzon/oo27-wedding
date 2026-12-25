@@ -8,6 +8,7 @@ import { Marquee } from '@/features/hero/marquee.tsx';
 import { HomeScreen } from '@/features/home-screen/home-screen.tsx';
 import { Join } from '@/features/join/join.tsx';
 import { Moments } from '@/features/moments/moments.tsx';
+import { OnTheDay } from '@/features/on-the-day/on-the-day.tsx';
 import { Reserve } from '@/features/reserve/reserve.tsx';
 import { OurDay } from '@/features/save-the-date/our-day.tsx';
 import { SaveTheDate } from '@/features/save-the-date/save-the-date.tsx';
@@ -66,6 +67,7 @@ function Home() {
           turnstileKey={home.turnstileKey}
         />
         <Squad members={home.squad} />
+        <OnTheDay city={home.city} stream={home.stream} uploadsDay={home.uploadsDay} />
       </main>
       <Footer
         bride={home.bride.short}
