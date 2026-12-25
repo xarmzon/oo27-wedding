@@ -15,7 +15,7 @@ import {
   saveQuote,
   saveTab,
   setVisible,
-  showSquad,
+  showSection,
 } from './content.ts';
 import { createTestDb } from './test-db.ts';
 
@@ -108,12 +108,27 @@ it('moves one travel tab without touching another', async () => {
   expect(after.find(({ id }) => id === air?.id)?.sort).toBe(air?.sort);
 });
 
-it('hides and shows an item', async () => {
-  await saveItem(db, actor, item('faq'));
-  const [faq] = (await listContent(db)).faq;
-  await setVisible(db, actor, { kind: 'faq', id: faq?.id ?? '', visible: false });
-  expect((await listContent(db)).faq[0]?.visible).toBe(false);
-  expect(await actions()).toEqual(['create', 'hide']);
+it.each(['story', 'moments', 'squad', 'faq', 'travel', 'colours', 'notes'] as const)(
+  'hides and shows one card: %s',
+  async (kind) => {
+    await saveItem(db, actor, item(kind));
+    const [row] = (await listContent(db))[kind];
+    for (const visible of [false, true]) {
+      await setVisible(db, actor, { kind, id: row?.id ?? '', visible });
+      expect((await listContent(db))[kind][0]?.visible).toBe(visible);
+    }
+    expect(await actions()).toEqual(['create', 'hide', 'show']);
+  },
+);
+
+it('hides a memory', async () => {
+  const [row] = await db
+    .insert(memories)
+    .values({ n: 1, title: 'A', text: 'B', unlockAt: '2026-12-14T23:00:00.000Z' })
+    .returning();
+  await setVisible(db, actor, { kind: 'memories', id: row?.id ?? '', visible: false });
+  expect((await listContent(db)).memories[0]?.visible).toBe(false);
+  expect(await db.select().from(auditLog)).toMatchObject([{ action: 'hide', entity: 'memory' }]);
 });
 
 it('saves when a memory opens in Lagos time', async () => {
@@ -151,13 +166,14 @@ it('saves a travel tab and the quote', async () => {
   expect(await db.select().from(settings).where(eq(settings.key, 'storyQuote'))).toHaveLength(1);
 });
 
-it('shows the squad until it is turned off', async () => {
-  const isShown = async () => (await listContent(db)).squadVisible;
-  expect(await isShown()).toBe(true);
-  await showSquad(db, actor, false);
-  expect(await isShown()).toBe(false);
-  await showSquad(db, actor, true);
-  expect(await isShown()).toBe(true);
+it('shows every section until it is turned off', async () => {
+  const hidden = async () => (await listContent(db)).hiddenSections;
+  expect(await hidden()).toEqual([]);
+  await showSection(db, actor, 'story', false);
+  await showSection(db, actor, 'faq', false);
+  expect(await hidden()).toEqual(['story', 'faq']);
+  await showSection(db, actor, 'story', true);
+  expect(await hidden()).toEqual(['faq']);
 });
 
 it('sets a photo on an item, a puzzle slot and the hero', async () => {

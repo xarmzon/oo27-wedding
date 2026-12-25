@@ -15,7 +15,7 @@ const button =
   'flex min-h-12 w-full cursor-pointer items-center justify-center rounded-full bg-plum px-6 font-semibold text-ivory outline-none hover:bg-plum/90 focus-visible:ring-3 focus-visible:ring-ring focus-visible:ring-offset-2';
 
 /** Hidden once the site runs from the home screen. */
-export function HomeScreen() {
+export function HomeScreen({ about }: { about: string }) {
   return (
     <section
       id="home-screen"
@@ -37,7 +37,7 @@ export function HomeScreen() {
           Add us to your home screen
         </h2>
         <p className="mt-2 mb-5 text-pretty text-[15px] text-muted-foreground leading-normal">
-          It opens like an app, with the countdown and every new memory one tap away.
+          It {about}
         </p>
         <AddToHome />
       </div>

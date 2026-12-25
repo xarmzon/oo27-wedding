@@ -50,7 +50,7 @@ export function ContentPage() {
                 <CardText
                   {...blocks[block]}
                   badge={count > 0 && `${count} ${count === 1 ? 'placeholder' : 'placeholders'}`}
-                  isHidden={block === 'squad' && !data.squadVisible}
+                  isHidden={data.hiddenSections.includes(block)}
                   total={data[block].length}
                 />
               </Link>

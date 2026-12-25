@@ -23,6 +23,7 @@ export function Vault({ slots }: { slots: Slot[] }) {
   const [seen, setSeen] = useState<Memory | null>(null);
   const memories = slots.map(({ n, memory }) => live?.find((item) => item.n === n) ?? memory);
   const open = memories.filter(Boolean).length;
+  if (slots.length === 0) return null;
   return (
     <Paper id="memories" className="px-5.5 py-14 text-center md:py-28">
       <p className="font-semibold text-[13px] text-plum-2 uppercase tracking-[0.2em]">
@@ -47,7 +48,7 @@ export function Vault({ slots }: { slots: Slot[] }) {
               {memory ? (
                 <OpenMemory memory={memory} opens={slot.opens} onSee={() => setSeen(memory)} />
               ) : (
-                <LockedMemory {...slot} />
+                <LockedMemory {...slot} place={index + 1} />
               )}
             </li>
           );
@@ -100,7 +101,7 @@ function OpenMemory({
   );
 }
 
-function LockedMemory({ n, opens, unlockAt }: Slot) {
+function LockedMemory({ place, opens, unlockAt }: Slot & { place: number }) {
   // The page is built long before it is read, so only the browser knows how many days are left.
   const left = useSyncExternalStore(
     never,
@@ -114,7 +115,7 @@ function LockedMemory({ n, opens, unlockAt }: Slot) {
       </span>
       <div>
         <p className={`${label} text-muted-foreground`}>Locked · opens {opens}</p>
-        <h3 className="mt-1 font-bold text-[17px] leading-tight">Memory #{n}</h3>
+        <h3 className="mt-1 font-bold text-[17px] leading-tight">Memory #{place}</h3>
         <p className="mt-1 text-muted-foreground text-sm">
           Unlocks <strong className="text-plum">{left}</strong>.{' '}
           <span className="whitespace-nowrap">Come back!</span>

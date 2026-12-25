@@ -19,6 +19,7 @@ type Props = {
   city: string;
   /** The couple's own photo from the admin. Until there is one, the design's photo stands in. */
   photo: Photo | null;
+  story: unknown[];
 };
 
 const photoProps = {
@@ -29,7 +30,7 @@ const photoProps = {
 } as const;
 
 /** Phones start with the photo in an arch. Wider screens start with the names, and the photo is wide. */
-export function Hero({ bride, groom, longDay, isoDay, city, photo }: Props) {
+export function Hero({ bride, groom, longDay, isoDay, city, photo, story }: Props) {
   if (!photo) preloadPicture(couple, photoProps.sizes);
   // One string is one piece of text. In several pieces, each moves when Inter replaces the stand-in.
   const shortNames = `${bride.short} & ${groom.short}.`;
@@ -131,12 +132,14 @@ export function Hero({ bride, groom, longDay, isoDay, city, photo }: Props) {
         <a href="#save-the-date" className={`${mainAction} shine text-[17px]`}>
           See the date
         </a>
-        <a
-          href="#story"
-          className="inline-flex min-h-12 items-center rounded-lg px-2 text-[17px] text-onion-50 outline-none hover:text-ivory focus-visible:ring-3 focus-visible:ring-ivory"
-        >
-          Our story<span aria-hidden="true">&nbsp;›</span>
-        </a>
+        {story.length > 0 && (
+          <a
+            href="#story"
+            className="inline-flex min-h-12 items-center rounded-lg px-2 text-[17px] text-onion-50 outline-none hover:text-ivory focus-visible:ring-3 focus-visible:ring-ivory"
+          >
+            Our story<span aria-hidden="true">&nbsp;›</span>
+          </a>
+        )}
       </div>
     </section>
   );

@@ -40,7 +40,7 @@ test('a quiz question needs a right answer', async ({ page, isMobile }) => {
   await expect(add).toBeHidden();
   await expect(row(page, question)).toContainText('Kayode (right answer)');
 
-  await choose(page, question, 'Hide from the site');
+  await page.getByRole('button', { name: `Hide from the site: ${question}` }).click();
   await expect(row(page, question).getByText('Hidden')).toBeVisible();
   await choose(page, question, 'Delete');
   await expect(row(page, question)).toHaveCount(0);

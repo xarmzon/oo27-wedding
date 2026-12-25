@@ -91,10 +91,6 @@ export const tabFormSchema = z.object({
 });
 
 export const quoteFormSchema = z.object({ quote: text('the quote', 160) });
-export const showSquadSchema = z.object({ visible: z.boolean() });
-
-/** The squad shows until someone turns it off. */
-export const isSquadShown = (setting: unknown) => setting !== false;
 
 export type StoryForm = z.output<typeof storyFormSchema>;
 export type MomentForm = z.output<typeof momentFormSchema>;
@@ -135,6 +131,13 @@ export const contentBlocks = [
 export const contentBlockSchema = z.enum(contentBlocks);
 export type ContentBlock = (typeof contentBlocks)[number];
 
+export const showSectionSchema = z.object({ block: contentBlockSchema, visible: z.boolean() });
+/** The setting that turns a whole section off. */
+export const sectionSetting = (block: ContentBlock) => `${block}Visible` as const;
+/** A section shows until someone turns it off. */
+export const isSectionShown = (settings: Record<string, unknown>, block: ContentBlock) =>
+  settings[sectionSetting(block)] !== false;
+
 const id = z.ulid();
 const item = <Kind extends ListKind, Form extends z.ZodType>(kind: Kind, form: Form) =>
   z.object({ kind: z.literal(kind), id: id.optional(), form });
@@ -157,7 +160,18 @@ const kind = z.enum(listKinds);
 export const itemSchema = z.object({ kind, id });
 export const reorderItemsSchema = z.object({ kind, ids: z.array(id).min(1).max(200) });
 
-export const visibleKinds = ['squad', 'faq', 'notes', 'quiz', 'likely'] as const;
+export const visibleKinds = [
+  'story',
+  'memories',
+  'moments',
+  'squad',
+  'faq',
+  'travel',
+  'colours',
+  'notes',
+  'quiz',
+  'likely',
+] as const;
 export type VisibleKind = (typeof visibleKinds)[number];
 export const setVisibleSchema = z.object({
   kind: z.enum(visibleKinds),

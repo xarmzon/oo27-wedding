@@ -21,10 +21,16 @@ test('the overview leads to each part and back', async ({ page }) => {
   await expect(squad).toBeVisible();
 });
 
-test('the whole squad section can be turned off and on', async ({ page, isMobile }) => {
-  test.skip(isMobile, 'There is one switch, and phones would change it at the same time.');
+test('a whole section can be turned off and on, and keeps its cards', async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(
+    isMobile,
+    'There is one switch for each section, and phones would change it at the same time.',
+  );
   await open(page, 'squad');
-  const show = page.getByRole('switch', { name: 'Show “Meet the squad” on the site' });
+  const show = page.getByRole('switch', { name: 'Show “Squad” on the site' });
   await expect(show).toBeChecked();
   const saved = page.waitForResponse((response) => response.request().method() === 'POST');
   await show.click();
@@ -43,6 +49,31 @@ test('the whole squad section can be turned off and on', async ({ page, isMobile
   await expect(show).toBeChecked();
   await page.getByRole('link', { name: 'Back to all content' }).click();
   await expect(card).not.toContainText('Hidden');
+});
+
+test('one card can be hidden in the parts that open or lead somewhere', async ({
+  page,
+  isMobile,
+}) => {
+  const cards = isMobile
+    ? [
+        ['memories', 'The phone number'],
+        ['colours', 'Guests'],
+      ]
+    : [
+        ['story', 'The first hello'],
+        ['moments', 'Her birthday'],
+        ['travel', 'From Ibadan'],
+      ];
+  for (const [block = '', name = ''] of cards) {
+    await open(page, block);
+    await page.getByRole('button', { name: `Hide from the site: ${name}` }).click();
+    await expect(row(page, name).getByText('Hidden')).toBeVisible();
+    await page.reload();
+    await expect(row(page, name).getByText('Hidden')).toBeVisible({ timeout: 20_000 });
+    await page.getByRole('button', { name: `Show on the site: ${name}` }).click();
+    await expect(row(page, name).getByText('Hidden')).toHaveCount(0);
+  }
 });
 
 test('an unknown part goes back to the overview', async ({ page }) => {
@@ -77,8 +108,10 @@ test('a question can be added, edited, hidden and deleted', async ({ page, isMob
     await page.getByRole('button', { name: `More for ${edited}` }).click();
     await page.getByRole('menuitem', { name: action }).click();
   };
-  await choose('Hide from the site');
+  await page.getByRole('button', { name: `Hide from the site: ${edited}` }).click();
   await expect(row(page, edited)).toContainText('Hidden');
+  await page.getByRole('button', { name: `Show on the site: ${edited}` }).click();
+  await expect(row(page, edited)).not.toContainText('Hidden');
 
   await choose('Delete');
   await expect(row(page, edited)).toBeHidden();
@@ -100,6 +133,8 @@ test('an item can be moved, and stays there', async ({ page, isMobile }) => {
   for (const [direction, expected] of [
     ['up', before - 1],
     ['down', before],
+    ['to the top', 0],
+    ['to the bottom', isMobile ? 5 : 11],
   ] as const) {
     const saved = page.waitForResponse((response) => response.request().method() === 'POST');
     await page.getByRole('button', { name: new RegExp(`^Move ${name}.* ${direction}$`) }).click();

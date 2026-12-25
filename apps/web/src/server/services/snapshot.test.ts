@@ -1,3 +1,4 @@
+import { contentBlocks, sectionSetting } from '@oo27/core/content';
 import { type Db, schema } from '@oo27/db';
 import { buildSeed } from '@oo27/db/seed';
 import { eq } from 'drizzle-orm';
@@ -92,11 +93,33 @@ it('holds the bank account and venue only while they are shown', async () => {
     expect(everything).not.toContain(secret);
 });
 
-it('holds the squad only while the section is on', async () => {
-  await saveValues(db, actor, { squadVisible: false });
-  expect((await buildSnapshot(db)).squad).toEqual([]);
-  await saveValues(db, actor, { squadVisible: true });
-  expect((await buildSnapshot(db)).squad).toHaveLength(8);
+it.each(contentBlocks)('holds the section only while it is on: %s', async (block) => {
+  const before = (await buildSnapshot(db))[block];
+  expect(before).not.toEqual([]);
+  await saveValues(db, actor, { [sectionSetting(block)]: false });
+  expect((await buildSnapshot(db))[block]).toEqual([]);
+  await saveValues(db, actor, { [sectionSetting(block)]: true });
+  expect((await buildSnapshot(db))[block]).toEqual(before);
+});
+
+it('leaves out one hidden card from every section', async () => {
+  const tables = {
+    story: schema.storyMilestones,
+    memories: schema.memories,
+    moments: schema.moments,
+    travel: schema.travelItems,
+    colours: schema.colours,
+  };
+  for (const [block, table] of Object.entries(tables)) {
+    const list = async () => (await buildSnapshot(db))[block as keyof typeof tables];
+    const [first, ...rest] = await list();
+    await db
+      .update(table)
+      .set({ visible: false })
+      .where(eq(table.id, first?.id ?? ''));
+    expect(await list(), block).toEqual(rest);
+    await db.update(table).set({ visible: true });
+  }
 });
 
 it('is given only to the build', async () => {
