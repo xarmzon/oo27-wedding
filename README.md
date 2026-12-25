@@ -24,8 +24,8 @@ browser, and the API runs live.
 
 ## Status
 
-**Phase 2 of 8: design system and the top of the page.** The admin is finished and live. The public site is being built
-section by section, starting with the hero.
+**Phase 5 of 8: planning tools, then games and votes.** The admin and the public site are live, from the hero down to the
+questions. Next come tools for the couple to plan and pay for the wedding.
 
 | Phase | What it adds                                           |
 | ----- | ------------------------------------------------------ |
@@ -34,7 +34,7 @@ section by section, starting with the hero.
 | 2     | Design system, hero, countdown and the invite envelope |
 | 3     | Memory vault, love story and moments                   |
 | 4     | Sign-up, travel guide, aso-ebi and FAQ                 |
-| 5     | Quiz, puzzle, memory match, votes and predictions      |
+| 5     | Money, planning board, then games and votes            |
 | 6     | Love notes, songs, photo booth, gifts and wishes       |
 | 7     | Hardening and launch                                   |
 | 8     | The wedding day, and after                             |

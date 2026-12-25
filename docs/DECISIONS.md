@@ -167,6 +167,8 @@ targets stay the same.
 | The service worker never touches `/admin`, forms or other sites | The admin must always be current and behind Cloudflare Access. |
 | A new service worker waits until the site’s open tabs are closed | An open page keeps the files it was built with. |
 | To take offline support away, publish a `/sw.js` that deletes its caches and unregisters itself. Don’t only delete the file | Phones that already have it would keep the old one for a while. |
+| Phase 5 starts with planning tools: money, calculations, a board and notes. The games follow | The couple asked for them, and the spending has already started. The phase numbers stay, because other docs use them. |
+| Everyone who can open the admin sees all the money | There is one kind of admin. Ask before adding a planner to it. |
 
 ## Open questions for the couple
 
