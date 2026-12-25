@@ -160,6 +160,8 @@ targets stay the same.
 | Several questions can be open at once | Closing one while another opens would move the text under the guest’s finger. |
 | Web addresses and Nigerian mobile numbers in an answer can be tapped | Answers are plain text in the admin, and “who do I call?” should be one tap. |
 | Answers with [brackets] stay out of what search engines read | Google should not quote a time or a rule that is still to be confirmed. |
+| Every content section has one switch, and every card its own eye button | The couple asked for it. Turning something off keeps it, and deleting is only for good. |
+| While the memory vault is off, `/api/live` sends no memories | Turning it off should also stop the ones that open later. |
 
 ## Open questions for the couple
 

@@ -54,11 +54,11 @@ Tabs with counts: **Wishes** · **Songs** · **Leaderboard** · **Guest photos**
 - Settings shortcut: wishes/songs moderation mode (pre-approve vs post-moderate) and the banned-terms list.
 
 ### 5. Content `/admin/content/*`
-One sub-page per block. Each is a list with reorder and an edit Drawer or Dialog. Every image field uses the same **ImageField**: drop or pick a file, preview, required alt text, replace or remove. It uploads through `media.upload`.
+One sub-page per block, with a switch that turns the whole section off. Each is a list with reorder (up, down, to the top, to the bottom), an eye button that hides one card, and an edit Drawer or Dialog. Every image field uses the same **ImageField**: drop or pick a file, preview, required alt text, replace or remove. It uploads through `media.upload`.
 - **Story**: 6 milestones (eyebrow, title, text, photo) plus the quote line.
 - **Memory vault**: 6 fixed slots (title, text, photo, unlock date and time). Includes a "Preview as of [date]" toggle showing what guests see on that date.
 - **Moments**: photos and captions.
-- **Squad**: role, name, one-liner, photo, visible. A switch above the list turns the whole section off.
+- **Squad**: role, name, one-liner, photo, visible.
 - **FAQ**: question, answer, visible.
 - **Travel**: 4 tabs (label, tip), items (icon, title, meta, text, linked "coming from" city).
 - **Colours of the day**: role, colour name, 1–2 hex swatches.

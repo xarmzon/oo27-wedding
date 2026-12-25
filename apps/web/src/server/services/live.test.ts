@@ -6,7 +6,7 @@ import { afterAll, beforeAll, expect, it } from 'vitest';
 import { getLive } from './live.ts';
 import { createTestDb } from './test-db.ts';
 
-const { asoOrders, asoPackages, settings, signups } = schema;
+const { asoOrders, asoPackages, memories, settings, signups } = schema;
 
 let db: Db;
 let close: () => Promise<void>;
@@ -30,6 +30,16 @@ it('fits the contract, and sends only the memories that are open', async () => {
   expect(before.memories).toEqual([]);
   expect((await at('2026-12-14T23:00:00Z')).memories.map(({ n }) => n)).toEqual([1]);
   expect((await at('2027-06-01T00:00:00Z')).memories).toHaveLength(6);
+});
+
+it('keeps back a hidden memory, and all of them while the vault is off', async () => {
+  const open = async () => (await at('2027-06-01T00:00:00Z')).memories.map(({ n }) => n);
+  await db.update(memories).set({ visible: false }).where(eq(memories.n, 2));
+  expect(await open()).toEqual([1, 3, 4, 5, 6]);
+  await set('memoriesVisible', false);
+  expect(await open()).toEqual([]);
+  await set('memoriesVisible', true);
+  await db.update(memories).set({ visible: true });
 });
 
 it('counts everyone but declined and deleted guests, and adds the couple’s own number', async () => {

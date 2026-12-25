@@ -14,6 +14,7 @@ import { Thumb } from '../photos/thumb.tsx';
 import { EditDrawer } from './edit-drawer.tsx';
 import { PlaceholderBadge } from './placeholder-badge.tsx';
 import { type Item, useSaveMemory } from './queries.ts';
+import { VisibleButton } from './visible-button.tsx';
 
 type Memory = Item<'memories'>;
 
@@ -22,7 +23,8 @@ export function MemoriesBlock({ rows }: { rows: Memory[] }) {
   const [day, setDay] = useState(today);
   const [editing, setEditing] = useState<Memory | null>(null);
   const asOf = day || today;
-  const open = rows.filter(({ unlockAt }) => isOpenOn(unlockAt, asOf)).length;
+  const showing = rows.filter(({ visible }) => visible);
+  const open = showing.filter(({ unlockAt }) => isOpenOn(unlockAt, asOf)).length;
 
   return (
     <div className="grid gap-4">
@@ -37,7 +39,7 @@ export function MemoriesBlock({ rows }: { rows: Memory[] }) {
           />
         </Field>
         <p className="flex min-h-11 items-center text-muted-foreground" aria-live="polite">
-          Guests can open {open} of {rows.length}
+          Guests can open {open} of {showing.length}
           {asOf === today ? ' today' : ' on that day'}.
         </p>
       </div>
@@ -61,16 +63,20 @@ export function MemoriesBlock({ rows }: { rows: Memory[] }) {
                     {isOpen ? 'Open' : 'Locked'}
                   </Badge>
                   <PlaceholderBadge row={memory} />
+                  {!memory.visible && <Badge variant="outline">Hidden</Badge>}
                 </div>
               </div>
-              <Button
-                variant="ghost"
-                size="icon"
-                aria-label={`Edit ${memory.title}`}
-                onClick={() => setEditing(memory)}
-              >
-                <PencilIcon />
-              </Button>
+              <div className="flex max-sm:flex-col">
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  aria-label={`Edit ${memory.title}`}
+                  onClick={() => setEditing(memory)}
+                >
+                  <PencilIcon />
+                </Button>
+                <VisibleButton kind="memories" row={memory} name={memory.title} />
+              </div>
             </li>
           );
         })}

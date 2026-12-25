@@ -8,7 +8,7 @@ import {
   savePhotoSchema,
   saveTabSchema,
   setVisibleSchema,
-  showSquadSchema,
+  showSectionSchema,
 } from '@oo27/core/content';
 import { createDb } from '@oo27/db';
 import { notFound } from '@tanstack/react-router';
@@ -88,9 +88,9 @@ export const saveQuote = createServerFn({ method: 'POST' })
     service.saveQuote(createDb(env.DB), context.adminEmail, data.quote),
   );
 
-export const showSquad = createServerFn({ method: 'POST' })
+export const showSection = createServerFn({ method: 'POST' })
   .middleware([requireAdmin])
-  .validator(showSquadSchema)
+  .validator(showSectionSchema)
   .handler(({ data, context }) =>
-    service.showSquad(createDb(env.DB), context.adminEmail, data.visible),
+    service.showSection(createDb(env.DB), context.adminEmail, data.block, data.visible),
   );

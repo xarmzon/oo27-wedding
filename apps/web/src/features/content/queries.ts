@@ -1,4 +1,4 @@
-import type { ListKind } from '@oo27/core/content';
+import type { ContentBlock, ListKind } from '@oo27/core/content';
 import { queryOptions, useMutation, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { isRefused } from '@/features/admin/is-refused.ts';
@@ -13,7 +13,7 @@ import {
   saveQuote,
   saveTab,
   setVisible,
-  showSquad,
+  showSection,
 } from '@/server/admin/content.ts';
 
 export type Content = Awaited<ReturnType<typeof listContent>>;
@@ -53,21 +53,43 @@ export const useSaveTab = () =>
 export const useSaveQuote = () =>
   useSave((quote: string) => saveQuote({ data: { quote } }), 'Quote saved');
 
-export function useShowSquad() {
+/** Shows the change before the server answers. The refresh afterwards corrects it if it failed. */
+function useShowFirst<Data>(
+  mutationFn: (data: Data) => Promise<unknown>,
+  change: (content: Content, data: Data) => Partial<Content>,
+) {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (visible: boolean) => showSquad({ data: { visible } }),
-    onMutate: async (visible) => {
+    mutationFn,
+    onMutate: async (data) => {
       await queryClient.cancelQueries({ queryKey: contentKey });
       queryClient.setQueryData<Content>(
         contentKey,
-        (content) => content && { ...content, squadVisible: visible },
+        (content) => content && { ...content, ...change(content, data) },
       );
     },
     onError: failed,
     onSettled: () => queryClient.invalidateQueries({ queryKey: contentKey }),
   });
 }
+
+export const useShowSection = (block: ContentBlock) =>
+  useShowFirst(
+    (visible: boolean) => showSection({ data: { block, visible } }),
+    ({ hiddenSections }, visible) => ({
+      hiddenSections: visible
+        ? hiddenSections.filter((hidden) => hidden !== block)
+        : [...hiddenSections, block],
+    }),
+  );
+
+export const useSetVisible = () =>
+  useShowFirst(
+    (data: Parameters<typeof setVisible>[0]['data']) => setVisible({ data }),
+    (content, { kind, id, visible }) => ({
+      [kind]: content[kind].map((row) => (row.id === id ? { ...row, visible } : row)),
+    }),
+  );
 
 export function useItemMutations(kind: ListKind) {
   const queryClient = useQueryClient();
@@ -88,13 +110,6 @@ export function useItemMutations(kind: ListKind) {
       mutationFn: (ids: string[]) => reorderItems({ data: { kind, ids } }),
       onMutate: (ids) =>
         showNow((rows) => rows.toSorted((a, b) => ids.indexOf(a.id) - ids.indexOf(b.id))),
-      onError: failed,
-      onSettled: refresh,
-    }),
-    setVisible: useMutation({
-      mutationFn: (data: Parameters<typeof setVisible>[0]['data']) => setVisible({ data }),
-      onMutate: ({ id, visible }) =>
-        showNow((rows) => rows.map((row) => (row.id === id ? { ...row, visible } : row))),
       onError: failed,
       onSettled: refresh,
     }),

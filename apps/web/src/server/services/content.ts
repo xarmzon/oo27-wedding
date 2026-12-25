@@ -1,9 +1,12 @@
 import {
-  isSquadShown,
+  type ContentBlock,
+  contentBlocks,
+  isSectionShown,
   type ListKind,
   type MemoryForm,
   type SaveItem,
   type SavePhoto,
+  sectionSetting,
   type TabForm,
   unlockTime,
   type VisibleKind,
@@ -153,7 +156,7 @@ export async function listContent(db: Db) {
       .where(
         inArray(settings.key, [
           'storyQuote',
-          'squadVisible',
+          ...contentBlocks.map(sectionSetting),
           'signup',
           'quiz',
           'weddingDateTime',
@@ -161,7 +164,8 @@ export async function listContent(db: Db) {
         ]),
       ),
   ]);
-  const setting = (key: string) => texts.find((row) => row.key === key)?.value;
+  const known = Object.fromEntries(texts.map(({ key, value }) => [key, value]));
+  const setting = (key: string) => known[key];
   const quote = setting('storyQuote');
   const wedding = setting('weddingDateTime');
   const signup = setting('signup') as { fromOptions?: string[] } | undefined;
@@ -183,7 +187,7 @@ export async function listContent(db: Db) {
     weddingAt: typeof wedding === 'string' ? wedding : null,
     hero: photoSchema.safeParse(setting(HERO)).data,
     quote: typeof quote === 'string' ? quote : '',
-    squadVisible: isSquadShown(setting('squadVisible')),
+    hiddenSections: contentBlocks.filter((block) => !isSectionShown(known, block)),
     cities: signup?.fromOptions ?? [],
   };
 }
@@ -274,9 +278,13 @@ export async function setVisible(
   { kind, id, visible }: { kind: VisibleKind; id: string; visible: boolean },
 ) {
   if (kind === 'quiz' && !visible && !(await quizCanLose(db, id))) return false;
+  const [change, entity] =
+    kind === 'memories'
+      ? [db.update(memories).set({ visible }).where(eq(memories.id, id)), 'memory']
+      : [db.update(tableOf(kind)).set({ visible }).where(live(kind, id)), entities[kind]];
   await db.batch([
-    db.update(tableOf(kind)).set({ visible }).where(live(kind, id)),
-    audit(db, { actor, action: visible ? 'show' : 'hide', entity: entities[kind], entityId: id }),
+    change,
+    audit(db, { actor, action: visible ? 'show' : 'hide', entity, entityId: id }),
   ]);
   return true;
 }
@@ -330,8 +338,8 @@ export async function saveTab(db: Db, actor: string, id: string, form: TabForm) 
 export const saveQuote = (db: Db, actor: string, quote: string) =>
   saveValues(db, actor, { storyQuote: quote });
 
-export const showSquad = (db: Db, actor: string, visible: boolean) =>
-  saveValues(db, actor, { squadVisible: visible });
+export const showSection = (db: Db, actor: string, block: ContentBlock, visible: boolean) =>
+  saveValues(db, actor, { [sectionSetting(block)]: visible });
 
 export async function savePerGame(db: Db, actor: string, perGame: number) {
   const showing = await db.$count(

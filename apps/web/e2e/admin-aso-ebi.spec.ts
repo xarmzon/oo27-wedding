@@ -140,7 +140,7 @@ test('a package can be added, moved, hidden and deleted', async ({ page, isMobil
 
   const packages = page.getByRole('listitem').filter({ has: page.getByRole('heading') });
   await expect(packages.last()).toContainText(name);
-  await page.getByRole('button', { name: `Move ${name} up` }).click();
+  await page.getByRole('button', { name: `Move ${name} up`, exact: true }).click();
   await expect(packages.last()).not.toContainText(name);
   await choose(page, name, 'Hide from the site');
   await expect(packages.filter({ hasText: name })).toContainText('Hidden');

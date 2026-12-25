@@ -7,7 +7,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@oo27/ui/components/dropdown-menu';
-import { EllipsisIcon, EyeIcon, EyeOffIcon, PencilIcon, PlusIcon, Trash2Icon } from 'lucide-react';
+import { EllipsisIcon, PencilIcon, PlusIcon, Trash2Icon } from 'lucide-react';
 import { type ReactNode, useState } from 'react';
 import { toast } from 'sonner';
 import { MoveButtons } from '../admin/move-buttons.tsx';
@@ -15,6 +15,7 @@ import { Thumb } from '../photos/thumb.tsx';
 import { EditDrawer } from './edit-drawer.tsx';
 import { PlaceholderBadge } from './placeholder-badge.tsx';
 import { useItemMutations } from './queries.ts';
+import { VisibleButton } from './visible-button.tsx';
 
 type Row = { id: string; visible?: boolean; imageKey?: string | null; imageAlt?: string };
 
@@ -35,19 +36,14 @@ type Props<Item extends Row> = {
   mustStay?: (row: Item) => string | null;
 };
 
-const canHide = (kind: ListKind): kind is VisibleKind =>
+const canHide = (kind: ListKind): kind is ListKind & VisibleKind =>
   visibleKinds.some((visible) => visible === kind);
 
 export function ItemList<Item extends Row>(props: Props<Item>) {
   const { kind, rows, noun, help, nameOf } = props;
-  const { reorder, setVisible, remove } = useItemMutations(kind);
+  const { reorder, remove } = useItemMutations(kind);
   const [editing, setEditing] = useState<Item | 'new' | null>(null);
   const close = () => setEditing(null);
-  const unlessNeeded = (row: Item, change: () => void) => {
-    const reason = props.mustStay?.(row);
-    if (reason) toast.error(reason);
-    else change();
-  };
   const ids = rows.map(({ id }) => id);
 
   return (
@@ -82,45 +78,49 @@ export function ItemList<Item extends Row>(props: Props<Item>) {
                   {row.visible === false && <Badge variant="outline">Hidden</Badge>}
                 </div>
               </div>
-              <div className="flex w-full justify-end md:w-auto">
+              <div className="flex w-full flex-wrap justify-between lg:w-auto">
                 <MoveButtons name={name} index={i} ids={ids} onMove={reorder.mutate} />
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  aria-label={`Edit ${name}`}
-                  onClick={() => setEditing(row)}
-                >
-                  <PencilIcon />
-                </Button>
-                <DropdownMenu>
-                  <DropdownMenuTrigger
-                    render={<Button variant="ghost" size="icon" aria-label={`More for ${name}`} />}
+                <div className="ml-auto flex">
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    aria-label={`Edit ${name}`}
+                    onClick={() => setEditing(row)}
                   >
-                    <EllipsisIcon />
-                  </DropdownMenuTrigger>
-                  <DropdownMenuContent align="end" className="w-56">
-                    {props.menu?.(row)}
-                    {canHide(kind) && (
-                      <DropdownMenuItem
-                        onClick={() =>
-                          unlessNeeded(row, () =>
-                            setVisible.mutate({ kind, id: row.id, visible: !row.visible }),
-                          )
-                        }
-                      >
-                        {row.visible ? <EyeOffIcon /> : <EyeIcon />}
-                        {row.visible ? 'Hide from the site' : 'Show on the site'}
-                      </DropdownMenuItem>
-                    )}
-                    <DropdownMenuItem
-                      variant="destructive"
-                      onClick={() => unlessNeeded(row, () => remove.mutate({ id: row.id, name }))}
+                    <PencilIcon />
+                  </Button>
+                  {canHide(kind) && (
+                    <VisibleButton
+                      kind={kind}
+                      row={{ id: row.id, visible: row.visible !== false }}
+                      name={name}
+                      mustStay={props.mustStay?.(row)}
+                    />
+                  )}
+                  <DropdownMenu>
+                    <DropdownMenuTrigger
+                      render={
+                        <Button variant="ghost" size="icon" aria-label={`More for ${name}`} />
+                      }
                     >
-                      <Trash2Icon />
-                      Delete
-                    </DropdownMenuItem>
-                  </DropdownMenuContent>
-                </DropdownMenu>
+                      <EllipsisIcon />
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent align="end" className="w-56">
+                      {props.menu?.(row)}
+                      <DropdownMenuItem
+                        variant="destructive"
+                        onClick={() => {
+                          const reason = props.mustStay?.(row);
+                          if (reason) toast.error(reason);
+                          else remove.mutate({ id: row.id, name });
+                        }}
+                      >
+                        <Trash2Icon />
+                        Delete
+                      </DropdownMenuItem>
+                    </DropdownMenuContent>
+                  </DropdownMenu>
+                </div>
               </div>
             </li>
           );

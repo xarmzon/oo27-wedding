@@ -19,6 +19,7 @@ export const storyMilestones = sqliteTable('story_milestones', {
   text: text().notNull(),
   ...image,
   ...sortable,
+  visible: flag(true),
   ...softDelete,
 });
 
@@ -31,6 +32,7 @@ export const memories = sqliteTable(
     text: text().notNull(),
     ...image,
     unlockAt: text().notNull(),
+    visible: flag(true),
   },
   (t) => [uniqueIndex('memories_n_unique').on(t.n)],
 );
@@ -40,6 +42,7 @@ export const moments = sqliteTable('moments', {
   caption: text().notNull(),
   ...image,
   ...sortable,
+  visible: flag(true),
   ...softDelete,
 });
 
@@ -85,6 +88,7 @@ export const travelItems = sqliteTable('travel_items', {
   meta: text().notNull(),
   text: text().notNull(),
   ...sortable,
+  visible: flag(true),
   ...softDelete,
 });
 
@@ -94,6 +98,7 @@ export const colours = sqliteTable('colours', {
   name: text().notNull(),
   hexes: text({ mode: 'json' }).$type<string[]>().notNull(),
   ...sortable,
+  visible: flag(true),
   ...softDelete,
 });
 

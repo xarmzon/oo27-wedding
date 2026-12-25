@@ -20,15 +20,15 @@ Write it in `packages/db/src/schema/*.ts`. Indexes are noted per table.
 
 | Table | Columns |
 |---|---|
-| `settings` | `key` (pk), `value` (json), `updatedBy`. Keys follow `seed.settings` (weddingDateTime, venue, venueVisible, invitationReleased, liveStreamUrl, liveStreamOpensAt, guestUploadsOpenAt, asoEbiDeadline, goingCountOffset, bank{…,visible}, shareText, secretMessage, seo{title,description,ogImageKey,ogImageAlt}, asoEbiMessage, heroPhoto{key,alt}, moderation{wishes:'pre'\|'post', songs:'pre'\|'post'}, squadVisible, shown when missing) |
-| `story_milestones` | eyebrow, title, text, imageKey, imageAlt, sort |
-| `memories` | n (1–6, unique), title, text, imageKey, imageAlt, unlockAt |
-| `moments` | caption, imageKey, imageAlt, sort |
+| `settings` | `key` (pk), `value` (json), `updatedBy`. Keys follow `seed.settings` (weddingDateTime, venue, venueVisible, invitationReleased, liveStreamUrl, liveStreamOpensAt, guestUploadsOpenAt, asoEbiDeadline, goingCountOffset, bank{…,visible}, shareText, secretMessage, seo{title,description,ogImageKey,ogImageAlt}, asoEbiMessage, heroPhoto{key,alt}, moderation{wishes:'pre'\|'post', songs:'pre'\|'post'}, `<section>Visible` for each content section (missing means shown), shown when missing) |
+| `story_milestones` | eyebrow, title, text, imageKey, imageAlt, sort, visible |
+| `memories` | n (1–6, unique), title, text, imageKey, imageAlt, unlockAt, visible |
+| `moments` | caption, imageKey, imageAlt, sort, visible |
 | `squad_members` | role, name, line, imageKey, imageAlt, sort, visible |
 | `faqs` | question, answer (plain text + links), sort, visible |
 | `travel_tabs` | key (`road`\|`air`\|`stay`\|`around`), label, tip, sort |
-| `travel_items` | tabKey, cityKey (matches a sign-up "coming from" option, nullable), icon, title, meta, text, sort |
-| `colours` | role, name, hexes (json array), sort |
+| `travel_items` | tabKey, cityKey (matches a sign-up "coming from" option, nullable), icon, title, meta, text, sort, visible |
+| `colours` | role, name, hexes (json array), sort, visible |
 | `love_notes` | text, sort, visible |
 | `quiz_questions` | question, options (json, 2–4), correctIndex, feedback, active (`visible` in code), sort |
 | `likely_questions` | question, active (`visible` in code), sort |

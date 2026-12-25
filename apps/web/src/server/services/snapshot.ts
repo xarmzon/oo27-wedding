@@ -1,4 +1,4 @@
-import { isSquadShown } from '@oo27/core/content';
+import { type ContentBlock, isSectionShown } from '@oo27/core/content';
 import { perGameSchema } from '@oo27/core/games';
 import { photoSchema } from '@oo27/core/photos';
 import { toForms } from '@oo27/core/settings';
@@ -76,13 +76,17 @@ export async function buildSnapshot(db: Db) {
       db
         .select(columns(storyMilestones))
         .from(storyMilestones)
-        .where(isNull(storyMilestones.deletedAt))
+        .where(and(isNull(storyMilestones.deletedAt), eq(storyMilestones.visible, true)))
         .orderBy(asc(storyMilestones.sort), asc(storyMilestones.id)),
-      db.select(columns(memories)).from(memories).orderBy(asc(memories.n)),
+      db
+        .select(columns(memories))
+        .from(memories)
+        .where(eq(memories.visible, true))
+        .orderBy(asc(memories.n)),
       db
         .select(columns(moments))
         .from(moments)
-        .where(isNull(moments.deletedAt))
+        .where(and(isNull(moments.deletedAt), eq(moments.visible, true)))
         .orderBy(asc(moments.sort), asc(moments.id)),
       db
         .select(columns(squadMembers))
@@ -98,12 +102,12 @@ export async function buildSnapshot(db: Db) {
       db
         .select(columns(travelItems))
         .from(travelItems)
-        .where(isNull(travelItems.deletedAt))
+        .where(and(isNull(travelItems.deletedAt), eq(travelItems.visible, true)))
         .orderBy(asc(travelItems.sort), asc(travelItems.id)),
       db
         .select(columns(colours))
         .from(colours)
-        .where(isNull(colours.deletedAt))
+        .where(and(isNull(colours.deletedAt), eq(colours.visible, true)))
         .orderBy(asc(colours.sort), asc(colours.id)),
       db
         .select(columns(loveNotes))
@@ -134,18 +138,20 @@ export async function buildSnapshot(db: Db) {
     ]);
   const [quiz, likely, predicted, puzzle, packages] = games;
   const known = Object.fromEntries(values.map(({ key, value }) => [key, value]));
+  const ifShown = <Row>(block: ContentBlock, rows: Row[]) =>
+    isSectionShown(known, block) ? rows : [];
   return {
     takenAt: takenAt as string | null,
     settings: publicSettings(known),
-    story,
-    memories: vault,
-    moments: moment,
-    squad: isSquadShown(known.squadVisible) ? squad : [],
-    faq,
-    travelTabs: tabs,
-    travel,
-    colours: colour,
-    notes,
+    story: ifShown('story', story),
+    memories: ifShown('memories', vault),
+    moments: ifShown('moments', moment),
+    squad: ifShown('squad', squad),
+    faq: ifShown('faq', faq),
+    travelTabs: ifShown('travel', tabs),
+    travel: ifShown('travel', travel),
+    colours: ifShown('colours', colour),
+    notes: ifShown('notes', notes),
     quiz,
     likely,
     predictions: predicted.map(({ answerIndex, ...row }) => ({

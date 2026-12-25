@@ -6,9 +6,14 @@ import { mainAction } from '../site/action.ts';
 import { useStream } from '../site/use-live.ts';
 
 type Home = Awaited<ReturnType<typeof getHome>>;
-type Props = { city: string; stream: Home['stream']; uploadsDay: Home['uploadsDay'] };
+type Props = {
+  appAbout: string;
+  city: string;
+  stream: Home['stream'];
+  uploadsDay: Home['uploadsDay'];
+};
 
-export function OnTheDay({ city, stream, uploadsDay }: Props) {
+export function OnTheDay({ appAbout, city, stream, uploadsDay }: Props) {
   return (
     <section
       id="on-the-day"
@@ -38,7 +43,7 @@ export function OnTheDay({ city, stream, uploadsDay }: Props) {
           title="Add to home screen"
           className="[@media(display-mode:standalone)]:hidden"
         >
-          <Text>Opens like an app, with the countdown and every new memory one tap away.</Text>
+          <Text>It {appAbout}</Text>
           <AddToHome />
         </Card>
       </div>

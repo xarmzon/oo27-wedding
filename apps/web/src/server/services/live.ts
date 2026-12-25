@@ -1,3 +1,4 @@
+import { isSectionShown } from '@oo27/core/content';
 import { goingRange } from '@oo27/core/going';
 import type { PublicOutput } from '@oo27/core/public-api';
 import { type Db, schema } from '@oo27/db';
@@ -35,7 +36,12 @@ export async function getLive(db: Db, now = new Date()): Promise<PublicOutput<'l
     db
       .select({ n, title, text, imageKey, imageAlt })
       .from(memories)
-      .where(lte(sql`julianday(${unlockAt})`, sql`julianday(${now.toISOString()})`))
+      .where(
+        and(
+          eq(memories.visible, true),
+          lte(sql`julianday(${unlockAt})`, sql`julianday(${now.toISOString()})`),
+        ),
+      )
       .orderBy(asc(n)),
     db
       .select({ id: asoPackages.id })
@@ -68,7 +74,9 @@ export async function getLive(db: Db, now = new Date()): Promise<PublicOutput<'l
   return {
     now: now.toISOString(),
     going: goingRange((people?.total ?? 0) + (Number(values.goingCountOffset) || 0)),
-    memories: vault.map((memory) => ({ ...memory, imageAlt: memory.imageAlt ?? '' })),
+    memories: isSectionShown(values, 'memories')
+      ? vault.map((memory) => ({ ...memory, imageAlt: memory.imageAlt ?? '' }))
+      : [],
     liveStream: { isOpen: isStreaming, url: isStreaming ? url : null },
     uploadsOpen: hasPassed('guestUploadsOpenAt'),
     invitationReleased: values.invitationReleased === true,

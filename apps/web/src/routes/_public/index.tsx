@@ -36,6 +36,7 @@ export const Route = createFileRoute('/_public/')({
 
 function Home() {
   const home = Route.useLoaderData();
+  const appAbout = `opens like an app, with the countdown ${home.vault.length > 0 ? 'and every new memory ' : ''}one tap away.`;
   return (
     <>
       <Splash names={`${home.bride.full} & ${home.groom.full}`} isoDay={home.isoDay} />
@@ -53,7 +54,7 @@ function Home() {
         <SaveTheDate {...home} />
         <Countdown weddingAt={home.weddingAt} />
         <Vault slots={home.vault} />
-        <HomeScreen />
+        <HomeScreen about={appAbout} />
         <Story milestones={home.story} quote={home.quote} />
         <Moments moments={home.moments} />
         <Join
@@ -68,7 +69,12 @@ function Home() {
           turnstileKey={home.turnstileKey}
         />
         <Squad members={home.squad} />
-        <OnTheDay city={home.city} stream={home.stream} uploadsDay={home.uploadsDay} />
+        <OnTheDay
+          appAbout={appAbout}
+          city={home.city}
+          stream={home.stream}
+          uploadsDay={home.uploadsDay}
+        />
         <Faq questions={home.faq} />
       </main>
       <Footer
