@@ -1,3 +1,4 @@
+import adminCss from '@oo27/ui/admin.css?url';
 import { createFileRoute } from '@tanstack/react-router';
 import { AdminError } from '@/features/admin/admin-error.tsx';
 import { AdminShell } from '@/features/admin/shell/admin-shell.tsx';
@@ -7,6 +8,7 @@ export const Route = createFileRoute('/admin')({
   ssr: false,
   head: () => ({
     meta: [{ title: 'Admin · O & O' }, { name: 'robots', content: 'noindex, nofollow' }],
+    links: [{ rel: 'stylesheet', href: adminCss }],
   }),
   beforeLoad: async ({ context }) => {
     // This runs on every move between admin pages, so remember the answer for a while. It only
