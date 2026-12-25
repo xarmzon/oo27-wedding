@@ -52,10 +52,69 @@ Done when: the top of the page matches the screens at 375 px and 1440 px and the
 - Public endpoints with Turnstile + rate limiting. Load the Turnstile script lazily on first form focus, so it doesn't hurt Lighthouse.
 - Service worker (minimal: precache the shell and offline fallback, network-first for `/api`). Check it doesn't regress Lighthouse.
 
-## Phase 5: Games and votes
+## Phase 5: Planning tools, then games and votes
 
-- Quiz, photo puzzle (3 rotating images), memory match, nickname dialog, leaderboard tabs, Who's more likely, predictions (reveal-aware).
+The couple asked for the planning tools on 25 December 2026. They come before the games, because the spending has already started. Each part has its own branch and PR, in this order. A part is done when it is live and works on a phone.
+
+Everything in 5.3 to 5.6 is only in the admin. It never enters the published content, the snapshot or `/api/live`, and a test proves it. Names and amounts never go into this repository, which is public: sample data is made up.
+
+### 5.1 Photos open full screen
+
+- Tap a photo on the home page to see it large: the hero, the memory vault, the love story, moments and the squad. Backgrounds and artwork stay as they are.
+- Close it with the button, a tap outside the photo, Escape, the phone’s back button or a swipe down. The page stays where it was, and focus returns to the photo.
+- Next and previous, by swipe, arrow or key, inside the love story, moments and the squad. The caption shows with the photo.
+- One viewer for the whole site. Its code loads on the first tap, so it costs the first load almost nothing.
+
+### 5.2 Admin forms keep what was typed
+
+- Closing a form by accident (a tap outside, Escape, a swipe or the back button) no longer loses anything. Opening it again shows the draft, with “Start again” to drop it.
+- Drafts stay on the device, also after a reload, until they are saved or dropped. Each record has its own.
+- A form that was not changed closes at once, and keeps no draft.
+- Built into `useAppForm` and the shared form drawer, so every form has it, also those that come later.
+
+### 5.3 Money `/admin/money`
+
+- **Expenses:** what we buy or pay for. Name, whose it is (**groom**, **bride** or **wedding**), category, vendor and phone, quantity × price each, due date, bought or not, and a note.
+- **Payments:** an expense can be paid in parts. Each payment has an amount, a date, who paid, and a reference. Paid, balance and “part paid” are worked out from them and never typed.
+- **Budget tracking:** a budget for the whole wedding, for groom, bride and wedding, and for each category (food, venue, clothes and so on).
+  - Each shows its budget, planned, paid and what is left, with a bar. The bar turns amber from 90% planned, and red with the amount when it is over. Words say it too, not only the colour.
+  - While adding an expense, the form says what it leaves in its budget, before saving.
+  - Spending by month, against what is still due before the wedding.
+  - Budgets that add up to more than the whole say so.
+- **Overview:** planned, paid, still to pay, and what is due next. Totals by groom, bride and wedding, by category, and by who paid.
+- **Money in:** aso-ebi payments from the orders, as a line of its own. It never hides what was spent.
+- Search, filters, sort, CSV export, Undo after a delete, and the activity log, as in the rest of the admin. Amounts are whole kobo.
+
+### 5.4 Calculations
+
+- Named sums for “what would it cost?”, such as food for 300 guests. A list of lines (name, quantity × price each), with extra or discount in percent, and a total that follows while typing.
+- A quantity can follow the number of people coming, so the sum changes with the sign-ups.
+- Copy a calculation to compare two options side by side.
+- Turn a line, or the whole calculation, into expenses with one tap. An expense that came from a calculation shows the estimate beside the real price.
+
+### 5.5 Board and notes `/admin/board`
+
+- A kanban board with **To do**, **In progress**, **Blocked**, **In review** and **Done**.
+- A card has a title, details, a checklist, who does it, a due date, a priority and groom, bride or wedding. A blocked card says what it waits for.
+- Drag cards between columns with a mouse, and a menu “Move to…” for phones and the keyboard. On phones the columns are tabs.
+- **Notes** on a tab of their own: write freely, pin, search, and turn a note into a card.
+- Overdue and due this week show on the dashboard.
+
+### 5.6 The board and the money together
+
+- Link a card to expenses and calculations. The card shows planned, paid and balance.
+- Add an expense or a calculation from the card itself.
+- **Analysis:** money by board status (for example how much waits in Blocked), by month due, and estimates against real prices.
+- Moving a card to Done with a balance left asks first.
+
+### 5.7 Games
+
+- Quiz, photo puzzle (3 rotating images), memory match, nickname dialog and leaderboard tabs.
 - Code-split the whole games block (`React.lazy`, rendered when near the viewport) with a fixed-height skeleton, so it costs nothing in the initial JS budget.
+
+### 5.8 Votes
+
+- Who’s more likely, and predictions (reveal-aware).
 
 ## Phase 6: Notes and extras
 
