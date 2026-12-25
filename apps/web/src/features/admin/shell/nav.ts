@@ -2,6 +2,7 @@ import type { LinkProps } from '@tanstack/react-router';
 import {
   ActivityIcon,
   BookHeartIcon,
+  CalculatorIcon,
   Gamepad2Icon,
   LayoutDashboardIcon,
   type LucideIcon,
@@ -26,7 +27,13 @@ const moderation: NavItem = {
 
 export const navGroups: { label: string; items: NavItem[] }[] = [
   { label: 'Day to day', items: [dashboard, guests, asoEbi, moderation] },
-  { label: 'Planning', items: [{ to: '/admin/money', label: 'Money', icon: WalletIcon }] },
+  {
+    label: 'Planning',
+    items: [
+      { to: '/admin/money', label: 'Money', icon: WalletIcon },
+      { to: '/admin/calculations', label: 'Calculations', icon: CalculatorIcon },
+    ],
+  },
   {
     label: 'The site',
     items: [

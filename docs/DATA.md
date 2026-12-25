@@ -54,11 +54,12 @@ Write it in `packages/db/src/schema/*.ts`. Indexes are noted per table.
 
 | Table | Columns | Index |
 |---|---|---|
-| `expenses` | name, side (`groom`\|`bride`\|`wedding`), category (`none` unless the side is `wedding`), vendor, phoneE164, qty, unitPriceKobo, dueOn (`2027-03-31`), bought, note, deletedAt | |
+| `expenses` | name, side (`groom`\|`bride`\|`wedding`), category (`none` unless the side is `wedding`), vendor, phoneE164, qty, unitPriceKobo, dueOn (`2027-03-31`), bought, note, estimateKobo, calculationId, calculationLineId, deletedAt | |
+| `calculations` | name, side, category, guests (null follows the sign-ups), lines (JSON: id, name, qty, perGuest, unitPriceKobo), adjustBps (hundredths of a percent; a discount is negative), note, deletedAt | |
 | `expense_payments` | expenseId, amountKobo, paidOn, paidBy (`groom`\|`bride`\|`both`\|`groom_family`\|`bride_family`\|`someone_else`), reference, deletedAt | expenseId |
 | `budgets` | scope (unique: `total`, `side_groom`, `category_food`…), amountKobo | |
 
-Totals, balances and statuses are worked out in `packages/core/src/expenses.ts` and never stored.
+Totals, balances and statuses are worked out in `packages/core/src/expenses.ts` and `calculations.ts`, and never stored.
 
 **System**
 

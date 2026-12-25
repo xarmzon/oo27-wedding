@@ -4,8 +4,17 @@ import { count, eq, getTableName, inArray, isNotNull, ne, sql } from 'drizzle-or
 import type { SQLiteColumn, SQLiteTable } from 'drizzle-orm/sqlite-core';
 import { audit } from './audit.ts';
 
-const { asoOrders, auditLog, budgets, expenses, likelyVotes, predictionVotes, scores, settings } =
-  schema;
+const {
+  asoOrders,
+  auditLog,
+  budgets,
+  calculations,
+  expenses,
+  likelyVotes,
+  predictionVotes,
+  scores,
+  settings,
+} = schema;
 const { signups, songs, songVotes, wishes } = schema;
 
 const entity = 'all_data';
@@ -21,11 +30,12 @@ async function countSamples(db: Db): Promise<SampleCounts> {
     samplesIn(scores),
     samplesIn(expenses),
     samplesIn(budgets),
+    samplesIn(calculations),
     samplesIn(songVotes),
     samplesIn(likelyVotes),
     samplesIn(predictionVotes),
   ]);
-  const [guests, orders, notes, tracks, plays, spending, limits, ...votes] = rows.map(
+  const [guests, orders, notes, tracks, plays, spending, limits, sums, ...votes] = rows.map(
     ([row]) => row?.total ?? 0,
   );
   return {
@@ -36,6 +46,7 @@ async function countSamples(db: Db): Promise<SampleCounts> {
     scores: plays ?? 0,
     expenses: spending ?? 0,
     budgets: limits ?? 0,
+    calculations: sums ?? 0,
     votes: votes.reduce((all, total) => all + total, 0),
   };
 }
@@ -85,6 +96,7 @@ export async function purgeSamples(db: Db, actor: string) {
     db.delete(songs).where(eq(songs.isSample, true)),
     db.delete(expenses).where(eq(expenses.isSample, true)),
     db.delete(budgets).where(eq(budgets.isSample, true)),
+    db.delete(calculations).where(eq(calculations.isSample, true)),
     // A real song keeps only its real votes.
     db.update(songs).set({ votes: votesLeft }).where(ne(songs.votes, votesLeft)),
     audit(db, { actor, action: 'purge', entity, after: removed }),

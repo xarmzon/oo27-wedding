@@ -1,3 +1,4 @@
+import { calculationFormSchema } from '@oo27/core/calculations';
 import {
   budgetFormSchema,
   budgetLines,
@@ -10,12 +11,16 @@ import { afterAll, beforeAll, beforeEach, expect, it } from 'vitest';
 import { listActivity } from './activity.ts';
 import { getLive } from './live.ts';
 import {
+  addToExpenses,
   getMoney,
+  removeCalculation,
   removeExpense,
   removePayment,
+  restoreCalculation,
   restoreExpense,
   restorePayment,
   saveBudgets,
+  saveCalculation,
   saveExpense,
   savePayment,
   setBought,
@@ -23,7 +28,16 @@ import {
 import { buildSnapshot } from './snapshot.ts';
 import { createTestDb } from './test-db.ts';
 
-const { asoOrders, asoPackages, auditLog, budgets, expensePayments, expenses } = schema;
+const {
+  asoOrders,
+  asoPackages,
+  auditLog,
+  budgets,
+  calculations,
+  signups,
+  expensePayments,
+  expenses,
+} = schema;
 const actor = 'kayode@example.com';
 
 let db: Db;
@@ -38,6 +52,8 @@ beforeEach(async () => {
   await db.batch([
     db.delete(expensePayments),
     db.delete(expenses),
+    db.delete(calculations),
+    db.delete(signups),
     db.delete(budgets),
     db.delete(asoOrders),
     db.delete(auditLog),
@@ -186,7 +202,101 @@ it('counts what came in from aso-ebi, without cancelled or deleted orders', asyn
   expect(money).toMatchObject({ asoPaidKobo: 1400, weddingDay: '2027-06-26', expenses: [] });
 });
 
+const sum = (values: object = {}) =>
+  calculationFormSchema.parse({
+    name: 'Secret feast',
+    side: 'wedding',
+    category: 'food',
+    guests: '',
+    lines: [
+      { id: '', name: 'Rice', qty: '1', perGuest: true, unitPrice: '4,000' },
+      { id: '', name: 'Cooks', qty: '5', perGuest: false, unitPrice: '20,000' },
+    ],
+    adjust: 'discount',
+    percent: '7.5',
+    note: '',
+    ...values,
+  });
+const signUp = (partySize: number, values: object = {}) => ({
+  name: 'Ada',
+  partySize,
+  fromCity: 'Lagos',
+  ...values,
+});
+
+it('saves a calculation, and its items keep their IDs when it is edited', async () => {
+  const id = await saveCalculation(db, actor, undefined, sum());
+  const [saved] = (await getMoney(db)).calculations;
+  expect(saved).toMatchObject({ id, guests: null, adjustBps: -750, category: 'food' });
+  const [rice, cooks] = saved?.lines ?? [];
+  expect(rice).toMatchObject({ name: 'Rice', qty: 1, perGuest: true, unitPriceKobo: 400_000 });
+
+  const lines = [
+    { id: cooks?.id, name: 'Cooks', qty: '6', perGuest: false, unitPrice: '20,000' },
+    { id: '', name: 'Cake', qty: '1', perGuest: false, unitPrice: '90,000' },
+  ];
+  expect(await saveCalculation(db, actor, id ?? '', sum({ lines, adjust: 'none' }))).toBe(id);
+  const [edited] = (await getMoney(db)).calculations;
+  expect(edited?.adjustBps).toBe(0);
+  expect(edited?.lines[0]).toMatchObject({ id: cooks?.id, qty: 6 });
+  expect(edited?.lines[1]?.id).toHaveLength(26);
+  expect(await saveCalculation(db, actor, 'gone', sum())).toBeNull();
+
+  const { rows } = await listActivity(db, { page: 1 });
+  const update = rows.find(({ action }) => action === 'update');
+  expect(update).toMatchObject({ name: 'Secret feast', area: 'calculation' });
+  expect(update?.details).toContainEqual({
+    label: 'Items',
+    before: 'Rice: 1 × ₦4,000 for each guest\nCooks: 5 × ₦20,000',
+    after: 'Cooks: 6 × ₦20,000\nCake: 1 × ₦90,000',
+  });
+});
+
+it('turns a calculation into expenses once, with the people coming and the estimate', async () => {
+  await db
+    .insert(signups)
+    .values([signUp(3), signUp(2, { status: 'declined' }), signUp(4, { deletedAt: '2027-01-01' })]);
+  const id = (await saveCalculation(db, actor, undefined, sum())) ?? '';
+  const { calculations: saved, coming } = await getMoney(db);
+  expect(coming).toBe(3);
+  const lineIds = saved[0]?.lines.map((line) => line.id) ?? [];
+
+  expect(await addToExpenses(db, actor, id, lineIds.slice(0, 1))).toBe(1);
+  expect(await only()).toMatchObject({
+    name: 'Rice',
+    side: 'wedding',
+    category: 'food',
+    qty: 3,
+    unitPriceKobo: 370_000,
+    estimateKobo: 1_110_000,
+    calculationId: id,
+  });
+  expect(await addToExpenses(db, actor, id)).toBe(0);
+  expect(await addToExpenses(db, actor, id, lineIds)).toBe(1);
+  expect(await addToExpenses(db, actor, id, lineIds)).toBe(0);
+
+  const rice = (await getMoney(db)).expenses.find(({ name }) => name === 'Rice');
+  await saveExpense(db, actor, rice?.id, form({ name: 'Rice', category: 'food' }));
+  const after = (await getMoney(db)).expenses.find(({ name }) => name === 'Rice');
+  expect(after).toMatchObject({ totalKobo: 200_100, estimateKobo: 1_110_000 });
+  expect(await addToExpenses(db, actor, 'gone')).toBe(0);
+});
+
+it('adds the whole as one expense, which stays when the calculation goes', async () => {
+  const id = (await saveCalculation(db, actor, undefined, sum({ guests: '10' }))) ?? '';
+  expect(await addToExpenses(db, actor, id)).toBe(1);
+  await removeCalculation(db, actor, id);
+  expect((await getMoney(db)).calculations).toEqual([]);
+  expect(await only()).toMatchObject({ name: 'Secret feast', totalKobo: 12_950_000 });
+  expect(await addToExpenses(db, actor, id)).toBe(0);
+  await restoreCalculation(db, actor, id);
+  expect((await getMoney(db)).calculations).toHaveLength(1);
+  await db.delete(calculations);
+  expect(await only()).toMatchObject({ calculationId: null, estimateKobo: 12_950_000 });
+});
+
 it('never reaches guests', async () => {
+  await saveCalculation(db, actor, undefined, sum());
   const { id } = await add({ note: 'Private note' });
   await savePayment(db, actor, id, undefined, payment('123,456'));
   await saveBudgets(db, actor, limits({ total: '7,654,321' }));
@@ -194,7 +304,14 @@ it('never reaches guests', async () => {
     await buildSnapshot(db),
     await getLive(db, new Date('2027-06-26T12:00:00Z')),
   ]);
-  for (const secret of ['Secret hall', 'Private', '8031234567', '12345600', '765432100']) {
+  for (const secret of [
+    'Secret hall',
+    'Secret feast',
+    'Private',
+    '8031234567',
+    '12345600',
+    '765432100',
+  ]) {
     expect(published).not.toContain(secret);
   }
 });

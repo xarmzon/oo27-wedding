@@ -20,7 +20,7 @@ const inBox = (kobo: number) => formatNumberInput(String(kobo / 100), 2);
 
 function outcome(amount: string, owedKobo: number) {
   const left = owedKobo - Math.round((parseNumber(amount) ?? 0) * 100);
-  if (left === 0) return 'This pays it in full';
+  if (left === 0) return 'This pays it in full. For a part payment, type a smaller amount.';
   if (left > 0) return `${formatNaira(left)} will be left to pay`;
   return `This is ${formatNaira(-left)} more than the price`;
 }
@@ -52,7 +52,13 @@ export function PaymentForm({ expense, payment, close }: Props) {
       <DrawerForm
         draft={payment ? `expense-payment:${payment.id}` : `expense-pay:${expense.id}`}
         title={payment ? 'Edit payment' : 'Record payment'}
-        description={`${expense.name} · ${formatNaira(expense.totalKobo)}`}
+        description={[
+          expense.name,
+          formatNaira(expense.totalKobo),
+          others > 0 && `${formatNaira(others)} ${payment ? 'in other payments' : 'paid so far'}`,
+        ]
+          .filter(Boolean)
+          .join(' · ')}
         save={payment ? 'Save' : 'Record payment'}
         loadingText={payment ? undefined : 'Recording…'}
       >

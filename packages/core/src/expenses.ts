@@ -71,11 +71,12 @@ export const moneySearchSchema = z.object({
 export type MoneySearch = z.output<typeof moneySearchSchema>;
 export type ExpenseFilter = Omit<MoneySearch, 'tab' | 'page'>;
 
-const shortText = (max: number) => z.string().trim().max(max, `Use ${max} characters or fewer`);
+export const shortText = (max: number) =>
+  z.string().trim().max(max, `Use ${max} characters or fewer`);
 const isNearTheWedding = (day: string) => day >= '2025-01-01' && day <= '2029-12-31';
 
 /** ₦1 billion. Sums of these stay exact. */
-const MOST_NAIRA = 1_000_000_000;
+export const MOST_NAIRA = 1_000_000_000;
 
 export const expenseFormSchema = z
   .object({
@@ -184,6 +185,11 @@ type SavedExpense = {
   bought: boolean;
   note: string | null;
   createdAt: string;
+  /** What the calculation it came from said it would cost. */
+  estimateKobo: number | null;
+  calculationId: string | null;
+  /** Null when the whole calculation became this one expense. */
+  calculationLineId: string | null;
 };
 
 export type Expense = SavedExpense & {
@@ -196,7 +202,7 @@ export type Expense = SavedExpense & {
 };
 export type Budgets = Partial<Record<BudgetScope, number>>;
 
-const sum = <Item>(items: readonly Item[], amount: (item: Item) => number) =>
+export const sum = <Item>(items: readonly Item[], amount: (item: Item) => number) =>
   items.reduce((all, item) => all + amount(item), 0);
 
 export function withTotals(expense: SavedExpense, payments: ExpensePayment[]): Expense {
@@ -400,6 +406,7 @@ export const expensesCsv = (expenses: Expense[]) =>
       'Quantity',
       'Price each (₦)',
       'Total (₦)',
+      'Estimate (₦)',
       'Paid (₦)',
       'Left to pay (₦)',
       'Due',
@@ -417,6 +424,7 @@ export const expensesCsv = (expenses: Expense[]) =>
       expense.qty,
       expense.unitPriceKobo / 100,
       expense.totalKobo / 100,
+      expense.estimateKobo === null ? null : expense.estimateKobo / 100,
       expense.paidKobo / 100,
       expense.owedKobo / 100,
       expense.dueOn,

@@ -14,7 +14,7 @@ import {
 import { createColumnHelper, tableFeatures, useTable } from '@tanstack/react-table';
 import { useMemo } from 'react';
 import { ExpenseMenu } from './expense-actions.tsx';
-import { dueText, ExpenseBadge, Paid } from './expense-status.tsx';
+import { dueText, Estimate, ExpenseBadge, Paid } from './expense-status.tsx';
 import type { OpenDialog } from './money-dialogs.tsx';
 
 type Props = { expenses: Expense[]; open: OpenDialog };
@@ -34,7 +34,8 @@ function Badges({ expense }: { expense: Expense }) {
   );
 }
 
-function Cost({ expense: { totalKobo, qty, unitPriceKobo } }: { expense: Expense }) {
+function Cost({ expense }: { expense: Expense }) {
+  const { totalKobo, qty, unitPriceKobo } = expense;
   return (
     <>
       {formatNaira(totalKobo)}
@@ -43,6 +44,7 @@ function Cost({ expense: { totalKobo, qty, unitPriceKobo } }: { expense: Expense
           {qty.toLocaleString('en-GB')} × {formatNaira(unitPriceKobo)}
         </span>
       )}
+      <Estimate expense={expense} />
     </>
   );
 }

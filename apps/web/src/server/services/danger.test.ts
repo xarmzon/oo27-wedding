@@ -19,6 +19,7 @@ const none = {
   scores: 0,
   expenses: 0,
   budgets: 0,
+  calculations: 0,
 };
 
 let db: Db;
@@ -66,7 +67,13 @@ afterEach(() => close());
 it('deletes the samples, and nothing a guest or the couple wrote', async () => {
   const content = await db.$count(faqs);
   const { samples } = await getDangerZone(db);
-  expect(samples).toMatchObject({ signups: 40, orders: 15, expenses: 12, budgets: 7 });
+  expect(samples).toMatchObject({
+    signups: 40,
+    orders: 15,
+    expenses: 12,
+    budgets: 7,
+    calculations: 3,
+  });
 
   await purgeSamples(db, actor);
   expect((await getDangerZone(db)).samples).toEqual(none);

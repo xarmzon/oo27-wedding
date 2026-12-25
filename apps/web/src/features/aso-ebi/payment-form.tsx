@@ -14,7 +14,7 @@ import { type Order, useOrderMutations } from './queries.ts';
 function outcome(amount: string, owed: number) {
   const left = owed - toKobo(parseNumber(amount) ?? 0);
   if (left === owed) return `${formatNaira(owed)} left to pay`;
-  if (left === 0) return 'This pays the order in full';
+  if (left === 0) return 'This pays the order in full. For a part payment, type a smaller amount.';
   if (left > 0) return `${formatNaira(left)} will be left to pay`;
   return `This is ${formatNaira(-left)} more than they owe`;
 }

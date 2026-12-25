@@ -23,7 +23,7 @@ import { fieldContext, formContext } from './form-context.ts';
  * Every form uses this, with a zod schema as its `onChange` validator. A field is one line:
  * `<form.AppField name="name">{(field) => <field.TextField label="Name" required />}</form.AppField>`
  */
-export const { useAppForm } = createFormHook({
+export const { useAppForm, withFieldGroup } = createFormHook({
   fieldContext,
   formContext,
   fieldComponents: {
