@@ -1,6 +1,6 @@
 import type { PublicCall, PublicInput, PublicOutput } from '@oo27/core/public-api';
 import { useRef, useState, useSyncExternalStore } from 'react';
-import { send } from './send.ts';
+import { NOT_ONLINE, send } from './send.ts';
 import { loadTurnstile, provePerson } from './turnstile.ts';
 
 type Fields<Call extends PublicCall> = Omit<PublicInput<Call>, 'turnstile'>;
@@ -28,7 +28,8 @@ export function useGuestForm(turnstileKey: string) {
       const turnstile = await provePerson(box.current, turnstileKey);
       return await send(call, { ...fields, turnstile } as unknown as PublicInput<Call>);
     } catch (error) {
-      setProblem((error as Error).message);
+      // Without a connection the check for robots fails first, and its message would mislead.
+      setProblem(navigator.onLine ? (error as Error).message : NOT_ONLINE);
       return null;
     }
   }

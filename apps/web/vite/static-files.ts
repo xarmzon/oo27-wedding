@@ -1,8 +1,8 @@
 import { createHash } from 'node:crypto';
-import { writeFile } from 'node:fs/promises';
+import { readFile, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { siteUrl } from '@oo27/core/site';
-import type { Plugin } from 'vite';
+import type { Plugin, Rolldown } from 'vite';
 import { baseHeaders, contentSecurityPolicy } from '../src/server/security-headers.ts';
 
 /** CSP hash sources for every inline script in a page. */
@@ -45,19 +45,55 @@ export const sitemap = (paths: Iterable<string>, day: string): string =>
     '</urlset>\n',
   ].join('\n');
 
+type Bundle = Record<string, Rolldown.OutputChunk | Rolldown.OutputAsset>;
+
+/** What the public pages need to work offline: their code, also what loads later, their styles and fonts. */
+export function offlineFiles(bundle: Bundle): string[] {
+  const files = new Set<string>();
+  const add = (name: string) => {
+    const file = bundle[name];
+    if (file?.type !== 'chunk' || files.has(name)) return;
+    files.add(name);
+    for (const other of file.imports) add(other);
+    // The entry can also load every page of the admin.
+    if (!file.isEntry) for (const later of file.dynamicImports) add(later);
+  };
+  for (const [name, file] of Object.entries(bundle)) {
+    if (file.type === 'asset') {
+      if (/\/(site|inter-latin-wght|inter-naira)-[^/]+$/.test(name)) files.add(name);
+    } else if (file.isEntry || file.moduleIds.some((id) => id.includes('/routes/_public/'))) {
+      add(name);
+    }
+  }
+  return [...files].map((name) => `/${name}`).sort();
+}
+
+/** A new version makes every phone fetch the pages again, so it changes with their content too. */
+export function serviceWorker(source: string, files: string[], pages: Iterable<string>): string {
+  const list = JSON.stringify([...files, '/icon-192.png', '/apple-touch-icon.png']);
+  const version = createHash('sha256')
+    .update([source, list, ...pages].join('\n'))
+    .digest('hex');
+  return source.replace('__VERSION__', version.slice(0, 12)).replace('__FILES__', list);
+}
+
 /**
  * Static files never run the Worker, so they can't have a nonce. This records each page as it
- * is prerendered, then writes a `_headers` file that allows that page's scripts by hash, and the
- * sitemap.
+ * is prerendered, then writes a `_headers` file that allows that page's scripts by hash, the
+ * sitemap and the service worker.
  */
 export function staticFiles() {
   const pages = new Map<string, string>();
+  let offline: string[] = [];
 
   const plugin: Plugin = {
     name: 'oo27:static-files',
     apply: 'build',
     // Start prerenders in a late buildApp hook, so this has to come after it.
     enforce: 'post',
+    generateBundle(_options, bundle) {
+      if (this.environment.name === 'client') offline = offlineFiles(bundle);
+    },
     buildApp: {
       order: 'post',
       async handler(builder) {
@@ -68,6 +104,8 @@ export function staticFiles() {
           writeFile(resolve(builder.config.root, outDir, name), text);
         await write('_headers', headersFile(pages));
         await write('sitemap.xml', sitemap(pages.keys(), new Date().toISOString().slice(0, 10)));
+        const source = await readFile(resolve(import.meta.dirname, 'service-worker.js'), 'utf8');
+        await write('sw.js', serviceWorker(source, offline, pages.values()));
       },
     },
   };

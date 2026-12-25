@@ -9,6 +9,8 @@ const liveQuery = queryOptions({
     return response.json();
   },
   staleTime: 60_000,
+  // Offline, the service worker answers with the last one.
+  networkMode: 'always',
 });
 
 /** Undefined until it arrives, and if it can’t. The page must make sense without it. */
