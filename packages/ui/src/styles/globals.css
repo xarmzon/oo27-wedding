@@ -158,8 +158,8 @@
   mask-composite: intersect;
 }
 
-/* Far down the page, so they wait for the guest's first move (splash-script.tsx). */
-[data-opening] #save-the-date ~ section {
+/* Below the first screen, so they wait for the guest's first move (splash-script.tsx). */
+[data-opening] #top ~ section {
   content-visibility: auto;
   contain-intrinsic-size: auto 1000px;
 }
