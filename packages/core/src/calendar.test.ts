@@ -25,6 +25,13 @@ it('writes an all-day event that ends the next day, with commas escaped', () => 
   expect(ics).toContain('DESCRIPTION:#OOBecomingAdelolas27\\nhttps://example.com\r\n');
 });
 
+it('reminds them that morning, only when asked to', () => {
+  expect(toIcs(event, 'x')).not.toContain('VALARM');
+  expect(toIcs({ ...event, remindAt: 8 }, 'x')).toContain(
+    'BEGIN:VALARM\r\nACTION:DISPLAY\r\nDESCRIPTION:Sayo & Kayode’s wedding\r\nTRIGGER:PT8H\r\nEND:VALARM\r\nEND:VEVENT',
+  );
+});
+
 it('folds long lines without cutting a Yoruba letter in half', () => {
   const title = 'Ọlọ́run'.repeat(20);
   const ics = toIcs({ ...event, title }, 'x');

@@ -16,6 +16,8 @@ export type AllDayEvent = {
   place: string;
   details: string;
   url: string;
+  /** The hour of that morning to remind them, by their own clock. */
+  remindAt?: number;
 };
 
 const compact = (isoDay: string) => isoDay.replaceAll('-', '');
@@ -66,6 +68,15 @@ export function toIcs(event: AllDayEvent, uid: string, now = new Date()): string
     `DESCRIPTION:${escapeText(`${event.details}\n${event.url}`)}`,
     `URL:${event.url}`,
     'TRANSP:TRANSPARENT',
+    ...(event.remindAt === undefined
+      ? []
+      : [
+          'BEGIN:VALARM',
+          'ACTION:DISPLAY',
+          `DESCRIPTION:${escapeText(event.title)}`,
+          `TRIGGER:PT${event.remindAt}H`,
+          'END:VALARM',
+        ]),
     'END:VEVENT',
     'END:VCALENDAR',
   ]
