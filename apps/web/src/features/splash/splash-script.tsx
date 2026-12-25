@@ -5,7 +5,7 @@ import { ScriptOnce } from '@tanstack/react-router';
  * storage and a wish for less motion all skip it. The splash isn't on the page yet, so this listens for it.
  *
  * It also marks a guest who already signed up, so they never see the empty form (join-card.tsx), and
- * lets the browser skip the sections far down while the page opens (globals.css). Safari jumps if it
+ * lets the browser skip the sections below the hero while the page opens (globals.css). Safari jumps if it
  * meets a skipped section while scrolling, so the guest's first move ends it, and a page that opens
  * further down never starts it. A screen reader can jump without a touch or a key, so what is in the
  * middle of the screen then stays there.

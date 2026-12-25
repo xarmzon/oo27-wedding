@@ -1,0 +1,33 @@
+@import "./globals.css";
+
+@source "../../../../apps/web/src";
+@source "../components";
+@source "../hooks";
+
+/* Only the admin uses these. A guest would download their styles for nothing. */
+@source not "../../../../apps/web/src/routes/admin";
+@source not "../../../../apps/web/src/features/activity";
+@source not "../../../../apps/web/src/features/admin";
+@source not "../../../../apps/web/src/features/aso-ebi";
+@source not "../../../../apps/web/src/features/content";
+@source not "../../../../apps/web/src/features/dashboard";
+@source not "../../../../apps/web/src/features/games";
+@source not "../../../../apps/web/src/features/guests";
+@source not "../../../../apps/web/src/features/moderation";
+@source not "../../../../apps/web/src/features/photos";
+@source not "../../../../apps/web/src/features/publish";
+@source not "../../../../apps/web/src/features/settings";
+@source not "../components/alert-dialog.tsx";
+@source not "../components/badge.tsx";
+@source not "../components/chart.tsx";
+@source not "../components/drawer.tsx";
+@source not "../components/dropdown-menu.tsx";
+@source not "../components/meter.tsx";
+@source not "../components/sheet.tsx";
+@source not "../components/sidebar.tsx";
+@source not "../components/skeleton.tsx";
+@source not "../components/sonner.tsx";
+@source not "../components/table.tsx";
+@source not "../components/toggle.tsx";
+@source not "../components/toggle-group.tsx";
+@source not "../components/tooltip.tsx";
