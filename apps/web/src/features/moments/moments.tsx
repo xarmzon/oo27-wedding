@@ -1,43 +1,23 @@
 import divider from '@design/divider-gold.svg';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
-import { type ReactNode, useEffect, useRef, useState } from 'react';
+import type { ReactNode } from 'react';
 import type { getHome } from '@/server/home.ts';
-import { Img } from '../photos/img.tsx';
 import { Bouquet } from '../site/bouquet.tsx';
+import { Portrait } from '../site/portrait.tsx';
+import { useStrip } from '../site/use-strip.ts';
 
 type Moment = Awaited<ReturnType<typeof getHome>>['moments'][number];
 
 const tilts = [-1.5, 1.2, -0.8, 1.6, -1.2, 0.9];
-const corners = [
-  '-top-3 -left-3',
-  '-right-3 -bottom-3 -scale-100',
-  '-top-3 -right-3 -scale-x-100',
-  '-bottom-3 -left-3 -scale-y-100',
-];
 
 export function Moments({ moments }: { moments: Moment[] }) {
-  const strip = useRef<HTMLUListElement>(null);
-  const [{ atStart, atEnd }, setPlace] = useState({ atStart: true, atEnd: false });
-
-  const look = () => {
-    const list = strip.current;
-    if (!list) return;
-    const left = list.scrollWidth - list.clientWidth - list.scrollLeft;
-    setPlace({ atStart: list.scrollLeft < 8, atEnd: left < 8 });
-  };
-  useEffect(() => {
-    if (!strip.current) return;
-    const sizes = new ResizeObserver(look);
-    sizes.observe(strip.current);
-    return () => sizes.disconnect();
-  }, []);
+  const { strip, look, atStart, atEnd, allInView } = useStrip();
   const turn = (way: 1 | -1) => {
     const list = strip.current;
     list?.scrollBy({ left: way * list.clientWidth * 0.7 });
   };
 
   if (moments.length === 0) return null;
-  const allInView = atStart && atEnd;
   return (
     <section
       id="moments"
@@ -91,18 +71,12 @@ export function Moments({ moments }: { moments: Moment[] }) {
               style={{ rotate: `${tilts[index % tilts.length]}deg` }}
               className="h-full w-62.5 rounded-2xl bg-card p-2.5 pb-3.5 shadow-[0_10px_24px_rgb(74_26_51/0.12)] lg:w-80 lg:p-3 lg:pb-4.5"
             >
-              {imageKey ? (
-                <Img
-                  photoKey={imageKey}
-                  alt={imageAlt}
-                  sizes="(min-width: 1024px) 296px, 230px"
-                  className="aspect-4/5 w-full rounded-xl bg-onion-50 object-cover"
-                />
-              ) : (
-                <span className="relative block aspect-4/5 overflow-hidden rounded-xl bg-onion-50">
-                  <Bouquet className={`w-4/5 ${corners[index % corners.length]}`} sizes="256px" />
-                </span>
-              )}
+              <Portrait
+                imageKey={imageKey}
+                imageAlt={imageAlt}
+                index={index}
+                sizes="(min-width: 1024px) 296px, 230px"
+              />
               <figcaption className="mt-2.5 break-words text-center text-muted-foreground text-sm lg:mt-3.5 lg:text-base">
                 {caption}
               </figcaption>

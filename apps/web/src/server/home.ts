@@ -11,7 +11,7 @@ import { publicVault } from './services/vault.ts';
 
 /** Only what the page shows. Whatever this returns can be read by every guest. */
 export const getHome = createServerFn().handler(async () => {
-  const { settings, memories, story, moments, travelTabs, travel, asoPackages } =
+  const { settings, memories, story, moments, travelTabs, travel, asoPackages, squad } =
     await siteContent();
   const { bride, groom, weddingAt, city, venue, hashtag, hero, sharing } = settings;
   const { title, description, photo } = sharing;
@@ -30,6 +30,7 @@ export const getHome = createServerFn().handler(async () => {
     vault: publicVault(memories),
     story,
     moments,
+    squad,
     quote: settings.storyQuote,
     fromOptions: settings.fromOptions,
     maxParty: settings.maxParty,
