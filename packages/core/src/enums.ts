@@ -6,6 +6,34 @@ export const moderationModes = ['pre', 'post'] as const;
 export const games = ['quiz', 'puzzle', 'memory'] as const;
 export const scoreDirections = ['high', 'low'] as const;
 export const travelTabKeys = ['road', 'air', 'stay', 'around'] as const;
+export const expenseSides = ['groom', 'bride', 'wedding'] as const;
+export const expenseCategories = [
+  'venue',
+  'food',
+  'drinks',
+  'decoration',
+  'clothes',
+  'beauty',
+  'rings',
+  'photos',
+  'music',
+  'traditional',
+  'church',
+  'invitations',
+  'souvenirs',
+  'transport',
+  'stay',
+  'honeymoon',
+  'other',
+] as const;
+export const payers = [
+  'groom',
+  'bride',
+  'both',
+  'groom_family',
+  'bride_family',
+  'someone_else',
+] as const;
 
 export type SignupStatus = (typeof signupStatuses)[number];
 export type OrderStatus = (typeof orderStatuses)[number];
@@ -13,3 +41,6 @@ export type ModerationStatus = (typeof moderationStatuses)[number];
 export type ModerationMode = (typeof moderationModes)[number];
 export type Game = (typeof games)[number];
 export type TravelTabKey = (typeof travelTabKeys)[number];
+export type ExpenseSide = (typeof expenseSides)[number];
+export type ExpenseCategory = (typeof expenseCategories)[number];
+export type Payer = (typeof payers)[number];

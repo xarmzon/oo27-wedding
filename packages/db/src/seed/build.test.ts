@@ -42,7 +42,16 @@ describe('content', () => {
   });
 
   it('has no made-up guests, so it is safe for production', () => {
-    for (const table of ['signups', 'aso_orders', 'wishes', 'songs', 'scores', 'likely_votes']) {
+    for (const table of [
+      'signups',
+      'aso_orders',
+      'wishes',
+      'songs',
+      'scores',
+      'likely_votes',
+      'expenses',
+      'budgets',
+    ]) {
       expect(value(`select count(*) from ${table}`), table).toBe(0);
     }
   });
@@ -85,7 +94,7 @@ describe('samples', () => {
         "select m.name from sqlite_master m join pragma_table_info(m.name) c where m.type = 'table' and c.name = 'is_sample'",
       )
       .all();
-    expect(tables).toHaveLength(8);
+    expect(tables).toHaveLength(11);
     for (const { name } of tables) {
       expect(value(`select count(*) from ${name}`), String(name)).toBeGreaterThan(0);
       expect(value(`select count(*) from ${name} where not is_sample`), String(name)).toBe(0);

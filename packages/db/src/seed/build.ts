@@ -31,6 +31,7 @@ export function buildSeed({ samples, now = Date.now() }: Options): string[] {
 /** Empties every table, guests' rows before the content they point to. */
 export function buildReset(): string[] {
   const {
+    expensePayments,
     songVotes,
     likelyVotes,
     predictionVotes,
@@ -43,6 +44,7 @@ export function buildReset(): string[] {
     ...rest
   } = schema;
   const first = [
+    expensePayments,
     songVotes,
     likelyVotes,
     predictionVotes,

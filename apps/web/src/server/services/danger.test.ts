@@ -10,7 +10,16 @@ import { createTestDb } from './test-db.ts';
 const { asoOrders, asoPackages, auditLog, faqs, signups, songs, songVotes, wishes } = schema;
 const actor = 'kayode@example.com';
 const phoneE164 = '+2348031234567';
-const none = { signups: 0, orders: 0, wishes: 0, songs: 0, votes: 0, scores: 0 };
+const none = {
+  signups: 0,
+  orders: 0,
+  wishes: 0,
+  songs: 0,
+  votes: 0,
+  scores: 0,
+  expenses: 0,
+  budgets: 0,
+};
 
 let db: Db;
 let close: () => Promise<void>;
@@ -57,7 +66,7 @@ afterEach(() => close());
 it('deletes the samples, and nothing a guest or the couple wrote', async () => {
   const content = await db.$count(faqs);
   const { samples } = await getDangerZone(db);
-  expect(samples).toMatchObject({ signups: 40, orders: 15 });
+  expect(samples).toMatchObject({ signups: 40, orders: 15, expenses: 12, budgets: 7 });
 
   await purgeSamples(db, actor);
   expect((await getDangerZone(db)).samples).toEqual(none);

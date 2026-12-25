@@ -21,21 +21,23 @@ export const confirmSchema = (action: DangerAction) =>
       .refine((word) => word === confirmWords[action], `The word is “${confirmWords[action]}”`),
   });
 
-/** What guests send in, in the order the screens list it. */
-export const guestData = {
+/** Everything that can be made up for trying things out, in the order the screens list it. */
+export const sampleData = {
   signups: ['sign-up', 'sign-ups'],
   orders: ['order', 'orders'],
   wishes: ['wish', 'wishes'],
   songs: ['song', 'songs'],
   votes: ['vote', 'votes'],
   scores: ['score', 'scores'],
+  expenses: ['expense', 'expenses'],
+  budgets: ['budget', 'budgets'],
 } as const;
-export type GuestCounts = Record<keyof typeof guestData, number>;
+export type SampleCounts = Record<keyof typeof sampleData, number>;
 
-export const listCounts = (counts: GuestCounts) =>
+export const listCounts = (counts: SampleCounts) =>
   new Intl.ListFormat('en-GB').format(
-    Object.entries(guestData).flatMap(([key, [one, many]]) => {
-      const total = counts[key as keyof GuestCounts];
+    Object.entries(sampleData).flatMap(([key, [one, many]]) => {
+      const total = counts[key as keyof SampleCounts];
       return total > 0 ? `${total.toLocaleString('en-GB')} ${total === 1 ? one : many}` : [];
     }),
   );

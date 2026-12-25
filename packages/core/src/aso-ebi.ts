@@ -29,7 +29,7 @@ const wholeNumber = (max: number) =>
     .min(1, 'At least 1')
     .max(max, `No more than ${max}`);
 
-const naira = z
+export const naira = z
   .number('Enter an amount')
   .max(100_000_000, 'That’s too much')
   .refine((amount) => Number.isInteger(toKobo(amount)), 'Use no more than 2 decimal places');
