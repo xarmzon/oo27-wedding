@@ -150,6 +150,7 @@ targets stay the same.
 | Once the venue is shown, the travel guide names it and the Maps link opens it | One switch in Settings changes every place. |
 | The squad is a row to swipe on phones, and shows everyone at once from tablets up | A short last row sits in the middle, so any number of people looks right. |
 | Guests and the admin have their own stylesheets: `site.css` and `admin.css` | Guests downloaded the admin’s styles too, a third of the file. A test fails when a public page uses a file that `site.css` leaves out. |
+| “₦” has a font file of its own, `packages/ui/src/fonts/inter-naira.woff2` | Showing prices loaded 85 KB of letters nobody saw. It is cut from Inter’s `latin-ext` file with `pyftsubset --unicodes=U+20A6 --flavor=woff2 --layout-features='*'`. |
 
 ## Open questions for the couple
 

@@ -17,7 +17,16 @@
     format("woff2-variations");
   unicode-range:
     U+0100-0130, U+0132-0151, U+0154-02BA, U+02BD-02C5, U+02C7-02CC, U+1E00-1E9F, U+1EF2-1EFF,
-    U+20A0-20AA, U+20AD-20C0;
+    U+20A0-20A5, U+20A7-20AA, U+20AD-20C0;
+}
+/* Only ₦, cut from the file above, so that prices don't load all 85 KB of it. The security
+   rules refuse a font inside the stylesheet, where Vite would put a file this small. */
+@font-face {
+  font-family: "Inter Variable";
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("../fonts/inter-naira.woff2?no-inline") format("woff2-variations");
+  unicode-range: U+20A6;
 }
 @font-face {
   font-family: "Inter Variable";
