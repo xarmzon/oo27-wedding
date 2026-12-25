@@ -1,4 +1,4 @@
-import couple from '@design/couple-green.jpg?w=480;720;1170&format=avif;webp&quality=40&as=picture';
+import couple from '@design/couple-green.jpg?w=680;1170&format=avif;webp&quality=34&as=picture';
 import logo from '@design/oo27-gold.png?w=640;1250&format=avif;webp&as=picture';
 import spiral from '@design/spiral-pink.svg';
 import type { Photo } from '@oo27/core/photos';
@@ -22,7 +22,7 @@ type Props = {
 };
 
 const photoProps = {
-  sizes: '(min-width: 1200px) 1120px, (min-width: 768px) 94vw, 400px',
+  sizes: '(min-width: 1200px) 1120px, (min-width: 768px) 94vw, min(360px, 100vw - 48px)',
   loading: 'eager',
   fetchPriority: 'high',
   className: 'size-full object-cover object-[50%_8%] md:object-[50%_20%]',

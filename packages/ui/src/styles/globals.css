@@ -162,3 +162,7 @@
   content-visibility: auto;
   contain-intrinsic-size: auto 2400px;
 }
+/* The tiles start below the first screen, and their pattern is slow to draw. */
+[data-opening] #date img {
+  visibility: hidden;
+}

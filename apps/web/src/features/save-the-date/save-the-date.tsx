@@ -1,4 +1,4 @@
-import couple from '@design/couple-green.jpg?w=480;720;1170&format=avif;webp&quality=40&as=picture';
+import couple from '@design/couple-green.jpg?w=680;1170&format=avif;webp&quality=34&as=picture';
 import type { Photo } from '@oo27/core/photos';
 import divider from '@/assets/divider-light.svg';
 import { Img } from '../photos/img.tsx';
@@ -20,7 +20,8 @@ type Props = {
 };
 
 const background = {
-  sizes: '100vw',
+  // Phones share the hero's file: the plum tint hides the difference.
+  sizes: '(min-width: 768px) 100vw, min(360px, 100vw - 48px)',
   className: 'absolute inset-0 -z-20 size-full object-cover object-[50%_12%]',
 } as const;
 
