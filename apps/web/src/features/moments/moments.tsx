@@ -74,6 +74,7 @@ export function Moments({ moments }: { moments: Moment[] }) {
               <Portrait
                 imageKey={imageKey}
                 imageAlt={imageAlt}
+                title={caption}
                 index={index}
                 sizes="(min-width: 1024px) 296px, 230px"
               />

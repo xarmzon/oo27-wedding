@@ -165,6 +165,8 @@ targets stay the same.
 | Pages always come from the network first. After 4 seconds the saved copy opens | Guests should see the newest page, but not wait on a very slow connection. |
 | Uploaded photos work offline once the guest has seen them. The main photo and the artwork are always saved | Saving every photo ahead would cost guests data. A phone keeps the last 60. |
 | The service worker never touches `/admin`, forms or other sites | The admin must always be current and behind Cloudflare Access. |
+| Every photo of us on the home page opens full screen in one viewer. Backgrounds and artwork don’t | The couple asked for it. One viewer behaves the same everywhere, and its code loads with the first tap. |
+| The viewer reads the photos from the page itself | Nothing extra is sent to every guest, and the 150 KB has no room for it. |
 | A new service worker waits until the site’s open tabs are closed | An open page keeps the files it was built with. |
 | To take offline support away, publish a `/sw.js` that deletes its caches and unregisters itself. Don’t only delete the file | Phones that already have it would keep the old one for a while. |
 | Phase 5 starts with planning tools: money, calculations, a board and notes. The games follow | The couple asked for them, and the spending has already started. The phase numbers stay, because other docs use them. |

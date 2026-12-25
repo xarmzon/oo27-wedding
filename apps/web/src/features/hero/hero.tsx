@@ -8,6 +8,7 @@ import { Img } from '../photos/img.tsx';
 import { mainAction } from '../site/action.ts';
 import { Bouquet } from '../site/bouquet.tsx';
 import { Picture, preloadPicture } from '../site/picture.tsx';
+import { Zoom } from '../viewer/zoom.tsx';
 import { Petals } from './petals.tsx';
 
 type Person = { full: string; short: string };
@@ -70,15 +71,17 @@ export function Hero({ bride, groom, longDay, isoDay, city, photo, story }: Prop
           />
         </div>
         <div className="relative h-[min(500px,56svh)] min-h-80 overflow-hidden rounded-t-[200px] rounded-b-[22px] bg-plum-2/40 shadow-[0_0_0_1px_var(--color-onion-50),0_0_0_8px_var(--color-plum),0_0_0_9px_rgb(243_227_234/0.5)] md:aspect-video md:h-auto md:rounded-[28px] md:shadow-none">
-          {photo ? (
-            <Img photoKey={photo.key} alt={photo.alt} {...photoProps} />
-          ) : (
-            <Picture
-              source={couple}
-              alt={`${bride.full} and ${groom.full} in matching green`}
-              {...photoProps}
-            />
-          )}
+          <Zoom title={`${bride.short} & ${groom.short}`} text={longDay} className="size-full">
+            {photo ? (
+              <Img photoKey={photo.key} alt={photo.alt} {...photoProps} />
+            ) : (
+              <Picture
+                source={couple}
+                alt={`${bride.full} and ${groom.full} in matching green`}
+                {...photoProps}
+              />
+            )}
+          </Zoom>
         </div>
         <div className="md:hidden">
           <Bouquet
