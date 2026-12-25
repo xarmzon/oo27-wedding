@@ -46,3 +46,24 @@ test('a jump without a touch or a key, as a screen reader makes, stays where it 
   expect(middle).toBeGreaterThan(0.4);
   expect(middle).toBeLessThan(0.6);
 });
+
+test('a guest who scrolls before the page has started stays where they are', async ({ page }) => {
+  let start = () => {};
+  const started = new Promise<void>((resolve) => {
+    start = resolve;
+  });
+  await page.route('**/assets/*.js', async (route) => {
+    await started;
+    await route.continue();
+  });
+  await page.goto('/', { waitUntil: 'commit' });
+  const title = page.locator('#moments-title');
+  await title.evaluate((heading) => heading.scrollIntoView({ block: 'center' }));
+  await expect(title).toBeInViewport();
+
+  const live = page.waitForRequest('**/api/live');
+  start();
+  await live;
+  await page.waitForLoadState('networkidle');
+  await expect(title).toBeInViewport();
+});
