@@ -15,6 +15,7 @@ import { OurDay } from '@/features/save-the-date/our-day.tsx';
 import { SaveTheDate } from '@/features/save-the-date/save-the-date.tsx';
 import { AdminLink } from '@/features/site/admin-link.tsx';
 import { pageHead } from '@/features/site/page-head.ts';
+import { useOffline } from '@/features/site/use-offline.ts';
 import { Splash } from '@/features/splash/splash.tsx';
 import { Squad } from '@/features/squad/squad.tsx';
 import { Story } from '@/features/story/story.tsx';
@@ -36,6 +37,7 @@ export const Route = createFileRoute('/_public/')({
 
 function Home() {
   const home = Route.useLoaderData();
+  useOffline();
   const appAbout = `opens like an app, with the countdown ${home.vault.length > 0 ? 'and every new memory ' : ''}one tap away.`;
   return (
     <>

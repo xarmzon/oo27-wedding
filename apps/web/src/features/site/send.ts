@@ -7,7 +7,7 @@ import {
   refusals,
 } from '@oo27/core/public-api';
 
-const NOT_ONLINE = 'We couldn’t reach the site. Check your connection and try again.';
+export const NOT_ONLINE = 'We couldn’t reach the site. Check your connection and try again.';
 
 /** Sends a form. The message of an error it throws is for the guest. */
 export async function send<Call extends PublicCall>(

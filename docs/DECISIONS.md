@@ -162,6 +162,12 @@ targets stay the same.
 | Answers with [brackets] stay out of what search engines read | Google should not quote a time or a rule that is still to be confirmed. |
 | Every content section has one switch, and every card its own eye button | The couple asked for it. Turning something off keeps it, and deleting is only for good. |
 | While the memory vault is off, `/api/live` sends no memories | Turning it off should also stop the ones that open later. |
+| The site is saved for offline from the guest’s first touch, key or scroll | Saving it while the page opens would slow it down. |
+| Pages always come from the network first. After 4 seconds the saved copy opens | Guests should see the newest page, but not wait on a very slow connection. |
+| Uploaded photos work offline once the guest has seen them. The main photo and the artwork are always saved | Saving every photo ahead would cost guests data. A phone keeps the last 60. |
+| The service worker never touches `/admin`, forms or other sites | The admin must always be current and behind Cloudflare Access. |
+| A new service worker waits until the site’s open tabs are closed | An open page keeps the files it was built with. |
+| To take offline support away, publish a `/sw.js` that deletes its caches and unregisters itself. Don’t only delete the file | Phones that already have it would keep the old one for a while. |
 
 ## Open questions for the couple
 

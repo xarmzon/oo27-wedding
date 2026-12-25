@@ -34,6 +34,8 @@ export function Footer({ bride, groom, day, hashtag }: Props) {
     enabled: taps >= CURIOUS,
     staleTime: Number.POSITIVE_INFINITY,
     retry: 1,
+    // Offline it would wait without an error, and the hint would say “You found it!”.
+    networkMode: 'always',
   });
   function tap() {
     setTaps((count) => Math.min(TAPS, count + 1));

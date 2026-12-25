@@ -24,7 +24,8 @@ export default defineConfig({
   fullyParallel: true,
   forbidOnly: Boolean(process.env.CI),
   retries: process.env.CI ? 1 : 0,
-  use: { trace: 'on-first-retry' },
+  // A page can't fake answers to requests that go through a service worker. offline.spec.ts allows it.
+  use: { trace: 'on-first-retry', serviceWorkers: 'block' },
   projects: [
     {
       name: 'desktop',

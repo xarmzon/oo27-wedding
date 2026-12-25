@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en-GB">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <meta name="theme-color" content="#4A1A33" />
+    <title>You’re offline · Sayo &amp; Kayode</title>
+    <link rel="icon" href="/icon-192.png" type="image/png" />
+    <style>
+      body {
+        margin: 0;
+        display: grid;
+        min-height: 100svh;
+        place-items: center;
+        background: #4a1a33;
+        color: #fffbf5;
+        font: 18px / 1.5 system-ui, sans-serif;
+        text-align: center;
+      }
+      main {
+        max-width: 28rem;
+        padding: 3rem 1.5rem;
+      }
+      img {
+        border-radius: 22px;
+      }
+      h1 {
+        margin: 1.5rem 0 0.75rem;
+        font-size: 1.875rem;
+        line-height: 1.1;
+        letter-spacing: -0.03em;
+      }
+      p {
+        margin: 0 0 1.75rem;
+        color: #f3e3ea;
+      }
+      a,
+      button {
+        box-sizing: border-box;
+        width: 100%;
+        display: grid;
+        min-height: 3rem;
+        margin-top: 0.75rem;
+        place-items: center;
+        border: 1px solid #d9a3be;
+        border-radius: 99px;
+        background: none;
+        color: inherit;
+        font: inherit;
+        font-weight: 600;
+        text-decoration: none;
+      }
+      button {
+        cursor: pointer;
+        border-color: #d8be93;
+        background: #d8be93;
+        color: #4a1a33;
+      }
+      a:focus-visible,
+      button:focus-visible {
+        outline: 3px solid #fffbf5;
+        outline-offset: 3px;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <img src="/icon-192.png" alt="" width="96" height="96" />
+      <h1>You’re offline</h1>
+      <p>This page needs a connection. The front page still opens without one.</p>
+      <form><button type="submit">Try again</button></form>
+      <a href="/">Go to the front page</a>
+    </main>
+  </body>
+</html>
