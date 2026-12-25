@@ -28,20 +28,30 @@ jobs:
       - run: pnpm check
 
   browser:
-    name: Browser tests
+    name: Browser tests (${{ matrix.part }})
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - part: public site
+            projects: --project=desktop --project=phone
+          - part: admin on desktop
+            projects: --project="admin desktop"
+          - part: admin on phone
+            projects: --project="admin phone"
     steps:
       - uses: actions/checkout@v7
       - uses: ./.github/actions/setup
       - run: pnpm build
       - run: pnpm db:migrate:local
       - run: pnpm db:seed:local
-      - run: pnpm test:e2e
+      - run: pnpm test:e2e ${{ matrix.projects }}
       - uses: actions/upload-artifact@v7
         if: failure()
         with:
-          name: playwright-traces
+          name: playwright-traces (${{ matrix.part }})
           path: apps/web/test-results
           retention-days: 7
 
