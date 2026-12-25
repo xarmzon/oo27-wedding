@@ -17,3 +17,7 @@ export const useLive = () => useQuery(liveQuery).data;
 /** Shows a guest's own sign-up in the count at once. */
 export const setGoing = (queryClient: QueryClient, going: string | null) =>
   queryClient.setQueryData(liveQuery.queryKey, (live) => live && { ...live, going });
+
+/** After a refusal, the page may be showing something that has just changed. */
+export const refreshLive = (queryClient: QueryClient) =>
+  queryClient.invalidateQueries({ queryKey: liveQuery.queryKey });

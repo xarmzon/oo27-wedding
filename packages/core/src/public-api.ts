@@ -24,6 +24,8 @@ export const WISHES_PER_PAGE = 20;
 export const SONGS_SHOWN = 50;
 export const TOP_SCORES = 10;
 export const PHOTOS_PER_DEVICE = 30;
+/** In one order. */
+export const MOST_ASO_EBI = 20;
 
 const guest = z.object({
   name,
@@ -55,9 +57,10 @@ export const joinSchema = guest
   .extend({ id: id.optional(), turnstile })
   .refine(canUpdate, noNumber);
 
-export const orderSchema = z.object({
+/** What the guest fills in to order aso-ebi. */
+export const reserveFormSchema = z.object({
   packageId: id,
-  qty: z.number().int().min(1, 'At least 1').max(100, 'No more than 100'),
+  qty: z.number().int().min(1, 'At least 1').max(MOST_ASO_EBI, `No more than ${MOST_ASO_EBI}`),
   name,
   phone: phone.transform((value, context) => {
     const known = normalisePhone(value);
@@ -65,8 +68,11 @@ export const orderSchema = z.object({
     context.addIssue({ code: 'custom', message: value ? badPhone : 'Enter your number' });
     return z.NEVER;
   }),
-  turnstile,
 });
+export type ReserveForm = z.input<typeof reserveFormSchema>;
+
+/** With the `id` of an earlier order, it changes that one. Only that guest's browser knows it. */
+export const orderSchema = reserveFormSchema.extend({ id: id.optional(), turnstile });
 
 export const wishSchema = z.object({ name, message: line('your wish', 500), turnstile });
 
@@ -267,6 +273,10 @@ export const refusals = {
   gone: { status: 404, message: 'That isn’t on the site any more. Refresh the page.' },
   already: { status: 409, message: 'You’ve already voted on this one.' },
   soldOut: { status: 409, message: 'There aren’t enough left. Try a smaller number.' },
+  started: {
+    status: 409,
+    message: 'We’ve already started on this order. Send us a message to change it.',
+  },
   closed: { status: 409, message: 'This isn’t open right now.' },
   photoLimit: { status: 409, message: 'You’ve sent 30 photos, which is the most from one phone.' },
   albumFull: {

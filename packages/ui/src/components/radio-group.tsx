@@ -46,4 +46,18 @@ function RadioChip({ className, ...props }: RadioPrimitive.Root.Props) {
   );
 }
 
-export { RadioChip, RadioGroup, RadioGroupItem };
+/** The whole choice as a card to tap, with room to explain it. */
+function RadioCard({ className, ...props }: RadioPrimitive.Root.Props) {
+  return (
+    <RadioPrimitive.Root
+      data-slot="radio-card"
+      className={cn(
+        'flex cursor-pointer flex-col gap-1 rounded-[20px] border-2 border-secondary bg-card p-4 text-left text-foreground outline-none transition-[border-color,box-shadow] not-data-checked:not-data-disabled:hover:border-input focus-visible:ring-3 focus-visible:ring-ring/50 data-checked:border-primary data-checked:shadow-[0_8px_22px_rgb(74_26_51/0.16)] data-disabled:cursor-not-allowed data-disabled:bg-muted',
+        className,
+      )}
+      {...props}
+    />
+  );
+}
+
+export { RadioCard, RadioChip, RadioGroup, RadioGroupItem };

@@ -1,12 +1,12 @@
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@oo27/ui/components/tabs';
-import { useState, useSyncExternalStore } from 'react';
+import { useState } from 'react';
 import type { getHome } from '@/server/home.ts';
-import { noAnswers, onAnswers, readAnswers } from '../join/answers.ts';
+import { useAnswers } from '../join/answers.ts';
 
 type Tab = Awaited<ReturnType<typeof getHome>>['travel'][number];
 
 export function TravelTabs({ tabs }: { tabs: Tab[] }) {
-  const answers = useSyncExternalStore(onAnswers, readAnswers, () => noAnswers);
+  const answers = useAnswers();
   const [picked, setPicked] = useState<string | null>(null);
 
   const cities = answers.map(({ form }) => form.fromCity);

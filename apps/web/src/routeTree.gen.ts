@@ -21,6 +21,7 @@ import { Route as AdminGuestsRouteImport } from './routes/admin/guests'
 import { Route as AdminModerationRouteImport } from './routes/admin/moderation'
 import { Route as AdminPublishRouteImport } from './routes/admin/publish'
 import { Route as AdminSettingsRouteImport } from './routes/admin/settings'
+import { Route as ApiAsoOrdersRouteImport } from './routes/api/aso-orders'
 import { Route as ApiHealthRouteImport } from './routes/api/health'
 import { Route as ApiLiveRouteImport } from './routes/api/live'
 import { Route as ApiSignupsRouteImport } from './routes/api/signups'
@@ -90,6 +91,11 @@ const AdminSettingsRoute = AdminSettingsRouteImport.update({
   path: '/settings',
   getParentRoute: () => AdminRouteRoute,
 } as any)
+const ApiAsoOrdersRoute = ApiAsoOrdersRouteImport.update({
+  id: '/api/aso-orders',
+  path: '/api/aso-orders',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiHealthRoute = ApiHealthRouteImport.update({
   id: '/api/health',
   path: '/api/health',
@@ -142,6 +148,7 @@ export interface FileRoutesByFullPath {
   '/admin/moderation': typeof AdminModerationRoute
   '/admin/publish': typeof AdminPublishRoute
   '/admin/settings': typeof AdminSettingsRoute
+  '/api/aso-orders': typeof ApiAsoOrdersRoute
   '/api/health': typeof ApiHealthRoute
   '/api/live': typeof ApiLiveRoute
   '/api/signups': typeof ApiSignupsRoute
@@ -163,6 +170,7 @@ export interface FileRoutesByTo {
   '/admin/moderation': typeof AdminModerationRoute
   '/admin/publish': typeof AdminPublishRoute
   '/admin/settings': typeof AdminSettingsRoute
+  '/api/aso-orders': typeof ApiAsoOrdersRoute
   '/api/health': typeof ApiHealthRoute
   '/api/live': typeof ApiLiveRoute
   '/api/signups': typeof ApiSignupsRoute
@@ -186,6 +194,7 @@ export interface FileRoutesById {
   '/admin/moderation': typeof AdminModerationRoute
   '/admin/publish': typeof AdminPublishRoute
   '/admin/settings': typeof AdminSettingsRoute
+  '/api/aso-orders': typeof ApiAsoOrdersRoute
   '/api/health': typeof ApiHealthRoute
   '/api/live': typeof ApiLiveRoute
   '/api/signups': typeof ApiSignupsRoute
@@ -210,6 +219,7 @@ export interface FileRouteTypes {
     | '/admin/moderation'
     | '/admin/publish'
     | '/admin/settings'
+    | '/api/aso-orders'
     | '/api/health'
     | '/api/live'
     | '/api/signups'
@@ -231,6 +241,7 @@ export interface FileRouteTypes {
     | '/admin/moderation'
     | '/admin/publish'
     | '/admin/settings'
+    | '/api/aso-orders'
     | '/api/health'
     | '/api/live'
     | '/api/signups'
@@ -253,6 +264,7 @@ export interface FileRouteTypes {
     | '/admin/moderation'
     | '/admin/publish'
     | '/admin/settings'
+    | '/api/aso-orders'
     | '/api/health'
     | '/api/live'
     | '/api/signups'
@@ -269,6 +281,7 @@ export interface RootRouteChildren {
   AdminRouteRoute: typeof AdminRouteRouteWithChildren
   SaveTheDateDoticsRoute: typeof SaveTheDateDoticsRoute
   PublicInviteRoute: typeof PublicInviteRoute
+  ApiAsoOrdersRoute: typeof ApiAsoOrdersRoute
   ApiHealthRoute: typeof ApiHealthRoute
   ApiLiveRoute: typeof ApiLiveRoute
   ApiSignupsRoute: typeof ApiSignupsRoute
@@ -362,6 +375,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/admin/settings'
       preLoaderRoute: typeof AdminSettingsRouteImport
       parentRoute: typeof AdminRouteRoute
+    }
+    '/api/aso-orders': {
+      id: '/api/aso-orders'
+      path: '/api/aso-orders'
+      fullPath: '/api/aso-orders'
+      preLoaderRoute: typeof ApiAsoOrdersRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/api/health': {
       id: '/api/health'
@@ -458,6 +478,7 @@ const rootRouteChildren: RootRouteChildren = {
   AdminRouteRoute: AdminRouteRouteWithChildren,
   SaveTheDateDoticsRoute: SaveTheDateDoticsRoute,
   PublicInviteRoute: PublicInviteRoute,
+  ApiAsoOrdersRoute: ApiAsoOrdersRoute,
   ApiHealthRoute: ApiHealthRoute,
   ApiLiveRoute: ApiLiveRoute,
   ApiSignupsRoute: ApiSignupsRoute,

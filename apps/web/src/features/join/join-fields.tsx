@@ -2,9 +2,7 @@ import { type JoinForm, joinFormSchema } from '@oo27/core/public-api';
 import { Button } from '@oo27/ui/components/button';
 import { useAppForm } from '@oo27/ui/hooks/use-app-form';
 import { useQueryClient } from '@tanstack/react-query';
-import { useRef, useState, useSyncExternalStore } from 'react';
-import { send } from '../site/send.ts';
-import { loadTurnstile, provePerson } from '../site/turnstile.ts';
+import { useGuestForm } from '../site/use-guest-form.tsx';
 import { setGoing } from '../site/use-live.ts';
 import type { Answer } from './answers.ts';
 import { partyText } from './thanks.tsx';
@@ -17,8 +15,6 @@ const empty: JoinForm = {
   whatsappOptIn: true,
 };
 const input = 'h-12.5 rounded-[14px] px-4 md:text-base';
-
-const never = () => () => {};
 
 type Props = {
   fromOptions: string[];
@@ -34,39 +30,22 @@ type Props = {
 
 export function JoinFields(props: Props) {
   const { fromOptions, maxParty, turnstileKey, answer, isAnother, onBack, onDone } = props;
-  // The browser would send the built page's form itself, and put the answers in the address.
-  const isRunning = useSyncExternalStore(
-    never,
-    () => true,
-    () => false,
-  );
+  const { sendForm, inert, prepare, status } = useGuestForm(turnstileKey);
   const queryClient = useQueryClient();
-  const box = useRef<HTMLDivElement>(null);
-  const [problem, setProblem] = useState<string | null>(null);
   const form = useAppForm({
     defaultValues: answer?.form ?? empty,
     validators: { onChange: joinFormSchema },
     onSubmit: async ({ value }) => {
-      if (!box.current) return;
-      setProblem(null);
-      try {
-        const turnstile = await provePerson(box.current, turnstileKey);
-        const { id, going } = await send('join', { ...value, id: answer?.id, turnstile });
-        setGoing(queryClient, going);
-        onDone({ id, form: value });
-      } catch (error) {
-        setProblem((error as Error).message);
-      }
+      const saved = await sendForm('join', { ...value, id: answer?.id });
+      if (!saved) return;
+      setGoing(queryClient, saved.going);
+      onDone({ id: saved.id, form: value });
     },
   });
   return (
-    <div inert={!isRunning} className="[[data-joined]_&]:invisible">
+    <div inert={inert} className="[[data-joined]_&]:invisible">
       <form.AppForm>
-        <form.Form
-          className="grid gap-4"
-          // It loads again when the guest sends the form, so a failure here can wait.
-          onFocus={() => loadTurnstile().catch(() => {})}
-        >
+        <form.Form className="grid gap-4" onFocus={prepare}>
           <form.AppField name="name">
             {(field) => (
               <field.TextField
@@ -119,12 +98,7 @@ export function JoinFields(props: Props) {
               )
             }
           </form.Subscribe>
-          <div ref={box} className="empty:hidden" />
-          {problem && (
-            <p role="alert" className="font-semibold text-destructive text-sm">
-              {problem}
-            </p>
-          )}
+          {status}
           <form.SubmitButton
             loadingText="Saving your spot…"
             className="h-13 w-full rounded-[14px] font-bold text-base"

@@ -1,6 +1,6 @@
-import { lazy, Suspense, useEffect, useState, useSyncExternalStore } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import { isNear } from '../site/is-near.ts';
-import { type Answer, keepAnswer, noAnswers, onAnswers, readAnswers } from './answers.ts';
+import { type Answer, keepAnswer, useAnswers } from './answers.ts';
 import type { JoinFields as Fields } from './join-fields.tsx';
 import { Thanks } from './thanks.tsx';
 
@@ -17,7 +17,7 @@ const JoinFields: typeof Fields = import.meta.env.SSR
 type Props = { fromOptions: string[]; maxParty: number; turnstileKey: string };
 
 export function JoinCard(props: Props) {
-  const answers = useSyncExternalStore(onAnswers, readAnswers, () => noAnswers);
+  const answers = useAnswers();
   const [latest, ...others] = answers;
   /** The answer being changed, or `new` for one more guest. */
   const [open, setOpen] = useState<Answer | 'new' | null>(null);

@@ -1,7 +1,20 @@
 import { goingRange } from '@oo27/core/going';
 import type { PublicOutput } from '@oo27/core/public-api';
 import { type Db, schema } from '@oo27/db';
-import { and, asc, eq, getTableColumns, gte, isNull, lte, ne, sql, sum } from 'drizzle-orm';
+import {
+  and,
+  asc,
+  eq,
+  getTableColumns,
+  gte,
+  isNotNull,
+  isNull,
+  lte,
+  ne,
+  or,
+  sql,
+  sum,
+} from 'drizzle-orm';
 
 const { asoOrders, asoPackages, memories, settings, signups } = schema;
 
@@ -35,9 +48,15 @@ export async function getLive(db: Db, now = new Date()): Promise<PublicOutput<'l
           ne(asoOrders.status, 'cancelled'),
         ),
       )
-      .where(and(isNull(asoPackages.deletedAt), eq(asoPackages.active, true)))
-      .groupBy(asoPackages.id, asoPackages.stockLimit)
-      .having(gte(units, asoPackages.stockLimit)),
+      .groupBy(asoPackages.id)
+      // The pages still show a package that was just hidden, until the next publish.
+      .having(
+        or(
+          gte(units, asoPackages.stockLimit),
+          eq(asoPackages.active, false),
+          isNotNull(asoPackages.deletedAt),
+        ),
+      ),
   ]);
   const values = Object.fromEntries(rows.map(({ key, value }) => [key, value]));
   const hasPassed = (key: string) => {

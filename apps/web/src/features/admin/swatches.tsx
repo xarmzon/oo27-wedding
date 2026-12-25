@@ -1,6 +1,6 @@
 export function Swatches({ colours }: { colours: string[] }) {
   return (
-    <div className="flex -space-x-3" aria-hidden>
+    <span className="flex -space-x-3" aria-hidden>
       {colours.map((colour, i) => (
         <span
           key={i}
@@ -8,6 +8,6 @@ export function Swatches({ colours }: { colours: string[] }) {
           style={{ backgroundColor: colour }}
         />
       ))}
-    </div>
+    </span>
   );
 }
