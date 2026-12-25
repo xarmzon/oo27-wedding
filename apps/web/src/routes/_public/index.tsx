@@ -6,7 +6,6 @@ import { Faq } from '@/features/faq/faq.tsx';
 import { Footer } from '@/features/footer/footer.tsx';
 import { Hero } from '@/features/hero/hero.tsx';
 import { Marquee } from '@/features/hero/marquee.tsx';
-import { HomeScreen } from '@/features/home-screen/home-screen.tsx';
 import { Join } from '@/features/join/join.tsx';
 import { Moments } from '@/features/moments/moments.tsx';
 import { OnTheDay } from '@/features/on-the-day/on-the-day.tsx';
@@ -54,7 +53,6 @@ function Home() {
         <SaveTheDate {...home} />
         <Countdown weddingAt={home.weddingAt} />
         <Vault slots={home.vault} />
-        <HomeScreen about={appAbout} />
         <Story milestones={home.story} quote={home.quote} />
         <Moments moments={home.moments} />
         <Join

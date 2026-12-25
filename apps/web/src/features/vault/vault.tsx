@@ -25,7 +25,8 @@ export function Vault({ slots }: { slots: Slot[] }) {
   const open = memories.filter(Boolean).length;
   if (slots.length === 0) return null;
   return (
-    <Paper id="memories" className="px-5.5 py-14 text-center md:py-28">
+    // From its bottom, so the pattern runs on into the story below.
+    <Paper id="memories" className="bg-bottom-left px-5.5 py-14 text-center md:py-28">
       <p className="font-semibold text-[13px] text-plum-2 uppercase tracking-[0.2em]">
         Memory vault
       </p>
