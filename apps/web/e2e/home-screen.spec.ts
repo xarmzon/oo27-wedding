@@ -1,7 +1,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, type Page, test } from '@playwright/test';
 
-const section = (page: Page) => page.locator('#home-screen');
+const section = (page: Page) => page.locator('#on-the-day');
 const steps = (page: Page) => section(page).getByRole('listitem');
 
 async function openSteps(page: Page) {
@@ -25,7 +25,7 @@ test('Android gets its own steps, and a computer gets both', async ({ page, isMo
   await openSteps(page);
   await expect(steps(page)).toHaveCount(isMobile ? 3 : 6);
   await expect(steps(page).first()).toContainText(isMobile ? 'Menu' : 'Share');
-  const { violations } = await new AxeBuilder({ page }).include('#home-screen').analyze();
+  const { violations } = await new AxeBuilder({ page }).include('#on-the-day').analyze();
   expect(violations.map(({ id }) => id)).toEqual([]);
 });
 

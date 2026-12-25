@@ -118,7 +118,6 @@ targets stay the same.
 | A memory opens by itself on its day, without a publish | `/api/live` sends it. Moving an open memory to a later date does need a publish. |
 | A memory’s photo opens large with a tap | The design shows it only 84 px wide. |
 | An open memory without a photo shows a heart | Guests should not see an empty box or a file name. |
-| “Add us to your home screen” is ready before the rest of “On the day”, under the memory vault | The couple asked for it. A new memory each month is the reason to come back. |
 | Guests see only the steps for their own phone. Computers show both | One short list is easier to follow. |
 | The story is a timeline up to tablets and a grid of cards from 1024 px | Three cards side by side are too narrow on a tablet. |
 | The grid works out its rows from the number of milestones | They can be added and removed in the admin, and the design only covers six. |
@@ -155,7 +154,7 @@ targets stay the same.
 | “Remind me on the day” adds a calendar entry for that day, with a reminder at 08:00 | We can’t send guests messages by ourselves, and the time may still change. |
 | On the day, an open page looks for the stream every minute until it starts | “The link appears right here” should be true without a refresh. |
 | The guest photos card says when it opens. It has no button or QR code until uploads work in Phase 8 | A button that does nothing and a code that leads nowhere would confuse guests. |
-| “Add to home screen” is under the vault and again in “On the day”, with the same code | The couple wanted it high on the page, and the design has it here. |
+| “Add to home screen” is only a card in “On the day” | It was also under the memory vault for a while. The couple found one place enough. |
 | The steps for the home screen load their code as the guest comes near | Few guests open them, and the questions needed the room in the 150 KB. |
 | Several questions can be open at once | Closing one while another opens would move the text under the guest’s finger. |
 | Web addresses and Nigerian mobile numbers in an answer can be tapped | Answers are plain text in the admin, and “who do I call?” should be one tap. |

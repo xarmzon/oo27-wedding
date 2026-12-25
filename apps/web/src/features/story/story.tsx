@@ -37,7 +37,7 @@ export function Story({ milestones, quote }: { milestones: Milestone[]; quote: s
       id="story"
       className="isolate overflow-hidden px-6 pt-14 pb-12 lg:px-5.5 lg:pt-30 lg:pb-25"
     >
-      <Bouquet className="-top-7 -right-10 -z-10 w-42 -scale-x-100 fade-edges lg:hidden" />
+      <Bouquet className="top-0 -right-10 -z-10 w-42 -scale-x-100 fade-edges lg:hidden" />
       <div className="mx-auto max-w-xl lg:max-w-270">
         <img
           src={divider}

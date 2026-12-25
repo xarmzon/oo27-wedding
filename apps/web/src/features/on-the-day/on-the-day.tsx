@@ -1,7 +1,7 @@
 import { Camera, Lock, type LucideIcon, Smartphone, Video } from 'lucide-react';
 import type { ReactNode } from 'react';
 import type { getHome } from '@/server/home.ts';
-import { AddToHome } from '../home-screen/home-screen.tsx';
+import { AddToHome } from '../home-screen/add-to-home.tsx';
 import { mainAction } from '../site/action.ts';
 import { useStream } from '../site/use-live.ts';
 
