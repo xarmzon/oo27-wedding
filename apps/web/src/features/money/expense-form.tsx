@@ -1,11 +1,13 @@
+import { expenseSides } from '@oo27/core/enums';
 import {
+  type BudgetScope,
+  budgetLines,
   budgetsAfter,
   categoryLabels,
   type Expense,
   expenseFormSchema,
   expenseTotalKobo,
   optionsOf,
-  sideLabels,
   type ExpenseForm as Values,
 } from '@oo27/core/expenses';
 import { formatNaira } from '@oo27/core/money';
@@ -14,8 +16,8 @@ import { formatPhone } from '@oo27/core/phone';
 import { useAppForm } from '@oo27/ui/hooks/use-app-form';
 import { DrawerForm } from '../admin/drawer-form.tsx';
 import { type Money, useMoneyMutations } from './queries.ts';
+import { WithTip } from './with-tip.tsx';
 
-const sides = optionsOf(sideLabels);
 const categories = [{ value: '', label: 'Choose a category' }, ...optionsOf(categoryLabels)];
 
 const empty = {
@@ -48,6 +50,15 @@ type Props = { expense?: Expense; money: Money; close: () => void };
 
 export function ExpenseForm({ expense, money, close }: Props) {
   const { save } = useMoneyMutations();
+  const lines = budgetLines(money.expenses, money.budgets);
+  const budgetNote = (scope: BudgetScope) => {
+    const line = lines.find((line) => line.scope === scope);
+    if (!line) return undefined;
+    const { label, budgetKobo, plannedKobo } = line;
+    return budgetKobo === null
+      ? `No budget set for ${label} yet`
+      : `Budget: ${formatNaira(budgetKobo)} · ${formatNaira(plannedKobo)} planned so far`;
+  };
   const form = useAppForm({
     defaultValues: expense ? toForm(expense) : empty,
     validators: { onChange: expenseFormSchema },
@@ -66,15 +77,40 @@ export function ExpenseForm({ expense, money, close }: Props) {
         <form.AppField name="name">
           {(field) => <field.TextField label="What is it?" required />}
         </form.AppField>
-        <form.AppField name="side">
-          {(field) => <field.ChipsField label="Whose is it?" required options={sides} />}
-        </form.AppField>
+        <WithTip
+          about="Whose is it?"
+          tip="Groom or Bride for what is only for one of you. Wedding for what you share."
+        >
+          <form.AppField name="side">
+            {(field) => (
+              <field.ChipsField
+                label="Whose is it?"
+                required
+                options={expenseSides}
+                className="capitalize"
+                description={budgetNote(`side_${field.state.value}`)}
+              />
+            )}
+          </form.AppField>
+        </WithTip>
         <form.Subscribe selector={({ values }) => values.side === 'wedding'}>
           {(isShared) =>
             isShared && (
-              <form.AppField name="category">
-                {(field) => <field.SelectField label="Category" required options={categories} />}
-              </form.AppField>
+              <WithTip
+                about="Category"
+                tip="The kind of cost. It decides which category budget this comes out of."
+              >
+                <form.AppField name="category">
+                  {(field) => (
+                    <field.SelectField
+                      label="Category"
+                      required
+                      options={categories}
+                      description={field.state.value && budgetNote(`category_${field.state.value}`)}
+                    />
+                  )}
+                </form.AppField>
+              </WithTip>
             )
           }
         </form.Subscribe>
@@ -89,14 +125,32 @@ export function ExpenseForm({ expense, money, close }: Props) {
         <form.Subscribe selector={({ values }) => values}>
           {(values) => <Outcome values={values} expense={expense} money={money} />}
         </form.Subscribe>
-        <form.AppField name="dueOn">{(field) => <field.DateField label="Pay by" />}</form.AppField>
+        <WithTip
+          about="Pay by"
+          tip="The last day to pay the rest. It shows under “Due next”, and as overdue after that day."
+        >
+          <form.AppField name="dueOn">
+            {(field) => <field.DateField label="Pay by" />}
+          </form.AppField>
+        </WithTip>
         <form.AppField name="vendor">{(field) => <field.TextField label="Vendor" />}</form.AppField>
-        <form.AppField name="vendorPhone">
-          {(field) => <field.TextField label="Vendor’s phone" type="tel" />}
-        </form.AppField>
-        <form.AppField name="bought">
-          {(field) => <field.SwitchField label="Already bought or booked" />}
-        </form.AppField>
+        <WithTip
+          about="Vendor’s phone"
+          tip="Lets you open a WhatsApp chat with them from the list."
+        >
+          <form.AppField name="vendorPhone">
+            {(field) => <field.TextField label="Vendor’s phone" type="tel" />}
+          </form.AppField>
+        </WithTip>
+        <WithTip
+          about="Already bought or booked"
+          tip="For what you already have or have booked. It has nothing to do with whether it is paid."
+          isInline
+        >
+          <form.AppField name="bought">
+            {(field) => <field.SwitchField label="Already bought or booked" />}
+          </form.AppField>
+        </WithTip>
         <form.AppField name="note">{(field) => <field.TextareaField label="Note" />}</form.AppField>
       </DrawerForm>
     </form.AppForm>

@@ -51,7 +51,8 @@ Only for the admin. Nothing here is in the snapshot or the public API, and a tes
 - **Overview:** planned, paid, still to pay and what came in from aso-ebi. The whole budget, what is due next with a Pay button, money by month, and totals by groom, bride and wedding, by category and by who paid.
 - **Expenses:** name, whose it is (groom, bride or wedding), a category for wedding expenses only, quantity × price each, pay-by date, vendor and phone, bought or not, note. While someone types a price, the form says what it leaves in each budget. Search, filter, sort and CSV export.
 - **Payments:** any number for one expense, each with an amount, a date, who paid and a reference. "Paid", "Part paid", "Overdue" and the balance come from them.
-- **Budgets:** one for the whole wedding, one each for groom, bride and wedding, and one for each category of the wedding’s own expenses, all set in one form, where an “i” beside each name says what belongs in it. The bar is amber from 90% planned and red when it is over, and the words say the same.
+- In the expense form, “Whose is it?” and Category show the chosen one’s budget and what is planned from it so far. A box that isn’t obvious, and every budget, has an “i” button that explains it, with a tap, a hover or a key.
+- **Budgets:** one for the whole wedding, one each for groom, bride and wedding, and one for each category of the wedding’s own expenses, all set in one form, with a running total for each group. The bar is amber from 90% planned and red when it is over, and the words say the same.
 
 ### 4. Moderation `/admin/moderation`
 Tabs with counts: **Wishes** · **Songs** · **Leaderboard** · **Guest photos** (hidden until uploads open).

@@ -26,8 +26,6 @@ type GroupProps = {
   required?: boolean;
   /** Help text, replaced by the error when there is one. */
   description?: string;
-  /** Beside the label, such as an `InfoTip`. */
-  aside?: React.ReactNode;
 };
 
 type Control<Props> = GroupProps &
@@ -56,24 +54,20 @@ function FormFieldGroup({
   label,
   required,
   description,
-  aside,
   children,
 }: GroupProps & { children: React.ReactNode }) {
   const id = useFieldId();
   const errors = useFieldError();
   return (
     <Field data-invalid={errors !== null}>
-      <div className="flex items-center">
-        <FieldLabel id={`${id}-label`} htmlFor={id}>
-          {label}
-          {required && (
-            <span aria-hidden className="-ml-1 text-destructive">
-              *
-            </span>
-          )}
-        </FieldLabel>
-        {aside}
-      </div>
+      <FieldLabel id={`${id}-label`} htmlFor={id}>
+        {label}
+        {required && (
+          <span aria-hidden className="-ml-1 text-destructive">
+            *
+          </span>
+        )}
+      </FieldLabel>
       {children}
       {errors ? (
         <FieldError id={`${id}-note`} errors={errors} />
@@ -146,11 +140,10 @@ export function MoneyField({
   label,
   required,
   description,
-  aside,
   className,
   ...props
 }: Control<React.ComponentProps<typeof NumberInput>>) {
-  const group = { label, required, description, aside };
+  const group = { label, required, description };
   const { handleChange } = useFieldContext<string>();
   return (
     <FormFieldGroup {...group}>
@@ -193,10 +186,7 @@ export function SelectField({
   );
 }
 
-type ChipsFieldProps = GroupProps & {
-  options: readonly (string | { value: string; label: string })[];
-  className?: string;
-};
+type ChipsFieldProps = GroupProps & { options: readonly string[]; className?: string };
 
 /** One choice from a few short ones, all in view. */
 export function ChipsField({ options, className, ...group }: ChipsFieldProps) {
@@ -210,15 +200,11 @@ export function ChipsField({ options, className, ...group }: ChipsFieldProps) {
         className={cn('flex flex-wrap', className)}
         onValueChange={(value) => handleChange(String(value))}
       >
-        {options.map((option) => {
-          const { value, label } =
-            typeof option === 'string' ? { value: option, label: option } : option;
-          return (
-            <RadioChip key={value} value={value}>
-              {label}
-            </RadioChip>
-          );
-        })}
+        {options.map((option) => (
+          <RadioChip key={option} value={option}>
+            {option}
+          </RadioChip>
+        ))}
       </RadioGroup>
     </FormFieldGroup>
   );

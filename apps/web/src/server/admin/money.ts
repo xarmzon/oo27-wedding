@@ -1,8 +1,8 @@
 import { env } from 'cloudflare:workers';
 import {
-  budgetFormSchema,
   expenseIdSchema,
   paymentIdSchema,
+  saveBudgetsSchema,
   saveExpenseSchema,
   savePaymentSchema,
   setBoughtSchema,
@@ -66,5 +66,5 @@ export const restorePayment = createServerFn({ method: 'POST' })
 
 export const saveBudgets = createServerFn({ method: 'POST' })
   .middleware([requireAdmin])
-  .validator(budgetFormSchema)
+  .validator(saveBudgetsSchema)
   .handler(({ data, context }) => money.saveBudgets(createDb(env.DB), context.adminEmail, data));

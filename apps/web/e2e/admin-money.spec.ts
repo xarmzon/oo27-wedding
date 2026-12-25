@@ -54,9 +54,9 @@ test('an expense is added, paid in parts and deleted, with Undo', async ({ page,
   await expect(form.getByText('Choose a category', { exact: true }).last()).toBeVisible();
 
   await form.getByLabel('What is it?').fill(name);
-  await form.getByText('Bride', { exact: true }).click();
+  await form.getByRole('radio', { name: 'Bride' }).click();
   await expect(form.getByRole('combobox', { name: 'Category' })).toHaveCount(0);
-  await form.getByText('Wedding', { exact: true }).click();
+  await form.getByRole('radio', { name: 'Wedding' }).click();
   await pick(page, form, 'Category', 'Food');
   await form.getByLabel('Quantity').fill('3');
   await form.getByLabel('Price each').fill('50000');
@@ -64,7 +64,7 @@ test('an expense is added, paid in parts and deleted, with Undo', async ({ page,
   await expect(outcome).toContainText('₦150,000');
   await expect(outcome).toContainText(/Food₦[\d,]+ left in the budget/);
   await expect(outcome).toContainText(/Wedding₦[\d,]+ left in the budget/);
-  await form.getByLabel('Vendor’s phone').fill('0803 123 4567');
+  await form.getByRole('textbox', { name: 'Vendor’s phone' }).fill('0803 123 4567');
   await form.getByRole('button', { name: 'Save' }).click();
   await expect(form).toBeHidden();
   await expect(row(page, name)).toContainText('Not paid');
@@ -173,8 +173,8 @@ test('each budget says what belongs in it, with a tap, a hover or a key', async 
   await open(page, '?tab=budgets');
   await page.getByRole('button', { name: 'Edit budgets' }).click();
   const form = drawer(page, 'Budgets');
-  const about = (label: string) => form.getByRole('button', { name: `What counts as “${label}”` });
-  await expect(form.getByRole('button', { name: /^What counts as/ })).toHaveCount(20);
+  const about = (label: string) => form.getByRole('button', { name: `About “${label}”` });
+  await expect(form.getByRole('button', { name: /^About “/ })).toHaveCount(20);
 
   const cake = page.getByText(/small chops, the cake/);
   if (isMobile) await about('Food').tap();
@@ -191,6 +191,34 @@ test('each budget says what belongs in it, with a tap, a hover or a key', async 
   await page.keyboard.press('Escape');
   await expect(page.getByText(/The hall or grounds/)).toBeHidden();
   await expect(form).toBeVisible();
+});
+
+test('boxes that need explaining have a tip', async ({ page }) => {
+  await open(page, '?tab=expenses');
+  await page.getByRole('button', { name: 'Add expense' }).click();
+  const tips = (name: string) => drawer(page, name).getByRole('button', { name: /^About “/ });
+  await expect(tips('Add expense')).toHaveCount(5);
+  await drawer(page, 'Add expense').getByRole('button', { name: 'Cancel' }).click();
+  await choose(page, 'Live band', 'Record payment');
+  await expect(tips('Record payment')).toHaveCount(2);
+});
+
+test('an expense shows the budget of whoever and whatever is chosen', async ({ page }) => {
+  await open(page, '?tab=expenses');
+  await page.getByRole('button', { name: 'Add expense' }).click();
+  const form = drawer(page, 'Add expense');
+  const side = form.getByText(/^Budget: /).first();
+  await expect(side).toContainText(/Budget: ₦7,500,000 · ₦[\d,]+ planned so far/);
+  for (const person of ['Groom', 'Bride']) {
+    await form.getByRole('radio', { name: person }).click();
+    await expect(side).not.toContainText('₦7,500,000');
+    await expect(side).toContainText(/Budget: ₦[\d,]+ · ₦[\d,]+ planned so far/);
+  }
+  await form.getByRole('radio', { name: 'Wedding' }).click();
+  await pick(page, form, 'Category', 'Decoration');
+  await expect(form.getByText(/^Budget: ₦[\d,]+ · ₦[\d,]+ planned so far$/)).toHaveCount(2);
+  await pick(page, form, 'Category', 'Honeymoon');
+  await expect(form.getByText('No budget set for Honeymoon yet')).toBeVisible();
 });
 
 test('a budget is set and taken away', async ({ page, isMobile }) => {

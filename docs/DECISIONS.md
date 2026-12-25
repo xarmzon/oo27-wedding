@@ -178,6 +178,8 @@ targets stay the same.
 | When more was paid than the price, the budget counts what was paid | The money is gone either way, and a budget must not look better than it is. |
 | Money from aso-ebi shows beside the spending and never lowers it | It mostly pays for the fabric, so taking it off would hide what the wedding costs. |
 | All budgets are in one form, and an empty box means no budget | Setting twenty one by one would be slow. ₦0 is a budget too: spend nothing here. |
+| The site’s entry file doesn’t list the files each admin page needs | Guests download the entry, so every new admin page made the home page heavier. The page being opened is still preloaded from its HTML. |
+| Saving budgets sends only the ones that changed | Two people can set different budgets at the same time. |
 
 ## Open questions for the couple
 

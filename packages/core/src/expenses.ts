@@ -149,7 +149,9 @@ export const budgetFormSchema = z.object(
   >,
 );
 export type BudgetForm = z.input<typeof budgetFormSchema>;
-export type BudgetValues = z.output<typeof budgetFormSchema>;
+/** A budget that is left out stays as it is. */
+export const saveBudgetsSchema = budgetFormSchema.partial();
+export type BudgetValues = z.output<typeof saveBudgetsSchema>;
 
 export const saveExpenseSchema = z.object({ id: id.optional(), form: expenseFormSchema });
 export const setBoughtSchema = z.object({ id, bought: z.boolean() });

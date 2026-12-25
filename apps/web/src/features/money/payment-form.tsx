@@ -12,6 +12,7 @@ import { toIsoDay } from '@oo27/core/time';
 import { useAppForm } from '@oo27/ui/hooks/use-app-form';
 import { DrawerForm } from '../admin/drawer-form.tsx';
 import { useMoneyMutations } from './queries.ts';
+import { WithTip } from './with-tip.tsx';
 
 const people = [{ value: '', label: 'Choose who paid' }, ...optionsOf(payerLabels)];
 
@@ -64,17 +65,25 @@ export function PaymentForm({ expense, payment, close }: Props) {
             />
           )}
         </form.AppField>
-        <form.AppField name="paidBy">
-          {(field) => <field.SelectField label="Who paid?" required options={people} />}
-        </form.AppField>
+        <WithTip
+          about="Who paid?"
+          tip="Whose money it was. The overview adds up what each person has paid."
+        >
+          <form.AppField name="paidBy">
+            {(field) => <field.SelectField label="Who paid?" required options={people} />}
+          </form.AppField>
+        </WithTip>
         <form.AppField name="paidOn">
           {(field) => <field.DateField label="Date paid" required max={today} />}
         </form.AppField>
-        <form.AppField name="reference">
-          {(field) => (
-            <field.TextField label="Reference" description="Such as the bank’s transfer number." />
-          )}
-        </form.AppField>
+        <WithTip
+          about="Reference"
+          tip="Such as the bank’s transfer number, so you can find it again if the vendor asks."
+        >
+          <form.AppField name="reference">
+            {(field) => <field.TextField label="Reference" />}
+          </form.AppField>
+        </WithTip>
       </DrawerForm>
     </form.AppForm>
   );

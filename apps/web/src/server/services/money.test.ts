@@ -151,7 +151,10 @@ it('saves only the budgets that changed, and an empty one goes', async () => {
   await saveBudgets(db, actor, limits({ total: '6,000' }));
   await saveBudgets(db, actor, limits({ total: '6,000' }));
   expect((await getMoney(db)).budgets).toEqual({ total: 600_000 });
+  await saveBudgets(db, actor, { category_food: 200 });
+  expect((await getMoney(db)).budgets).toEqual({ total: 600_000, category_food: 20_000 });
   expect((await log()).toSorted()).toEqual([
+    'create Food',
     'create Food',
     'create The whole wedding',
     'delete Food',

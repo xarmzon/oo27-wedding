@@ -8,11 +8,12 @@ import {
 } from '@oo27/core/expenses';
 import { formatNaira } from '@oo27/core/money';
 import { formatNumberInput, parseNumber } from '@oo27/core/numbers';
-import { InfoTip } from '@oo27/ui/components/info-tip';
 import { useAppForm } from '@oo27/ui/hooks/use-app-form';
+import { useState } from 'react';
 import { DrawerForm } from '../admin/drawer-form.tsx';
 import { budgetHints } from './budget-hints.ts';
 import { type Money, useMoneyMutations } from './queries.ts';
+import { WithTip } from './with-tip.tsx';
 
 const groups = [
   { kind: 'side', title: 'Groom, bride and wedding', whole: 'the whole wedding' },
@@ -30,29 +31,38 @@ const typed = (values: Values) =>
 export function BudgetForm({ money, close }: { money: Money; close: () => void }) {
   const { saveBudgets } = useMoneyMutations();
   const lines = budgetLines(money.expenses, money.budgets);
+  const [opened] = useState(
+    () =>
+      Object.fromEntries(
+        lines.map(({ scope, budgetKobo }) => [
+          scope,
+          budgetKobo === null ? '' : formatNumberInput(String(budgetKobo / 100), 2),
+        ]),
+      ) as Values,
+  );
   const form = useAppForm({
-    defaultValues: Object.fromEntries(
-      lines.map(({ scope, budgetKobo }) => [
-        scope,
-        budgetKobo === null ? '' : formatNumberInput(String(budgetKobo / 100), 2),
-      ]),
-    ) as Values,
+    defaultValues: opened,
     validators: { onChange: budgetFormSchema },
     onSubmit: async ({ value }) => {
-      await saveBudgets.mutateAsync(value);
+      // Only what changed, so two people can set different budgets at the same time.
+      const changed = Object.entries(value).filter(
+        ([scope, text]) => text !== opened[scope as BudgetScope],
+      );
+      await saveBudgets.mutateAsync(Object.fromEntries(changed));
       close();
     },
   });
   const field = (scope: BudgetScope, label: string, plannedKobo: number) => (
-    <form.AppField key={scope} name={scope}>
-      {(box) => (
-        <box.MoneyField
-          label={label}
-          aside={<InfoTip label={`What counts as “${label}”`}>{budgetHints[scope]}</InfoTip>}
-          description={plannedKobo > 0 ? `${formatNaira(plannedKobo)} planned` : undefined}
-        />
-      )}
-    </form.AppField>
+    <WithTip key={scope} about={label} tip={budgetHints[scope]}>
+      <form.AppField name={scope}>
+        {(box) => (
+          <box.MoneyField
+            label={label}
+            description={plannedKobo > 0 ? `${formatNaira(plannedKobo)} planned` : undefined}
+          />
+        )}
+      </form.AppField>
+    </WithTip>
   );
 
   return (
