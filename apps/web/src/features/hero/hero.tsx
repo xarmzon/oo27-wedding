@@ -99,7 +99,7 @@ export function Hero({ bride, groom, longDay, isoDay, city, photo }: Props) {
         loading="lazy"
         className="scroll-bloom hidden h-auto w-60 md:block"
       />
-      <p className="mt-9 mb-1.5 text-balance font-semibold text-[clamp(0.6875rem,3.2vw,0.8125rem)] text-onion-50 uppercase tracking-[0.14em] min-[360px]:tracking-[0.18em] md:mt-2.5 md:mb-3.5 md:text-xl md:normal-case md:tracking-normal">
+      <p className="mt-9 mb-1.5 text-balance font-semibold text-[clamp(0.6875rem,3.2vw,0.8125rem)] text-onion-50 uppercase max-md:font-display tracking-[0.14em] min-[360px]:tracking-[0.18em] md:mt-2.5 md:mb-3.5 md:text-xl md:normal-case md:tracking-normal">
         Save the date<span className="md:hidden"> for the wedding of</span>
       </p>
       <h1 className="font-bold text-[clamp(1.875rem,9.2vw,2.25rem)] leading-[1.1] tracking-[-0.035em] md:text-[clamp(4.75rem,10vw,7.5rem)] md:font-display md:leading-none md:tracking-[-0.045em]">

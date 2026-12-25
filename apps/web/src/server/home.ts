@@ -1,5 +1,6 @@
 import { env } from 'cloudflare:workers';
 import { googleCalendarUrl } from '@oo27/core/calendar';
+import { googleMapsUrl } from '@oo27/core/maps';
 import { photoUrl } from '@oo27/core/photo-url';
 import { siteUrl } from '@oo27/core/site';
 import { formatLongDay, formatWeddingDay, toIsoDay } from '@oo27/core/time';
@@ -10,7 +11,7 @@ import { publicVault } from './services/vault.ts';
 
 /** Only what the page shows. Whatever this returns can be read by every guest. */
 export const getHome = createServerFn().handler(async () => {
-  const { settings, memories, story, moments } = await siteContent();
+  const { settings, memories, story, moments, travelTabs, travel } = await siteContent();
   const { bride, groom, weddingAt, city, venue, hashtag, hero, sharing } = settings;
   const { title, description, photo } = sharing;
   return {
@@ -31,6 +32,24 @@ export const getHome = createServerFn().handler(async () => {
     quote: settings.storyQuote,
     fromOptions: settings.fromOptions,
     maxParty: settings.maxParty,
+    travel: travelTabs
+      .map(({ key, label, tip }) => ({
+        key,
+        label,
+        tip,
+        items: travel
+          .filter(({ tabKey }) => tabKey === key)
+          .map(({ id, cityKey, icon, title, meta, text }) => ({
+            id,
+            cityKey,
+            icon,
+            title,
+            meta,
+            text,
+          })),
+      }))
+      .filter(({ items }) => items.length > 0),
+    mapUrl: googleMapsUrl(venue ? `${venue}, ${city}` : city),
     turnstileKey: env.TURNSTILE_SITE_KEY,
     title,
     description,

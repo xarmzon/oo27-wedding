@@ -52,8 +52,8 @@
     -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter Variable", "Inter Fallback Android",
     "Inter Fallback", system-ui, sans-serif;
   --font-display:
-    -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter Variable", "Inter Fallback Display",
-    system-ui, sans-serif;
+    -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter Variable", "Inter Fallback Android",
+    "Inter Fallback Display", system-ui, sans-serif;
 
   --color-plum: #4a1a33;
   --color-plum-2: #8a3d63;
@@ -156,4 +156,10 @@
     linear-gradient(to bottom, transparent, black 30%),
     linear-gradient(to right, transparent, black 30%);
   mask-composite: intersect;
+}
+
+/* Far down the page, so they wait for the guest's first move (splash-script.tsx). */
+[data-opening] #save-the-date ~ section {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 1000px;
 }

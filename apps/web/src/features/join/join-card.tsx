@@ -1,31 +1,16 @@
 import { lazy, Suspense, useEffect, useState, useSyncExternalStore } from 'react';
+import { isNear } from '../site/is-near.ts';
 import { type Answer, keepAnswer, noAnswers, onAnswers, readAnswers } from './answers.ts';
 import type { JoinFields as Fields } from './join-fields.tsx';
 import { Thanks } from './thanks.tsx';
 
 export const SECTION = 'rsvp';
 
-/** Resolves a little before the guest scrolls to the section. */
-const isNear = () =>
-  new Promise<void>((resolve) => {
-    const section = document.getElementById(SECTION);
-    if (!section) return resolve();
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (!entry?.isIntersecting) return;
-        observer.disconnect();
-        resolve();
-      },
-      { rootMargin: '1200px' },
-    );
-    observer.observe(section);
-  });
-
 // The built page already shows the form. Its code is heavy, so it only loads when it's needed.
 const JoinFields: typeof Fields = import.meta.env.SSR
   ? (await import('./join-fields.tsx')).JoinFields
   : (lazy(async () => {
-      await isNear();
+      await isNear(SECTION);
       return { default: (await import('./join-fields.tsx')).JoinFields };
     }) as unknown as typeof Fields);
 
