@@ -16,7 +16,7 @@ import { Field, FieldDescription, FieldError, FieldLabel } from './field.tsx';
 import { Input } from './input.tsx';
 import { NumberInput } from './number-input.tsx';
 import { OptionSelect } from './option-select.tsx';
-import { RadioChip, RadioGroup, RadioGroupItem } from './radio-group.tsx';
+import { RadioCard, RadioChip, RadioGroup, RadioGroupItem } from './radio-group.tsx';
 import { Switch } from './switch.tsx';
 import { Textarea } from './textarea.tsx';
 
@@ -31,17 +31,22 @@ type GroupProps = {
 type Control<Props> = GroupProps &
   Omit<Props, 'id' | 'name' | 'value' | 'onChange' | 'onValueChange' | 'onBlur' | 'required'>;
 
+/** Two forms on one page can both have a `name` field. */
+const FormId = React.createContext('');
+const useFieldId = () => `${React.useContext(FormId)}${useFieldContext().name}`;
+
 function useControl({ required, description }: Pick<GroupProps, 'required' | 'description'>) {
   const field = useFieldContext<string>();
+  const id = useFieldId();
   const hasError = useFieldError() !== null;
   return {
-    id: field.name,
+    id,
     name: field.name,
     value: field.state.value,
     onBlur: field.handleBlur,
     'aria-invalid': hasError,
     'aria-required': required,
-    'aria-describedby': hasError || description ? `${field.name}-note` : undefined,
+    'aria-describedby': hasError || description ? `${id}-note` : undefined,
   };
 }
 
@@ -51,11 +56,11 @@ function FormFieldGroup({
   description,
   children,
 }: GroupProps & { children: React.ReactNode }) {
-  const { name } = useFieldContext();
+  const id = useFieldId();
   const errors = useFieldError();
   return (
     <Field data-invalid={errors !== null}>
-      <FieldLabel id={`${name}-label`} htmlFor={name}>
+      <FieldLabel id={`${id}-label`} htmlFor={id}>
         {label}
         {required && (
           <span aria-hidden className="-ml-1 text-destructive">
@@ -65,9 +70,9 @@ function FormFieldGroup({
       </FieldLabel>
       {children}
       {errors ? (
-        <FieldError id={`${name}-note`} errors={errors} />
+        <FieldError id={`${id}-note`} errors={errors} />
       ) : (
-        description && <FieldDescription id={`${name}-note`}>{description}</FieldDescription>
+        description && <FieldDescription id={`${id}-note`}>{description}</FieldDescription>
       )}
     </Field>
   );
@@ -205,6 +210,53 @@ export function ChipsField({ options, className, ...group }: ChipsFieldProps) {
   );
 }
 
+type CardOption = {
+  value: string;
+  title: string;
+  description: string;
+  /** Such as a price. */
+  detail: string;
+  media?: React.ReactNode;
+  /** Why it can't be chosen. */
+  unavailable?: string | false;
+};
+
+/** One choice from a few that each need explaining. */
+export function CardsField({
+  options,
+  className,
+  ...group
+}: GroupProps & { options: readonly CardOption[]; className?: string }) {
+  const { handleChange } = useFieldContext<string>();
+  const control = useControl(group);
+  return (
+    <FormFieldGroup {...group}>
+      <RadioGroup
+        {...control}
+        aria-labelledby={`${control.id}-label`}
+        className={cn('gap-2.5', className)}
+        onValueChange={(value) => handleChange(String(value))}
+      >
+        {options.map(({ value, title, description, detail, media, unavailable }) => (
+          <RadioCard key={value} value={value} disabled={Boolean(unavailable)}>
+            {media}
+            <span className="font-bold text-[17px]">{title}</span>{' '}
+            <span className="text-muted-foreground text-sm leading-normal">{description}</span>{' '}
+            <span className="mt-auto flex flex-wrap items-center gap-2 pt-1.5 font-extrabold text-lg text-primary">
+              {detail}
+              {unavailable && (
+                <span className="rounded-full bg-secondary px-2.5 py-0.5 font-semibold text-xs">
+                  {unavailable}
+                </span>
+              )}
+            </span>
+          </RadioCard>
+        ))}
+      </RadioGroup>
+    </FormFieldGroup>
+  );
+}
+
 type StepperFieldProps = GroupProps & {
   min: number;
   max: number;
@@ -214,7 +266,8 @@ type StepperFieldProps = GroupProps & {
 
 /** A small number, changed with two buttons. Holds a number, not text. */
 export function StepperField({ min, max, format = String, ...group }: StepperFieldProps) {
-  const { name, state, handleChange } = useFieldContext<number>();
+  const { state, handleChange } = useFieldContext<number>();
+  const id = useFieldId();
   const { value } = state;
   const step = (label: string, next: number, icon: React.ReactNode) => (
     <Button
@@ -233,8 +286,8 @@ export function StepperField({ min, max, format = String, ...group }: StepperFie
     <FormFieldGroup {...group}>
       <div
         role="group"
-        aria-labelledby={`${name}-label`}
-        aria-describedby={`${name}-note`}
+        aria-labelledby={`${id}-label`}
+        aria-describedby={`${id}-note`}
         className="flex items-center gap-3"
       >
         {step('Fewer', value - 1, <MinusIcon />)}
@@ -616,18 +669,21 @@ export function PhotoField({ label, description, upload }: PhotoFieldProps) {
 /** Goes inside `<form.AppForm>`. A save that fails its checks moves to the first problem. */
 export function Form(props: Omit<React.ComponentProps<'form'>, 'onSubmit' | 'noValidate'>) {
   const form = useFormContext();
+  const id = React.useId();
   return (
-    <form
-      {...props}
-      noValidate
-      onSubmit={async (event) => {
-        event.preventDefault();
-        const element = event.currentTarget;
-        await form.handleSubmit();
-        const wrong = element.querySelector<HTMLElement>('[aria-invalid="true"]');
-        (wrong?.querySelector<HTMLElement>('[role=radio]') ?? wrong)?.focus();
-      }}
-    />
+    <FormId.Provider value={`${id}-`}>
+      <form
+        {...props}
+        noValidate
+        onSubmit={async (event) => {
+          event.preventDefault();
+          const element = event.currentTarget;
+          await form.handleSubmit();
+          const wrong = element.querySelector<HTMLElement>('[aria-invalid="true"]');
+          (wrong?.querySelector<HTMLElement>('[role=radio]') ?? wrong)?.focus();
+        }}
+      />
+    </FormId.Provider>
   );
 }
 
