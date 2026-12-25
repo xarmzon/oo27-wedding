@@ -23,7 +23,7 @@ const features = tableFeatures({});
 const helper = createColumnHelper<typeof features, Expense>();
 
 const about = ({ side, category, vendor }: Expense) =>
-  [sideLabels[side], categoryLabels[category], vendor].filter(Boolean).join(' · ');
+  [sideLabels[side], category && categoryLabels[category], vendor].filter(Boolean).join(' · ');
 
 function Badges({ expense }: { expense: Expense }) {
   return (

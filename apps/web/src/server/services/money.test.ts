@@ -47,7 +47,7 @@ beforeEach(async () => {
 const form = (values: object = {}) =>
   expenseFormSchema.parse({
     name: 'Secret hall',
-    side: 'groom',
+    side: 'wedding',
     category: 'venue',
     qty: '2',
     unitPrice: '1,000.50',
@@ -95,6 +95,18 @@ it('saves an expense in kobo, and edits it', async () => {
     'create Secret hall',
     'update Secret hall',
     'update Secret hall',
+  ]);
+});
+
+it('keeps no category for the groom’s or the bride’s own expense', async () => {
+  const hall = await add();
+  expect(hall.category).toBe('venue');
+  await saveExpense(db, actor, hall.id, form({ side: 'groom' }));
+  expect(await only()).toMatchObject({ side: 'groom', category: null });
+  const { rows } = await listActivity(db, { page: 1 });
+  expect(rows.find(({ action }) => action === 'update')?.details).toEqual([
+    { label: 'Whose it is', before: 'Wedding', after: 'Groom' },
+    { label: 'Category', before: 'Venue', after: '' },
   ]);
 });
 

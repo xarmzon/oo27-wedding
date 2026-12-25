@@ -1,4 +1,5 @@
 import { toKobo } from '@oo27/core/aso-ebi';
+import type { ExpenseCategory } from '@oo27/core/enums';
 import {
   type BudgetScope,
   type Budgets,
@@ -38,6 +39,12 @@ const paymentColumns = {
   reference: expensePayments.reference,
 };
 
+const NO_CATEGORY = 'none';
+const known = <Row extends { category: ExpenseCategory | typeof NO_CATEGORY }>(row: Row) => ({
+  ...row,
+  category: row.category === NO_CATEGORY ? null : row.category,
+});
+
 /** The whole budget in one read. A wedding has a few hundred expenses at most, so the page sorts and adds up. */
 export async function getMoney(db: Db) {
   const [rows, payments, limits, [aso], [wedding]] = await db.batch([
@@ -63,7 +70,7 @@ export async function getMoney(db: Db) {
   return {
     expenses: rows.map((row) =>
       withTotals(
-        row,
+        known(row),
         payments.filter(({ expenseId }) => expenseId === row.id),
       ),
     ),
@@ -79,8 +86,10 @@ const activeExpense = (id: string) => and(eq(expenses.id, id), isNull(expenses.d
 const activePayment = (id: string) =>
   and(eq(expensePayments.id, id), isNull(expensePayments.deletedAt));
 
-const findExpense = async (db: Db, id: string) =>
-  (await db.select(expenseColumns).from(expenses).where(activeExpense(id)))[0];
+async function findExpense(db: Db, id: string) {
+  const [row] = await db.select(expenseColumns).from(expenses).where(activeExpense(id));
+  return row && known(row);
+}
 const findPayment = async (db: Db, id: string) =>
   (await db.select(paymentColumns).from(expensePayments).where(activePayment(id)))[0];
 
@@ -93,7 +102,7 @@ export async function saveExpense(
   const after = {
     name: form.name,
     side: form.side,
-    category: form.category,
+    category: (form.side === 'wedding' && form.category) || null,
     qty: form.qty,
     unitPriceKobo: toKobo(form.unitPrice),
     dueOn: form.dueOn || null,
@@ -102,18 +111,19 @@ export async function saveExpense(
     bought: form.bought,
     note: form.note || null,
   };
+  const row = { ...after, category: after.category ?? NO_CATEGORY } as const;
   if (id) {
     const before = await findExpense(db, id);
     if (!before) return false;
     await db.batch([
-      db.update(expenses).set(after).where(activeExpense(id)),
+      db.update(expenses).set(row).where(activeExpense(id)),
       audit(db, { actor, action: 'update', entity: 'expense', entityId: id, before, after }),
     ]);
     return true;
   }
   const created = ulid();
   await db.batch([
-    db.insert(expenses).values({ id: created, ...after }),
+    db.insert(expenses).values({ id: created, ...row }),
     audit(db, { actor, action: 'create', entity: 'expense', entityId: created, after }),
   ]);
   return true;

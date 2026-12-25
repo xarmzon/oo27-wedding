@@ -7,18 +7,18 @@ export const games = ['quiz', 'puzzle', 'memory'] as const;
 export const scoreDirections = ['high', 'low'] as const;
 export const travelTabKeys = ['road', 'air', 'stay', 'around'] as const;
 export const expenseSides = ['groom', 'bride', 'wedding'] as const;
+/** What a shared expense is for. The groom’s and the bride’s own expenses have none. */
 export const expenseCategories = [
   'venue',
   'food',
   'drinks',
   'decoration',
-  'clothes',
-  'beauty',
   'rings',
   'photos',
   'music',
   'traditional',
   'church',
+  'court',
   'invitations',
   'souvenirs',
   'transport',

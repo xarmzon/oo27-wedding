@@ -39,11 +39,11 @@ function moneyRows(now: number): Insert[] {
     ['Hall decoration', 'wedding', 'decoration', 1, 900_000, 100, 'Sample Decor', [300_000]],
     ['Photos and film', 'wedding', 'photos', 1, 700_000, 20, 'Sample Studio', [350_000]],
     ['Live band', 'wedding', 'music', 1, 600_000, -4, 'Sample Band', [200_000]],
-    ['Wedding gown', 'bride', 'clothes', 1, 850_000, 60, 'Sample Bridal', [850_000]],
-    ['Make-up and gele', 'bride', 'beauty', 2, 120_000, 130, 'Sample Beauty', []],
-    ['Agbada', 'groom', 'clothes', 1, 380_000, 75, 'Sample Tailor', [150_000]],
-    ['Shoes', 'groom', 'clothes', 2, 65_000, null, null, []],
-    ['Rings', 'groom', 'rings', 2, 275_000, 30, 'Sample Jeweller', [300_000]],
+    ['Wedding gown', 'bride', 'none', 1, 850_000, 60, 'Sample Bridal', [850_000]],
+    ['Make-up and gele', 'bride', 'none', 2, 120_000, 130, 'Sample Beauty', []],
+    ['Agbada', 'groom', 'none', 1, 380_000, 75, 'Sample Tailor', [150_000]],
+    ['Shoes', 'groom', 'none', 2, 65_000, null, null, []],
+    ['Rings', 'wedding', 'rings', 2, 275_000, 30, 'Sample Jeweller', [300_000]],
     ['Souvenirs', 'wedding', 'souvenirs', 200, 1_800, null, null, []],
   ] as const;
   const payer = ['groom', 'bride', 'both', 'groom_family', 'bride_family'] as const;
@@ -80,12 +80,12 @@ function moneyRows(now: number): Insert[] {
       rows: (
         [
           ['total', 9_000_000],
-          ['side_wedding', 6_800_000],
+          ['side_wedding', 7_500_000],
           ['side_bride', 1_500_000],
-          ['side_groom', 1_200_000],
+          ['side_groom', 550_000],
           ['category_venue', 1_600_000],
           ['category_food', 2_400_000],
-          ['category_clothes', 1_200_000],
+          ['category_decoration', 800_000],
         ] as const
       ).map(([scope, amount]) => ({ scope, amountKobo: naira(amount), ...made })),
     },

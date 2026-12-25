@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import {
   type Budgets,
-  budgetClashes,
   budgetFormSchema,
   budgetLabel,
   budgetLines,
+  budgetSums,
   budgetsAfter,
   byMonth,
   dueAround,
@@ -88,6 +88,10 @@ describe('forms', () => {
     expect(errorsIn(values)).toEqual([message]);
   });
 
+  it('needs a category only for what is shared', () => {
+    expect(errorsIn({ side: 'groom', category: '' })).toBeUndefined();
+  });
+
   it('refuses a payment that has not happened yet', () => {
     const payment = { amount: '10', paidOn: '2029-01-01', paidBy: 'groom', reference: '' };
     expect(expensePaymentFormSchema.safeParse(payment).success).toBe(false);
@@ -128,7 +132,7 @@ it.each([
 
 it('filters, counts and sorts', () => {
   const list = [
-    expense({ id: 'gown', name: 'Gown', side: 'bride', category: 'clothes', bought: true }),
+    expense({ id: 'gown', name: 'Gown', side: 'bride', category: null, bought: true }),
     expense({ id: 'band', name: 'Band', vendor: 'Ade & Sons', dueOn: '2027-01-02' }),
     expense({ id: 'hall', unitPriceKobo: 9000, dueOn: '2027-02-01', phoneE164: '+2348031234567' }),
     expense({ id: 'done', name: 'Cake', paid: [[1000]], dueOn: '2026-01-01' }),
@@ -139,7 +143,7 @@ it('filters, counts and sorts', () => {
   };
   expect(ids({})).toEqual(['gown', 'band', 'hall', 'done']);
   expect(ids({ side: 'bride' })).toEqual(['gown']);
-  expect(ids({ category: 'clothes' })).toEqual(['gown']);
+  expect(ids({ category: 'venue' })).toEqual(['band', 'hall', 'done']);
   expect(ids({ q: 'ADE' })).toEqual(['band']);
   expect(ids({ q: '0803 123' })).toEqual(['hall']);
   expect(ids({ show: 'overdue' })).toEqual(['band']);
@@ -158,7 +162,7 @@ it('filters, counts and sorts', () => {
 describe('budgets', () => {
   const list = [
     expense({ id: 'hall', unitPriceKobo: 900 }),
-    expense({ id: 'suit', side: 'groom', category: 'clothes', unitPriceKobo: 500, paid: [[200]] }),
+    expense({ id: 'suit', side: 'groom', category: null, unitPriceKobo: 500, paid: [[200]] }),
   ];
   const budgets: Budgets = { total: 2000, side_groom: 400, category_venue: 1000 };
   const line = (scope: string) => budgetLines(list, budgets).find((row) => row.scope === scope);
@@ -179,22 +183,29 @@ describe('budgets', () => {
   });
 
   it('says what an expense leaves, without counting it twice when it is edited', () => {
-    const plan = { side: 'groom', category: 'venue', totalKobo: 300 } as const;
+    const plan = { side: 'wedding', category: 'venue', totalKobo: 300 } as const;
     expect(budgetsAfter(list, budgets, plan)).toEqual([
       { scope: 'total', label: 'The whole wedding', leftKobo: 300 },
-      { scope: 'side_groom', label: 'Groom', leftKobo: -400 },
       { scope: 'category_venue', label: 'Venue', leftKobo: -200 },
     ]);
-    const edited = budgetsAfter(list, budgets, { ...plan, id: 'hall', side: 'wedding' });
+    const own = budgetsAfter(list, budgets, { ...plan, side: 'groom', category: null });
+    expect(own.map(({ scope, leftKobo }) => [scope, leftKobo])).toEqual([
+      ['total', 300],
+      ['side_groom', -400],
+    ]);
+    const edited = budgetsAfter(list, budgets, { ...plan, id: 'hall' });
     expect(edited.map(({ leftKobo }) => leftKobo)).toEqual([1200, 700]);
   });
 
-  it('notices parts that add up to more than the whole', () => {
-    expect(budgetClashes(budgets)).toEqual([]);
-    expect(budgetClashes({ total: 1000, side_groom: 600, side_bride: 700 })).toEqual([
-      { kind: 'side', partsKobo: 1300, overKobo: 300 },
+  it('adds up the parts of the whole, and of the wedding', () => {
+    expect(budgetSums({ total: 1000, side_groom: 600, side_bride: 700 })).toEqual([
+      { kind: 'side', partsKobo: 1300, leftKobo: -300 },
+      { kind: 'category', partsKobo: 0, leftKobo: null },
     ]);
-    expect(budgetClashes({ side_groom: 600 })).toEqual([]);
+    expect(budgetSums({ side_wedding: 100, category_food: 60, category_venue: 30 })).toEqual([
+      { kind: 'side', partsKobo: 100, leftKobo: null },
+      { kind: 'category', partsKobo: 90, leftKobo: 10 },
+    ]);
   });
 
   it('has a name for each one', () => {

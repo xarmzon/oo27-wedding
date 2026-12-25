@@ -5,7 +5,7 @@ import { Skeleton } from '@oo27/ui/components/skeleton';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@oo27/ui/components/tabs';
 import { useQuery } from '@tanstack/react-query';
 import { useNavigate, useSearch } from '@tanstack/react-router';
-import { PlusIcon } from 'lucide-react';
+import { PencilIcon, PlusIcon } from 'lucide-react';
 import { useState } from 'react';
 import { BudgetsTab } from './budgets-tab.tsx';
 import { ExpensesTab } from './expenses-tab.tsx';
@@ -24,6 +24,8 @@ export function MoneyPage() {
   const go = (values: Partial<MoneySearch>) =>
     navigate({ search: { tab, ...search, page: undefined, ...values }, replace: true });
 
+  const action = { className: 'w-full md:w-auto', disabled: !money };
+
   return (
     <Tabs value={tab} onValueChange={(chosen) => go({ tab: chosen })} className="gap-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -34,14 +36,17 @@ export function MoneyPage() {
             </TabsTrigger>
           ))}
         </TabsList>
-        <Button
-          className="w-full md:w-auto"
-          disabled={!money}
-          onClick={() => setDialog({ type: 'expense' })}
-        >
-          <PlusIcon />
-          Add expense
-        </Button>
+        {tab === 'budgets' ? (
+          <Button {...action} onClick={() => setDialog({ type: 'budgets' })}>
+            <PencilIcon />
+            {money && Object.keys(money.budgets).length === 0 ? 'Set budgets' : 'Edit budgets'}
+          </Button>
+        ) : (
+          <Button {...action} onClick={() => setDialog({ type: 'expense' })}>
+            <PlusIcon />
+            Add expense
+          </Button>
+        )}
       </div>
       {money ? (
         <>
@@ -58,7 +63,7 @@ export function MoneyPage() {
             />
           </TabsContent>
           <TabsContent value="budgets" className="text-base">
-            <BudgetsTab money={money} open={setDialog} />
+            <BudgetsTab money={money} />
           </TabsContent>
           <MoneyDialogs
             dialog={dialog}

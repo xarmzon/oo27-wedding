@@ -174,6 +174,7 @@ targets stay the same.
 | Everyone who can open the admin sees all the money | There is one kind of admin. Ask before adding a planner to it. |
 | The Money page loads everything at once, and filters and adds up in the browser | A wedding has a few hundred expenses at most. The form can then say what an expense leaves in its budgets as you type. |
 | Categories and who paid are fixed lists | Free text would split “Food” and “food” into two totals. The reference can say more, such as which aunt. |
+| Only wedding expenses have a category | The couple asked for it: a gown is already under Bride. The categories are the parts of the Wedding budget, so nothing is counted in two places. |
 | When more was paid than the price, the budget counts what was paid | The money is gone either way, and a budget must not look better than it is. |
 | Money from aso-ebi shows beside the spending and never lowers it | It mostly pays for the fabric, so taking it off would hide what the wedding costs. |
 | All budgets are in one form, and an empty box means no budget | Setting twenty one by one would be slow. ₦0 is a budget too: spend nothing here. |

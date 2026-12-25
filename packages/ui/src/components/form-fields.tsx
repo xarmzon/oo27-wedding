@@ -26,6 +26,8 @@ type GroupProps = {
   required?: boolean;
   /** Help text, replaced by the error when there is one. */
   description?: string;
+  /** Beside the label, such as an `InfoTip`. */
+  aside?: React.ReactNode;
 };
 
 type Control<Props> = GroupProps &
@@ -54,20 +56,24 @@ function FormFieldGroup({
   label,
   required,
   description,
+  aside,
   children,
 }: GroupProps & { children: React.ReactNode }) {
   const id = useFieldId();
   const errors = useFieldError();
   return (
     <Field data-invalid={errors !== null}>
-      <FieldLabel id={`${id}-label`} htmlFor={id}>
-        {label}
-        {required && (
-          <span aria-hidden className="-ml-1 text-destructive">
-            *
-          </span>
-        )}
-      </FieldLabel>
+      <div className="flex items-center">
+        <FieldLabel id={`${id}-label`} htmlFor={id}>
+          {label}
+          {required && (
+            <span aria-hidden className="-ml-1 text-destructive">
+              *
+            </span>
+          )}
+        </FieldLabel>
+        {aside}
+      </div>
       {children}
       {errors ? (
         <FieldError id={`${id}-note`} errors={errors} />
@@ -140,10 +146,11 @@ export function MoneyField({
   label,
   required,
   description,
+  aside,
   className,
   ...props
 }: Control<React.ComponentProps<typeof NumberInput>>) {
-  const group = { label, required, description };
+  const group = { label, required, description, aside };
   const { handleChange } = useFieldContext<string>();
   return (
     <FormFieldGroup {...group}>

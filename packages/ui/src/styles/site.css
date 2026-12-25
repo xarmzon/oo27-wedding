@@ -23,6 +23,7 @@
 @source not "../components/chart.tsx";
 @source not "../components/drawer.tsx";
 @source not "../components/dropdown-menu.tsx";
+@source not "../components/info-tip.tsx";
 @source not "../components/meter.tsx";
 @source not "../components/sheet.tsx";
 @source not "../components/sidebar.tsx";

@@ -74,9 +74,9 @@ Everything in 5.3 to 5.6 is only in the admin. It never enters the published con
 
 ### 5.3 Money `/admin/money`
 
-- **Expenses:** what we buy or pay for. Name, whose it is (**groom**, **bride** or **wedding**), category, vendor and phone, quantity × price each, due date, bought or not, and a note.
+- **Expenses:** what we buy or pay for. Name, whose it is (**groom**, **bride** or **wedding**), a category for wedding expenses, vendor and phone, quantity × price each, due date, bought or not, and a note.
 - **Payments:** an expense can be paid in parts. Each payment has an amount, a date, who paid, and a reference. Paid, balance and “part paid” are worked out from them and never typed.
-- **Budget tracking:** a budget for the whole wedding, for groom, bride and wedding, and for each category (food, venue, clothes and so on).
+- **Budget tracking:** a budget for the whole wedding, for groom, bride and wedding, and for each wedding category (food, venue, music and so on).
   - Each shows its budget, planned, paid and what is left, with a bar. The bar turns amber from 90% planned, and red with the amount when it is over. Words say it too, not only the colour.
   - While adding an expense, the form says what it leaves in its budget, before saving.
   - Spending by month, against what is still due before the wedding.

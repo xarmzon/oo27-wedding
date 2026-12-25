@@ -9,7 +9,8 @@ export const expenses = sqliteTable('expenses', {
   ...base,
   name: text().notNull(),
   side: text({ enum: expenseSides }).notNull(),
-  category: text({ enum: expenseCategories }).notNull(),
+  /** `none` for the groom’s and the bride’s own expenses. */
+  category: text({ enum: [...expenseCategories, 'none'] }).notNull(),
   vendor: text(),
   phoneE164: text('phone_e164'),
   qty: integer().notNull(),

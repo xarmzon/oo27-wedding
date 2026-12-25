@@ -21,7 +21,6 @@ const categories = [{ value: '', label: 'Choose a category' }, ...optionsOf(cate
 const empty = {
   name: '',
   side: 'wedding' as Values['side'],
-  // Nothing is chosen yet, and the schema refuses that.
   category: '' as Values['category'],
   qty: '1',
   unitPrice: '',
@@ -35,7 +34,7 @@ const empty = {
 const toForm = (expense: Expense): Values => ({
   name: expense.name,
   side: expense.side,
-  category: expense.category,
+  category: expense.category ?? '',
   qty: formatNumberInput(String(expense.qty)),
   unitPrice: formatNumberInput(String(expense.unitPriceKobo / 100), 2),
   dueOn: expense.dueOn ?? '',
@@ -70,9 +69,15 @@ export function ExpenseForm({ expense, money, close }: Props) {
         <form.AppField name="side">
           {(field) => <field.ChipsField label="Whose is it?" required options={sides} />}
         </form.AppField>
-        <form.AppField name="category">
-          {(field) => <field.SelectField label="Category" required options={categories} />}
-        </form.AppField>
+        <form.Subscribe selector={({ values }) => values.side === 'wedding'}>
+          {(isShared) =>
+            isShared && (
+              <form.AppField name="category">
+                {(field) => <field.SelectField label="Category" required options={categories} />}
+              </form.AppField>
+            )
+          }
+        </form.Subscribe>
         <div className="grid grid-cols-[2fr_3fr] items-start gap-3">
           <form.AppField name="qty">
             {(field) => <field.NumberField label="Quantity" required />}
@@ -104,7 +109,7 @@ function Outcome({ values, expense, money }: Omit<Props, 'close'> & { values: Va
   const left = budgetsAfter(money.expenses, money.budgets, {
     id: expense?.id,
     side: values.side,
-    category: values.category,
+    category: (values.side === 'wedding' && values.category) || null,
     totalKobo,
   });
   return (

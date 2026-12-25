@@ -1,20 +1,22 @@
 import {
   type BudgetScope,
   type Budgets,
-  budgetClashes,
   budgetFormSchema,
   budgetLines,
+  budgetSums,
   type BudgetForm as Values,
 } from '@oo27/core/expenses';
 import { formatNaira } from '@oo27/core/money';
 import { formatNumberInput, parseNumber } from '@oo27/core/numbers';
+import { InfoTip } from '@oo27/ui/components/info-tip';
 import { useAppForm } from '@oo27/ui/hooks/use-app-form';
 import { DrawerForm } from '../admin/drawer-form.tsx';
+import { budgetHints } from './budget-hints.ts';
 import { type Money, useMoneyMutations } from './queries.ts';
 
 const groups = [
-  { kind: 'side', title: 'Groom, bride and wedding' },
-  { kind: 'category', title: 'Categories' },
+  { kind: 'side', title: 'Groom, bride and wedding', whole: 'the whole wedding' },
+  { kind: 'category', title: 'Wedding, by category', whole: 'the Wedding budget' },
 ] as const;
 
 const typed = (values: Values) =>
@@ -46,6 +48,7 @@ export function BudgetForm({ money, close }: { money: Money; close: () => void }
       {(box) => (
         <box.MoneyField
           label={label}
+          aside={<InfoTip label={`What counts as “${label}”`}>{budgetHints[scope]}</InfoTip>}
           description={plannedKobo > 0 ? `${formatNaira(plannedKobo)} planned` : undefined}
         />
       )}
@@ -63,24 +66,11 @@ export function BudgetForm({ money, close }: { money: Money; close: () => void }
         {lines
           .filter(({ kind }) => kind === 'total')
           .map(({ scope, label, plannedKobo }) => field(scope, label, plannedKobo))}
-        {groups.map(({ kind, title }) => (
-          <fieldset key={kind} className="grid gap-5 border-t pt-5">
+        {groups.map(({ kind, title, whole }) => (
+          <fieldset key={kind} className="grid gap-5 border-t">
             <legend className="sr-only">{title}</legend>
-            <p aria-hidden className="font-semibold">
-              {title}
-            </p>
-            <form.Subscribe
-              selector={({ values }) =>
-                budgetClashes(typed(values)).find((clash) => clash.kind === kind)?.overKobo
-              }
-            >
-              {(overKobo) =>
-                overKobo !== undefined && (
-                  <p role="status" className="rounded-xl bg-secondary px-3.5 py-3 text-sm">
-                    These add up to {formatNaira(overKobo)} more than the whole wedding.
-                  </p>
-                )
-              }
+            <form.Subscribe selector={({ values }) => values}>
+              {(values) => <Sum title={title} whole={whole} kind={kind} budgets={typed(values)} />}
             </form.Subscribe>
             {lines
               .filter((line) => line.kind === kind)
@@ -89,5 +79,40 @@ export function BudgetForm({ money, close }: { money: Money; close: () => void }
         ))}
       </DrawerForm>
     </form.AppForm>
+  );
+}
+
+type SumProps = {
+  title: string;
+  whole: string;
+  kind: (typeof groups)[number]['kind'];
+  budgets: Budgets;
+};
+
+/** Stays in view while its boxes scroll by. */
+function Sum({ title, whole, kind, budgets }: SumProps) {
+  const { partsKobo = 0, leftKobo = null } =
+    budgetSums(budgets).find((sum) => sum.kind === kind) ?? {};
+  // A number that is too long to be right is refused when it is saved.
+  if (!Number.isSafeInteger(partsKobo)) return null;
+  return (
+    <div
+      role="status"
+      className="sticky -top-4 z-10 -mx-4 grid gap-0.5 border-b bg-popover px-4 py-3 text-sm"
+    >
+      <p className="flex justify-between gap-4 font-semibold text-base">
+        {title}
+        <span className="tabular-nums">{formatNaira(partsKobo)}</span>
+      </p>
+      {leftKobo !== null && (
+        <p className={leftKobo < 0 ? 'font-semibold text-destructive' : 'text-muted-foreground'}>
+          {leftKobo < 0
+            ? `${formatNaira(-leftKobo)} more than ${whole}`
+            : leftKobo === 0
+              ? `Exactly ${whole}`
+              : `${formatNaira(leftKobo)} of ${whole} still to share out`}
+        </p>
+      )}
+    </div>
   );
 }

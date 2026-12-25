@@ -1,44 +1,34 @@
-import { type BudgetLine, budgetClashes, budgetLines } from '@oo27/core/expenses';
+import { type BudgetLine, budgetLines, budgetSums } from '@oo27/core/expenses';
 import { formatNaira } from '@oo27/core/money';
-import { Button } from '@oo27/ui/components/button';
-import { PencilIcon } from 'lucide-react';
 import { BudgetMeter } from './budget-meter.tsx';
-import type { OpenDialog } from './money-dialogs.tsx';
 import { Panel } from './panel.tsx';
 import type { Money } from './queries.ts';
 
-const parts = { side: 'Groom, bride and wedding', category: 'The categories' };
+const parts = {
+  side: { name: 'Groom, bride and wedding', whole: 'the budget for the whole wedding' },
+  category: { name: 'The categories', whole: 'the budget for Wedding' },
+};
 
-export function BudgetsTab({ money, open }: { money: Money; open: OpenDialog }) {
+export function BudgetsTab({ money }: { money: Money }) {
   const lines = budgetLines(money.expenses, money.budgets);
   const of = (kind: BudgetLine['kind']) => lines.filter((line) => line.kind === kind);
   const categories = of('category').filter(
     ({ budgetKobo, plannedKobo }) => budgetKobo !== null || plannedKobo > 0,
   );
-  const hasBudget = lines.some(({ budgetKobo }) => budgetKobo !== null);
-  const clashes = budgetClashes(money.budgets);
+  const hasBudget = Object.keys(money.budgets).length > 0;
+  const clashes = budgetSums(money.budgets).filter(({ leftKobo }) => (leftKobo ?? 0) < 0);
 
   return (
     <div className="grid gap-4">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="max-w-xl text-muted-foreground">
-          {hasBudget
-            ? 'Planned is everything on your list, paid or not.'
-            : 'Say how much you want to spend, and see what is left as you plan. Set only the budgets you need.'}
-        </p>
-        <Button
-          variant="outline"
-          className="w-full md:w-auto"
-          onClick={() => open({ type: 'budgets' })}
-        >
-          <PencilIcon />
-          {hasBudget ? 'Edit budgets' : 'Set budgets'}
-        </Button>
-      </div>
-      {clashes.map(({ kind, partsKobo, overKobo }) => (
+      <p className="max-w-xl text-muted-foreground">
+        {hasBudget
+          ? 'Planned is everything on your list, paid or not.'
+          : 'Say how much you want to spend, and see what is left as you plan. Set only the budgets you need.'}
+      </p>
+      {clashes.map(({ kind, partsKobo, leftKobo }) => (
         <p key={kind} className="rounded-2xl border bg-secondary px-4 py-3">
-          {parts[kind]} add up to <strong>{formatNaira(partsKobo)}</strong>. That is{' '}
-          {formatNaira(overKobo)} more than the budget for the whole wedding.
+          {parts[kind].name} add up to <strong>{formatNaira(partsKobo)}</strong>. That is{' '}
+          {formatNaira(-(leftKobo ?? 0))} more than {parts[kind].whole}.
         </p>
       ))}
       <Panel title="All together">
@@ -48,7 +38,7 @@ export function BudgetsTab({ money, open }: { money: Money; open: OpenDialog }) 
         <Panel title="By groom, bride and wedding">
           <Lines lines={of('side')} />
         </Panel>
-        <Panel title="By category" note="The ones with a budget or an expense">
+        <Panel title="Wedding, by category" note="The ones with a budget or an expense">
           {categories.length > 0 ? (
             <Lines lines={categories} />
           ) : (

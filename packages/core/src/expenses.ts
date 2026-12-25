@@ -27,13 +27,12 @@ export const categoryLabels: Record<ExpenseCategory, string> = {
   food: 'Food',
   drinks: 'Drinks',
   decoration: 'Decoration',
-  clothes: 'Clothes',
-  beauty: 'Hair and make-up',
   rings: 'Rings',
   photos: 'Photos and video',
   music: 'Music and MC',
   traditional: 'Traditional rites',
-  church: 'Church and legal',
+  church: 'Church',
+  court: 'Court and legal',
   invitations: 'Invitations and printing',
   souvenirs: 'Souvenirs',
   transport: 'Transport',
@@ -82,7 +81,8 @@ export const expenseFormSchema = z
   .object({
     name: shortText(80).min(1, 'Enter a name'),
     side: z.enum(expenseSides, 'Choose one'),
-    category: z.enum(expenseCategories, 'Choose a category'),
+    /** Only for the wedding’s own expenses. */
+    category: z.literal('').or(z.enum(expenseCategories)),
     qty: numberText(
       z
         .number('Enter a number')
@@ -99,6 +99,10 @@ export const expenseFormSchema = z
       .refine((value) => value === '' || normalisePhone(value) !== null, 'Enter a full number'),
     bought: z.boolean(),
     note: shortText(500),
+  })
+  .refine(({ side, category }) => side !== 'wedding' || category !== '', {
+    path: ['category'],
+    error: 'Choose a category',
   })
   .refine(({ qty, unitPrice }) => qty * unitPrice <= MOST_NAIRA, {
     path: ['unitPrice'],
@@ -169,7 +173,7 @@ type SavedExpense = {
   id: string;
   name: string;
   side: ExpenseSide;
-  category: ExpenseCategory;
+  category: ExpenseCategory | null;
   vendor: string | null;
   phoneE164: string | null;
   qty: number;
@@ -295,16 +299,16 @@ export function budgetLines(expenses: Expense[], budgets: Budgets) {
 }
 export type BudgetLine = ReturnType<typeof budgetLines>[number];
 
-/** How far the parts go over the budget for the whole wedding. */
-export function budgetClashes(budgets: Budgets) {
-  const { total } = budgets;
-  if (total === undefined) return [];
-  return (['side', 'category'] as const).flatMap((kind) => {
+/** What the parts add up to, against the budget they are parts of. The categories are parts of “Wedding”. */
+export function budgetSums(budgets: Budgets) {
+  const wholes = { side: 'total', category: 'side_wedding' } as const;
+  return (['side', 'category'] as const).map((kind) => {
     const partsKobo = sum(
       budgetScopes.filter((scope) => scope.startsWith(kind)),
       (scope) => budgets[scope] ?? 0,
     );
-    return partsKobo > total ? [{ kind, partsKobo, overKobo: partsKobo - total }] : [];
+    const wholeKobo = budgets[wholes[kind]];
+    return { kind, partsKobo, leftKobo: wholeKobo === undefined ? null : wholeKobo - partsKobo };
   });
 }
 
@@ -405,7 +409,7 @@ export const expensesCsv = (expenses: Expense[]) =>
     expenses.map((expense) => [
       expense.name,
       sideLabels[expense.side],
-      categoryLabels[expense.category],
+      expense.category && categoryLabels[expense.category],
       expense.vendor,
       expense.phoneE164 && phoneCell(expense.phoneE164),
       expense.qty,

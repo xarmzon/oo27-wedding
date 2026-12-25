@@ -130,7 +130,7 @@ export function OverviewTab({ money, open }: { money: Money; open: OpenDialog })
         )}
         {expenses.length > 0 && (
           <>
-            <Panel title="Categories" className="lg:col-span-2">
+            <Panel title="Wedding, by category" className="lg:col-span-2">
               <Spending lines={spending('category')} isWide />
             </Panel>
             <Panel title="Who paid" className="lg:col-span-2">
