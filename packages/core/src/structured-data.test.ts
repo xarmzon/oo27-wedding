@@ -11,6 +11,7 @@ const wedding = {
   description: 'Save the date!',
   pictureUrl: 'https://example.com/share.jpg',
   url: 'https://example.com/',
+  faq: [] as { question: string; answer: string }[],
 };
 const place = (changes: Partial<Parameters<typeof weddingStructuredData>[0]> = {}) =>
   weddingStructuredData({ ...wedding, ...changes })['@graph'].find(
@@ -35,5 +36,15 @@ describe('weddingStructuredData', () => {
     const { name, address } = place({ venue: 'The Hall', city: 'Akure' }) ?? {};
     expect(name).toBe('The Hall');
     expect(address).not.toHaveProperty('addressRegion');
+  });
+
+  it('gives search engines only the answers that are final', () => {
+    const questions = (faq: (typeof wedding)['faq']) =>
+      JSON.stringify(weddingStructuredData({ ...wedding, faq })['@graph']);
+    const ready = { question: 'What should I wear?', answer: 'Plum.' };
+    const open = { question: 'What time?', answer: 'At [10:00 AM].' };
+    expect(questions([ready, open])).toContain('"name":"What should I wear?"');
+    expect(questions([ready, open])).not.toContain('What time?');
+    expect(questions([open])).not.toContain('FAQPage');
   });
 });

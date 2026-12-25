@@ -141,7 +141,14 @@ export function FaqForm({ row, close }: Props<'faq'>) {
           {(field) => <field.TextField label="Question" required />}
         </form.AppField>
         <form.AppField name="answer">
-          {(field) => <field.TextareaField label="Answer" required rows={6} />}
+          {(field) => (
+            <field.TextareaField
+              label="Answer"
+              description="Guests can tap phone numbers, and links that start with https://."
+              required
+              rows={6}
+            />
+          )}
         </form.AppField>
         <form.AppField name="visible">
           {(field) => <field.SwitchField label="Show on the site" />}
