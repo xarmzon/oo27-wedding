@@ -57,7 +57,8 @@ jobs:
       - run: pnpm db:migrate:local
       - run: pnpm lhci
       - uses: actions/upload-artifact@v7
-        if: failure()
+        # A pass by a hair and a comfortable pass look the same without it.
+        if: ${{ !cancelled() }}
         with:
           name: lighthouse-reports
           path: apps/web/.lighthouseci

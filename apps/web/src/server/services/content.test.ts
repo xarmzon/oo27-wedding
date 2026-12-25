@@ -15,6 +15,7 @@ import {
   saveQuote,
   saveTab,
   setVisible,
+  showSquad,
 } from './content.ts';
 import { createTestDb } from './test-db.ts';
 
@@ -148,6 +149,15 @@ it('saves a travel tab and the quote', async () => {
   expect(content.travelTabs[0]).toMatchObject({ label: 'Driving', tip: 'Go on Friday' });
   expect(content.quote).toBe('Two names. One Oluwa.');
   expect(await db.select().from(settings).where(eq(settings.key, 'storyQuote'))).toHaveLength(1);
+});
+
+it('shows the squad until it is turned off', async () => {
+  const isShown = async () => (await listContent(db)).squadVisible;
+  expect(await isShown()).toBe(true);
+  await showSquad(db, actor, false);
+  expect(await isShown()).toBe(false);
+  await showSquad(db, actor, true);
+  expect(await isShown()).toBe(true);
 });
 
 it('sets a photo on an item, a puzzle slot and the hero', async () => {

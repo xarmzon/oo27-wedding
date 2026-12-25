@@ -92,6 +92,13 @@ it('holds the bank account and venue only while they are shown', async () => {
     expect(everything).not.toContain(secret);
 });
 
+it('holds the squad only while the section is on', async () => {
+  await saveValues(db, actor, { squadVisible: false });
+  expect((await buildSnapshot(db)).squad).toEqual([]);
+  await saveValues(db, actor, { squadVisible: true });
+  expect((await buildSnapshot(db)).squad).toHaveLength(8);
+});
+
 it('is given only to the build', async () => {
   const ask = (token?: string) =>
     snapshotResponse(

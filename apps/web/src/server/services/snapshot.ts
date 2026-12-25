@@ -1,3 +1,4 @@
+import { isSquadShown } from '@oo27/core/content';
 import { perGameSchema } from '@oo27/core/games';
 import { photoSchema } from '@oo27/core/photos';
 import { toForms } from '@oo27/core/settings';
@@ -132,13 +133,14 @@ export async function buildSnapshot(db: Db) {
         .orderBy(asc(asoPackages.sort), asc(asoPackages.id)),
     ]);
   const [quiz, likely, predicted, puzzle, packages] = games;
+  const known = Object.fromEntries(values.map(({ key, value }) => [key, value]));
   return {
     takenAt: takenAt as string | null,
-    settings: publicSettings(Object.fromEntries(values.map(({ key, value }) => [key, value]))),
+    settings: publicSettings(known),
     story,
     memories: vault,
     moments: moment,
-    squad,
+    squad: isSquadShown(known.squadVisible) ? squad : [],
     faq,
     travelTabs: tabs,
     travel,

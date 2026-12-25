@@ -33,6 +33,39 @@ test('nothing moves for guests who ask for less motion', async ({ page }) => {
   ).toBe(0);
 });
 
+test('phones download the photo once, at the size they show it', async ({ browser }) => {
+  for (const [width, height, scale, size] of [
+    [320, 568, 2, 680],
+    [360, 740, 2, 680],
+    [412, 823, 1.75, 680],
+    [390, 844, 3, 1170],
+  ] as const) {
+    const context = await browser.newContext({
+      viewport: { width, height },
+      screen: { width, height },
+      deviceScaleFactor: scale,
+    });
+    const page = await context.newPage();
+    const files = new Set<string>();
+    page.on('request', (request) => {
+      if (request.url().includes('/couple-green-')) files.add(new URL(request.url()).pathname);
+    });
+    await page.goto('http://localhost:4173/');
+    const photo = page.locator('#top picture', { has: page.getByAltText(/matching green/) });
+    const chosen = await photo.locator('img').evaluate(async (img: HTMLImageElement) => {
+      await img.decode();
+      const file = new URL(img.currentSrc).pathname;
+      return [...(img.parentElement?.querySelectorAll('source') ?? [])]
+        .flatMap(({ srcset }) => srcset.split(', '))
+        .find((entry) => entry.startsWith(file));
+    });
+    const name = `${width}px at ${scale}x`;
+    expect(chosen, name).toContain(` ${size}w`);
+    expect([...files], name).toHaveLength(1);
+    await context.close();
+  }
+});
+
 test('the photo is the picture the browser times the page by', async ({ page, isMobile }) => {
   test.skip(!isMobile, 'On wide screens the photo starts below the first screen');
   await page.addInitScript(() => {

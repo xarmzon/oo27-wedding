@@ -148,7 +148,10 @@ targets stay the same.
 | Guests can change an order until we record a payment or move it on. After that they message us | A change would no longer match the money or the fabric. |
 | One phone can hold several orders | A family often needs the ladies’ and the men’s package. |
 | Once the venue is shown, the travel guide names it and the Maps link opens it | One switch in Settings changes every place. |
+| The squad is a row to swipe on phones, and shows everyone at once from tablets up | A short last row sits in the middle, so any number of people looks right. |
 | Guests and the admin have their own stylesheets: `site.css` and `admin.css` | Guests downloaded the admin’s styles too, a third of the file. A test fails when a public page uses a file that `site.css` leaves out. |
+| “₦” has a font file of its own, `packages/ui/src/fonts/inter-naira.woff2` | Showing prices loaded 85 KB of letters nobody saw. It is cut from Inter’s `latin-ext` file with `pyftsubset --unicodes=U+20A6 --flavor=woff2 --layout-features='*'`. |
+| Phones get the hero photo at the width they show it, and at quality 34 | Ordinary phones now load 23 KB instead of 33 KB. A lighter photo shows about 0.3 s sooner in Lighthouse, which leaves room for GitHub’s slower machines. |
 
 ## Open questions for the couple
 

@@ -14,6 +14,7 @@ import { SaveTheDate } from '@/features/save-the-date/save-the-date.tsx';
 import { AdminLink } from '@/features/site/admin-link.tsx';
 import { pageHead } from '@/features/site/page-head.ts';
 import { Splash } from '@/features/splash/splash.tsx';
+import { Squad } from '@/features/squad/squad.tsx';
 import { Story } from '@/features/story/story.tsx';
 import { Travel } from '@/features/travel/travel.tsx';
 import { Vault } from '@/features/vault/vault.tsx';
@@ -64,6 +65,7 @@ function Home() {
           deadline={home.asoDeadline}
           turnstileKey={home.turnstileKey}
         />
+        <Squad members={home.squad} />
       </main>
       <Footer
         bride={home.bride.short}

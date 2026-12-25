@@ -91,6 +91,10 @@ export const tabFormSchema = z.object({
 });
 
 export const quoteFormSchema = z.object({ quote: text('the quote', 160) });
+export const showSquadSchema = z.object({ visible: z.boolean() });
+
+/** The squad shows until someone turns it off. */
+export const isSquadShown = (setting: unknown) => setting !== false;
 
 export type StoryForm = z.output<typeof storyFormSchema>;
 export type MomentForm = z.output<typeof momentFormSchema>;

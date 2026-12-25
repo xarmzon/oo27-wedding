@@ -58,7 +58,7 @@ One sub-page per block. Each is a list with reorder and an edit Drawer or Dialog
 - **Story**: 6 milestones (eyebrow, title, text, photo) plus the quote line.
 - **Memory vault**: 6 fixed slots (title, text, photo, unlock date and time). Includes a "Preview as of [date]" toggle showing what guests see on that date.
 - **Moments**: photos and captions.
-- **Squad**: role, name, one-liner, photo, visible.
+- **Squad**: role, name, one-liner, photo, visible. A switch above the list turns the whole section off.
 - **FAQ**: question, answer, visible.
 - **Travel**: 4 tabs (label, tip), items (icon, title, meta, text, linked "coming from" city).
 - **Colours of the day**: role, colour name, 1–2 hex swatches.

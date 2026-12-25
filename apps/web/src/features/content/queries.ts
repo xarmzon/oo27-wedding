@@ -13,6 +13,7 @@ import {
   saveQuote,
   saveTab,
   setVisible,
+  showSquad,
 } from '@/server/admin/content.ts';
 
 export type Content = Awaited<ReturnType<typeof listContent>>;
@@ -51,6 +52,22 @@ export const useSaveTab = () =>
   useSave((data: Parameters<typeof saveTab>[0]['data']) => saveTab({ data }), 'Tab saved');
 export const useSaveQuote = () =>
   useSave((quote: string) => saveQuote({ data: { quote } }), 'Quote saved');
+
+export function useShowSquad() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (visible: boolean) => showSquad({ data: { visible } }),
+    onMutate: async (visible) => {
+      await queryClient.cancelQueries({ queryKey: contentKey });
+      queryClient.setQueryData<Content>(
+        contentKey,
+        (content) => content && { ...content, squadVisible: visible },
+      );
+    },
+    onError: failed,
+    onSettled: () => queryClient.invalidateQueries({ queryKey: contentKey }),
+  });
+}
 
 export function useItemMutations(kind: ListKind) {
   const queryClient = useQueryClient();

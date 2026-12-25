@@ -1,5 +1,5 @@
 import { Swatches } from '../site/swatches.tsx';
-import { ColourForm, FaqForm, MomentForm, NoteForm, SquadForm } from './forms.tsx';
+import { ColourForm, FaqForm, MomentForm, NoteForm } from './forms.tsx';
 import { ItemList } from './item-list.tsx';
 import type { Item } from './queries.ts';
 
@@ -13,24 +13,6 @@ export const MomentsBlock = ({ rows }: { rows: Item<'moments'>[] }) => (
     form={(row, close) => <MomentForm row={row} close={close} />}
   >
     {({ caption }) => <p className="font-medium">{caption}</p>}
-  </ItemList>
-);
-
-export const SquadBlock = ({ rows }: { rows: Item<'squad'>[] }) => (
-  <ItemList
-    kind="squad"
-    rows={rows}
-    noun="person"
-    nameOf={({ name, role }) => `${name}, ${role}`}
-    form={(row, close) => <SquadForm row={row} close={close} />}
-  >
-    {({ role, name, line }) => (
-      <>
-        <p className="text-muted-foreground text-sm">{role}</p>
-        <h3 className="font-semibold">{name}</h3>
-        <p className="text-sm">{line}</p>
-      </>
-    )}
   </ItemList>
 );
 
