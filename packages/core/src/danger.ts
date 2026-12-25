@@ -32,6 +32,8 @@ export const sampleData = {
   expenses: ['expense', 'expenses'],
   budgets: ['budget', 'budgets'],
   calculations: ['calculation', 'calculations'],
+  tasks: ['card', 'cards'],
+  notes: ['note', 'notes'],
 } as const;
 export type SampleCounts = Record<keyof typeof sampleData, number>;
 

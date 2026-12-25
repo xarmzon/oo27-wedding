@@ -6,7 +6,7 @@ import type { SQLiteColumn } from 'drizzle-orm/sqlite-core';
 const { asoOrders, bannedTerms, scores, signups, songs, wishes } = schema;
 const { asoPackages, colours, faqs, likelyQuestions, loveNotes, memories, moments } = schema;
 const { predictions, puzzleImages, quizQuestions, squadMembers, storyMilestones } = schema;
-const { calculations, expenses, travelItems, travelTabs } = schema;
+const { calculations, expenses, notes, tasks, travelItems, travelTabs } = schema;
 
 /** Where each kind of item lives, and the column people know it by. */
 const lists = {
@@ -14,6 +14,8 @@ const lists = {
   aso_order: [asoOrders, asoOrders.name],
   expense: [expenses, expenses.name],
   calculation: [calculations, calculations.name],
+  task: [tasks, tasks.title],
+  note: [notes, notes.text],
   wish: [wishes, wishes.name],
   song: [songs, songs.title],
   score: [scores, scores.nickname],
@@ -37,6 +39,9 @@ const lists = {
   readonly [{ id: SQLiteColumn }, SQLiteColumn]
 >;
 
+/** A note has no title, so its first line is its name. */
+const firstLine = (text: string) => text.split('\n', 1)[0] ?? text;
+
 /** D1 allows 100 values in one query. */
 const MOST_IDS = 90;
 
@@ -52,5 +57,5 @@ export async function namesOf(db: Db, areas: Set<string>, ids?: Set<string>) {
           .where(ids && ids.size <= MOST_IDS ? inArray(table.id, [...ids]) : undefined),
       ),
   );
-  return new Map(found.flat().map(({ id, name }) => [id, String(name)]));
+  return new Map(found.flat().map(({ id, name }) => [id, firstLine(String(name))]));
 }

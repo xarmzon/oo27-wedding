@@ -20,6 +20,8 @@ const none = {
   expenses: 0,
   budgets: 0,
   calculations: 0,
+  tasks: 0,
+  notes: 0,
 };
 
 let db: Db;
@@ -73,6 +75,8 @@ it('deletes the samples, and nothing a guest or the couple wrote', async () => {
     expenses: 12,
     budgets: 7,
     calculations: 3,
+    tasks: 8,
+    notes: 3,
   });
 
   await purgeSamples(db, actor);
