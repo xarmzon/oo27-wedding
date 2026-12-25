@@ -1,3 +1,4 @@
+import { calculate } from '@oo27/core/calculations';
 import type { OrderStatus, SignupStatus } from '@oo27/core/enums';
 import { toIsoDay } from '@oo27/core/time';
 import seed from '../../../../docs/seed/seed.json' with { type: 'json' };
@@ -46,7 +47,47 @@ function moneyRows(now: number): Insert[] {
     ['Rings', 'wedding', 'rings', 2, 275_000, 30, 'Sample Jeweller', [300_000]],
     ['Souvenirs', 'wedding', 'souvenirs', 200, 1_800, null, null, []],
   ] as const;
+  const line = (name: string, qty: number, price: number, perGuest = false) => ({
+    id: ulid(now),
+    name,
+    qty,
+    perGuest,
+    unitPriceKobo: naira(price),
+  });
+  const plan = { side: 'wedding', guests: 300, ...made } as const;
+  const calculations = [
+    {
+      id: ulid(now - 2 * DAY),
+      name: 'Food for guests',
+      category: 'food',
+      adjustBps: 0,
+      lines: [
+        line('Main dish', 1, 4_500, true),
+        line('Small chops', 1, 1_200, true),
+        line('Cooks and waiters', 10, 20_000),
+      ],
+      ...plan,
+    },
+    {
+      id: ulid(now - DAY),
+      name: 'Food, buffet',
+      category: 'food',
+      lines: [line('Buffet', 1, 5_800, true), line('Cooks and waiters', 6, 20_000)],
+      adjustBps: -500,
+      ...plan,
+    },
+    {
+      id: ulid(now - 3 * DAY),
+      name: 'Drinks by sign-ups',
+      category: 'drinks',
+      lines: [line('Bottles', 2, 600, true), line('Ice and coolers', 8, 7_500)],
+      adjustBps: 1_000,
+      ...plan,
+      guests: null,
+    },
+  ] as const;
   const payer = ['groom', 'bride', 'both', 'groom_family', 'bride_family'] as const;
+  const { totalKobo: calculationTotal } = calculate(calculations[0], 0);
   const expenses = list.map(([name, side, category, qty, price, due, vendor], i) => ({
     id: ulid(now - i * DAY),
     name,
@@ -58,9 +99,14 @@ function moneyRows(now: number): Insert[] {
     vendor,
     phoneE164: vendor && fakeVendorPhone(i),
     bought: name === 'Wedding gown',
+    ...(name === 'Food for guests' && {
+      calculationId: calculations[0].id,
+      estimateKobo: calculationTotal,
+    }),
     ...made,
   }));
   return [
+    { table: schema.calculations, rows: calculations },
     { table: schema.expenses, rows: expenses },
     {
       table: schema.expensePayments,

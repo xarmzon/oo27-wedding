@@ -1,4 +1,5 @@
 import { toKobo } from '@oo27/core/aso-ebi';
+import { type CalculationValues, expensesFrom } from '@oo27/core/calculations';
 import type { ExpenseCategory } from '@oo27/core/enums';
 import {
   type BudgetScope,
@@ -13,8 +14,9 @@ import { toIsoDay } from '@oo27/core/time';
 import { type Db, schema, ulid } from '@oo27/db';
 import { and, asc, desc, eq, isNull, ne, sql } from 'drizzle-orm';
 import { audit } from './audit.ts';
+import { peopleComing } from './live.ts';
 
-const { asoOrders, budgets, expensePayments, expenses, settings } = schema;
+const { asoOrders, budgets, calculations, expensePayments, expenses, settings } = schema;
 
 const expenseColumns = {
   id: expenses.id,
@@ -28,6 +30,9 @@ const expenseColumns = {
   dueOn: expenses.dueOn,
   bought: expenses.bought,
   note: expenses.note,
+  estimateKobo: expenses.estimateKobo,
+  calculationId: expenses.calculationId,
+  calculationLineId: expenses.calculationLineId,
   createdAt: expenses.createdAt,
 };
 const paymentColumns = {
@@ -39,6 +44,17 @@ const paymentColumns = {
   reference: expensePayments.reference,
 };
 
+const calculationColumns = {
+  id: calculations.id,
+  name: calculations.name,
+  side: calculations.side,
+  category: calculations.category,
+  guests: calculations.guests,
+  lines: calculations.lines,
+  adjustBps: calculations.adjustBps,
+  note: calculations.note,
+};
+
 const NO_CATEGORY = 'none';
 const known = <Row extends { category: ExpenseCategory | typeof NO_CATEGORY }>(row: Row) => ({
   ...row,
@@ -47,7 +63,7 @@ const known = <Row extends { category: ExpenseCategory | typeof NO_CATEGORY }>(r
 
 /** The whole budget in one read. A wedding has a few hundred expenses at most, so the page sorts and adds up. */
 export async function getMoney(db: Db) {
-  const [rows, payments, limits, [aso], [wedding]] = await db.batch([
+  const [rows, payments, limits, [aso], [wedding], sums, [people]] = await db.batch([
     db
       .select(expenseColumns)
       .from(expenses)
@@ -66,6 +82,12 @@ export async function getMoney(db: Db) {
       .from(asoOrders)
       .where(and(isNull(asoOrders.deletedAt), ne(asoOrders.status, 'cancelled'))),
     db.select({ value: settings.value }).from(settings).where(eq(settings.key, 'weddingDateTime')),
+    db
+      .select(calculationColumns)
+      .from(calculations)
+      .where(isNull(calculations.deletedAt))
+      .orderBy(desc(calculations.createdAt), desc(calculations.id)),
+    peopleComing(db),
   ]);
   return {
     expenses: rows.map((row) =>
@@ -77,6 +99,9 @@ export async function getMoney(db: Db) {
     budgets: Object.fromEntries(
       limits.map(({ scope, amountKobo }) => [scope, amountKobo]),
     ) as Budgets,
+    calculations: sums.map(known),
+    /** What a calculation counts when it follows the sign-ups. */
+    coming: people?.total ?? 0,
     asoPaidKobo: aso?.paidKobo ?? 0,
     weddingDay: typeof wedding?.value === 'string' ? toIsoDay(new Date(wedding.value)) : null,
   };
@@ -259,4 +284,107 @@ export async function saveBudgets(db: Db, actor: string, form: BudgetValues) {
   );
   const [first, ...rest] = changes;
   if (first) await db.batch([first, ...rest]);
+}
+
+const activeCalculation = (id: string) =>
+  and(eq(calculations.id, id), isNull(calculations.deletedAt));
+
+async function findCalculation(db: Db, id: string) {
+  const [row] = await db.select(calculationColumns).from(calculations).where(activeCalculation(id));
+  return row && known(row);
+}
+
+/** Gives back its ID, or null when it was deleted in the meantime. */
+export async function saveCalculation(
+  db: Db,
+  actor: string,
+  id: string | undefined,
+  form: CalculationValues,
+) {
+  const sign = { none: 0, extra: 100, discount: -100 }[form.adjust];
+  const after = {
+    name: form.name,
+    side: form.side,
+    category: (form.side === 'wedding' && form.category) || null,
+    guests: form.guests,
+    lines: form.lines.map(({ id, unitPrice, ...line }) => ({
+      ...line,
+      id: id || ulid(),
+      unitPriceKobo: toKobo(unitPrice),
+    })),
+    adjustBps: Math.round(sign * (form.percent ?? 0)),
+    note: form.note || null,
+  };
+  const row = { ...after, category: after.category ?? NO_CATEGORY } as const;
+  if (id) {
+    const before = await findCalculation(db, id);
+    if (!before) return null;
+    await db.batch([
+      db.update(calculations).set(row).where(activeCalculation(id)),
+      audit(db, { actor, action: 'update', entity: 'calculation', entityId: id, before, after }),
+    ]);
+    return id;
+  }
+  const created = ulid();
+  await db.batch([
+    db.insert(calculations).values({ id: created, ...row }),
+    audit(db, { actor, action: 'create', entity: 'calculation', entityId: created, after }),
+  ]);
+  return created;
+}
+
+export async function removeCalculation(db: Db, actor: string, id: string) {
+  const before = await findCalculation(db, id);
+  if (!before) return;
+  await db.batch([
+    db
+      .update(calculations)
+      .set({ deletedAt: new Date().toISOString() })
+      .where(activeCalculation(id)),
+    audit(db, { actor, action: 'delete', entity: 'calculation', entityId: id, before }),
+  ]);
+}
+
+export async function restoreCalculation(db: Db, actor: string, id: string) {
+  await db.batch([
+    db.update(calculations).set({ deletedAt: null }).where(eq(calculations.id, id)),
+    audit(db, { actor, action: 'restore', entity: 'calculation', entityId: id }),
+  ]);
+}
+
+/** Gives back how many expenses it made. What is already in the expenses is left out. */
+export async function addToExpenses(db: Db, actor: string, id: string, lineIds?: string[]) {
+  const calculation = await findCalculation(db, id);
+  if (!calculation) return 0;
+  const [links, [people]] = await db.batch([
+    db
+      .select({
+        calculationId: expenses.calculationId,
+        calculationLineId: expenses.calculationLineId,
+      })
+      .from(expenses)
+      .where(and(eq(expenses.calculationId, id), isNull(expenses.deletedAt))),
+    peopleComing(db),
+  ]);
+  const made = expensesFrom(calculation, people?.total ?? 0, links, lineIds);
+  const [first, ...rest] = made.flatMap((item) => {
+    const created = ulid();
+    const after = {
+      ...item,
+      side: calculation.side,
+      category: calculation.category,
+      estimateKobo: item.qty * item.unitPriceKobo,
+    };
+    return [
+      db.insert(expenses).values({
+        id: created,
+        ...after,
+        category: calculation.category ?? NO_CATEGORY,
+        calculationId: id,
+      }),
+      audit(db, { actor, action: 'create', entity: 'expense', entityId: created, after }),
+    ];
+  });
+  if (first) await db.batch([first, ...rest]);
+  return made.length;
 }

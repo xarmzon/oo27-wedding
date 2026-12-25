@@ -18,6 +18,7 @@ export const activityAreas = {
   banned_term: 'Banned words',
   expense: 'Expenses',
   budget: 'Budgets',
+  calculation: 'Calculations',
   all_data: 'All data',
   ...changeAreas,
 } as const;
@@ -79,6 +80,14 @@ const oneOf =
   (labels: Record<string, string>): Format =>
   (value) =>
     labels[String(value)] ?? String(value);
+const calculationLines: Format = (value) =>
+  (Array.isArray(value) ? value : [])
+    .map(({ name, qty, unitPriceKobo, perGuest }) =>
+      [`${name}: ${qty} × ${formatNaira(unitPriceKobo)}`, perGuest && 'for each guest']
+        .filter(Boolean)
+        .join(' '),
+    )
+    .join('\n');
 const checked: Format = (value) => (value === 'pre' ? 'Yes' : 'No');
 
 const plain: Format = (value) => {
@@ -116,6 +125,13 @@ const fields: Record<string, [label: string, format?: Format]> = {
   paidOn: ['Date paid'],
   paidBy: ['Paid by', oneOf(payerLabels)],
   budgetKobo: ['Budget', money],
+  estimateKobo: ['Estimate', money],
+  lines: ['Items', calculationLines],
+  guests: ['Guests'],
+  adjustBps: [
+    'Extra or discount',
+    (value) => `${Math.abs(Number(value)) / 100}% ${Number(value) < 0 ? 'discount' : 'extra'}`,
+  ],
   eyebrow: ['When or where'],
   title: ['Title'],
   artist: ['Artist'],

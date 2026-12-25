@@ -39,6 +39,9 @@ function expense(values: Partial<Expense> & { paid?: [number, string?][] } = {})
       dueOn: null,
       bought: false,
       note: null,
+      estimateKobo: null,
+      calculationId: null,
+      calculationLineId: null,
       createdAt: '2027-01-01T00:00:00.000Z',
       ...rest,
     },
@@ -258,6 +261,6 @@ it('adds up who paid, and exports it all', () => {
   ]);
   const [, row] = expensesCsv(list).split('\r\n');
   expect(row).toBe(
-    '\'=Hall,Wedding,Venue,,0803 123 4567,1,10,10,3.5,6.5,,No,"Groom, Bride",,2027-01-01',
+    '\'=Hall,Wedding,Venue,,0803 123 4567,1,10,10,,3.5,6.5,,No,"Groom, Bride",,2027-01-01',
   );
 });

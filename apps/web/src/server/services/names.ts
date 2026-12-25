@@ -6,13 +6,14 @@ import type { SQLiteColumn } from 'drizzle-orm/sqlite-core';
 const { asoOrders, bannedTerms, scores, signups, songs, wishes } = schema;
 const { asoPackages, colours, faqs, likelyQuestions, loveNotes, memories, moments } = schema;
 const { predictions, puzzleImages, quizQuestions, squadMembers, storyMilestones } = schema;
-const { expenses, travelItems, travelTabs } = schema;
+const { calculations, expenses, travelItems, travelTabs } = schema;
 
 /** Where each kind of item lives, and the column people know it by. */
 const lists = {
   signup: [signups, signups.name],
   aso_order: [asoOrders, asoOrders.name],
   expense: [expenses, expenses.name],
+  calculation: [calculations, calculations.name],
   wish: [wishes, wishes.name],
   song: [songs, songs.title],
   score: [scores, scores.nickname],

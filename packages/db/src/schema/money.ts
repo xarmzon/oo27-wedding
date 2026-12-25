@@ -1,9 +1,24 @@
+import type { CalculationLine } from '@oo27/core/calculations';
 import { expenseCategories, expenseSides, payers } from '@oo27/core/enums';
 import type { BudgetScope } from '@oo27/core/expenses';
 import { index, integer, sqliteTable, text } from 'drizzle-orm/sqlite-core';
 import { base, flag, sample, softDelete } from './columns.ts';
 
 /** What the couple spend. Only for the admin: never in the snapshot or the public API. */
+
+export const calculations = sqliteTable('calculations', {
+  ...base,
+  name: text().notNull(),
+  side: text({ enum: expenseSides }).notNull(),
+  category: text({ enum: [...expenseCategories, 'none'] }).notNull(),
+  /** Null follows the sign-ups. */
+  guests: integer(),
+  lines: text({ mode: 'json' }).$type<CalculationLine[]>().notNull(),
+  adjustBps: integer().notNull().default(0),
+  note: text(),
+  ...sample,
+  ...softDelete,
+});
 
 export const expenses = sqliteTable('expenses', {
   ...base,
@@ -19,6 +34,9 @@ export const expenses = sqliteTable('expenses', {
   dueOn: text(),
   bought: flag(false),
   note: text(),
+  estimateKobo: integer(),
+  calculationId: text().references(() => calculations.id, { onDelete: 'set null' }),
+  calculationLineId: text(),
   ...sample,
   ...softDelete,
 });

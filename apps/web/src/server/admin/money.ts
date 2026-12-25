@@ -1,5 +1,10 @@
 import { env } from 'cloudflare:workers';
 import {
+  addToExpensesSchema,
+  calculationIdSchema,
+  saveCalculationSchema,
+} from '@oo27/core/calculations';
+import {
   expenseIdSchema,
   paymentIdSchema,
   saveBudgetsSchema,
@@ -68,3 +73,38 @@ export const saveBudgets = createServerFn({ method: 'POST' })
   .middleware([requireAdmin])
   .validator(saveBudgetsSchema)
   .handler(({ data, context }) => money.saveBudgets(createDb(env.DB), context.adminEmail, data));
+
+export const saveCalculation = createServerFn({ method: 'POST' })
+  .middleware([requireAdmin])
+  .validator(saveCalculationSchema)
+  .handler(async ({ data, context }) => {
+    const id = await money.saveCalculation(
+      createDb(env.DB),
+      context.adminEmail,
+      data.id,
+      data.form,
+    );
+    if (!id) throw notFound();
+    return id;
+  });
+
+export const removeCalculation = createServerFn({ method: 'POST' })
+  .middleware([requireAdmin])
+  .validator(calculationIdSchema)
+  .handler(({ data, context }) =>
+    money.removeCalculation(createDb(env.DB), context.adminEmail, data),
+  );
+
+export const restoreCalculation = createServerFn({ method: 'POST' })
+  .middleware([requireAdmin])
+  .validator(calculationIdSchema)
+  .handler(({ data, context }) =>
+    money.restoreCalculation(createDb(env.DB), context.adminEmail, data),
+  );
+
+export const addToExpenses = createServerFn({ method: 'POST' })
+  .middleware([requireAdmin])
+  .validator(addToExpensesSchema)
+  .handler(({ data, context }) =>
+    money.addToExpenses(createDb(env.DB), context.adminEmail, data.id, data.lineIds),
+  );
