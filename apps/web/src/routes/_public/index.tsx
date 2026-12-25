@@ -20,6 +20,7 @@ import { Squad } from '@/features/squad/squad.tsx';
 import { Story } from '@/features/story/story.tsx';
 import { Travel } from '@/features/travel/travel.tsx';
 import { Vault } from '@/features/vault/vault.tsx';
+import { PhotoViewer } from '@/features/viewer/photo-viewer.tsx';
 import { getHome } from '@/server/home.ts';
 
 export const Route = createFileRoute('/_public/')({
@@ -84,6 +85,7 @@ function Home() {
         hashtag={home.hashtag}
       />
       <AdminLink />
+      <PhotoViewer />
     </>
   );
 }

@@ -3,6 +3,7 @@ import type { getHome } from '@/server/home.ts';
 import { Img } from '../photos/img.tsx';
 import { Bouquet } from '../site/bouquet.tsx';
 import { Paper } from '../site/paper.tsx';
+import { Zoom } from '../viewer/zoom.tsx';
 import { type Span, storySpans } from './spans.ts';
 
 type Milestone = Awaited<ReturnType<typeof getHome>>['story'][number];
@@ -118,14 +119,18 @@ function Card({ eyebrow, title, text, imageKey, imageAlt, cell, span }: CardProp
         {text}
       </p>
       {imageKey ? (
-        <div className="mt-3.5 lg:mt-auto lg:pt-5">
+        <Zoom
+          title={title}
+          text={eyebrow}
+          className="mt-3.5 block w-full rounded-[18px] lg:mt-auto lg:pt-5"
+        >
           <Img
             photoKey={imageKey}
             alt={imageAlt}
             sizes="(min-width: 1024px) 45vw, (min-width: 640px) 506px, 75vw"
             className={`aspect-4/3 w-full rounded-[18px] bg-onion-50 object-cover object-[50%_25%] ${shapes[span]}`}
           />
-        </div>
+        </Zoom>
       ) : (
         <>
           <Bouquet className="-right-5 -bottom-5 -z-10 hidden w-40 -scale-100 opacity-60 lg:block" />

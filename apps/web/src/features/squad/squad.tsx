@@ -41,6 +41,8 @@ export function Squad({ members }: { members: Member[] }) {
             <Portrait
               imageKey={imageKey}
               imageAlt={imageAlt}
+              title={name}
+              text={role}
               index={index}
               sizes="(min-width: 1140px) 245px, (min-width: 1024px) 23vw, (min-width: 640px) 30vw, 176px"
             />
