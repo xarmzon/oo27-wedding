@@ -18,6 +18,7 @@ const columns: Record<Span, string> = {
   7: 'lg:col-span-7',
   12: 'lg:col-span-12',
 };
+/** At least this tall. A photo grows to fill a card that is as tall as the longer one beside it. */
 const shapes: Record<Span, string> = {
   4: 'lg:aspect-4/3',
   5: 'lg:aspect-4/5',
@@ -122,13 +123,13 @@ function Card({ eyebrow, title, text, imageKey, imageAlt, cell, span }: CardProp
         <Zoom
           title={title}
           text={eyebrow}
-          className="mt-3.5 block w-full rounded-[18px] lg:mt-auto lg:pt-5"
+          className={`mt-3.5 block w-full rounded-[18px] lg:relative lg:mt-5 lg:grow ${shapes[span]}`}
         >
           <Img
             photoKey={imageKey}
             alt={imageAlt}
             sizes="(min-width: 1024px) 45vw, (min-width: 640px) 506px, 75vw"
-            className={`aspect-4/3 w-full rounded-[18px] bg-onion-50 object-cover object-[50%_25%] ${shapes[span]}`}
+            className="aspect-4/3 w-full rounded-[18px] bg-onion-50 object-cover object-[50%_25%] lg:absolute lg:inset-0 lg:aspect-auto lg:h-full"
           />
         </Zoom>
       ) : (
