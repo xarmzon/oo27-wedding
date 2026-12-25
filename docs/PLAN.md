@@ -76,7 +76,11 @@ Everything in 5.3 to 5.6 is only in the admin. It never enters the published con
 
 - **Expenses:** what we buy or pay for. Name, whose it is (**groom**, **bride** or **wedding**), category, vendor and phone, quantity × price each, due date, bought or not, and a note.
 - **Payments:** an expense can be paid in parts. Each payment has an amount, a date, who paid, and a reference. Paid, balance and “part paid” are worked out from them and never typed.
-- **Budgets:** one for groom, bride and wedding. A bar shows planned and paid against it, and says so when it is passed.
+- **Budget tracking:** a budget for the whole wedding, for groom, bride and wedding, and for each category (food, venue, clothes and so on).
+  - Each shows its budget, planned, paid and what is left, with a bar. The bar turns amber from 90% planned, and red with the amount when it is over. Words say it too, not only the colour.
+  - While adding an expense, the form says what it leaves in its budget, before saving.
+  - Spending by month, against what is still due before the wedding.
+  - Budgets that add up to more than the whole say so.
 - **Overview:** planned, paid, still to pay, and what is due next. Totals by groom, bride and wedding, by category, and by who paid.
 - **Money in:** aso-ebi payments from the orders, as a line of its own. It never hides what was spent.
 - Search, filters, sort, CSV export, Undo after a delete, and the activity log, as in the rest of the admin. Amounts are whole kobo.
