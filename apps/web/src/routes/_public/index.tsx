@@ -1,7 +1,6 @@
 import { siteUrl } from '@oo27/core/site';
 import { weddingStructuredData } from '@oo27/core/structured-data';
 import { createFileRoute } from '@tanstack/react-router';
-import { AdminLink } from '@/features/admin/admin-link.tsx';
 import { Countdown } from '@/features/countdown/countdown.tsx';
 import { Footer } from '@/features/footer/footer.tsx';
 import { Hero } from '@/features/hero/hero.tsx';
@@ -12,6 +11,7 @@ import { Moments } from '@/features/moments/moments.tsx';
 import { Reserve } from '@/features/reserve/reserve.tsx';
 import { OurDay } from '@/features/save-the-date/our-day.tsx';
 import { SaveTheDate } from '@/features/save-the-date/save-the-date.tsx';
+import { AdminLink } from '@/features/site/admin-link.tsx';
 import { pageHead } from '@/features/site/page-head.ts';
 import { Splash } from '@/features/splash/splash.tsx';
 import { Squad } from '@/features/squad/squad.tsx';

@@ -15,7 +15,7 @@ import { useQuery } from '@tanstack/react-query';
 import { EllipsisIcon, EyeIcon, EyeOffIcon, PencilIcon, PlusIcon, Trash2Icon } from 'lucide-react';
 import { useState } from 'react';
 import { MoveButtons } from '../admin/move-buttons.tsx';
-import { Swatches } from '../admin/swatches.tsx';
+import { Swatches } from '../site/swatches.tsx';
 import { PackageForm } from './package-form.tsx';
 import { type AsoPackage, packagesOptions, usePackageMutations } from './queries.ts';
 

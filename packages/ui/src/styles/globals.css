@@ -1,12 +1,10 @@
-@import "tailwindcss";
+@import "tailwindcss" source(none);
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 @import "./fonts.css";
 @import "./motion.css";
 
 @custom-variant dark (&:is(.dark *));
-@source "../../../apps/**/*.{ts,tsx}";
-@source "../**/*.{ts,tsx}";
 
 @theme inline {
   --font-heading: var(--font-sans);
@@ -158,8 +156,9 @@
   mask-composite: intersect;
 }
 
-/* Below the first screen, so they wait for the guest's first move (splash-script.tsx). */
+/* Below the first screen, so they wait for the guest's first move (splash-script.tsx). The browser
+   prepares what is within 1.5 screens, so a short stand-in would let most of the page through. */
 [data-opening] #top ~ section {
   content-visibility: auto;
-  contain-intrinsic-size: auto 1000px;
+  contain-intrinsic-size: auto 2400px;
 }

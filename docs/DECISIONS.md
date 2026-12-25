@@ -149,6 +149,7 @@ targets stay the same.
 | One phone can hold several orders | A family often needs the ladies’ and the men’s package. |
 | Once the venue is shown, the travel guide names it and the Maps link opens it | One switch in Settings changes every place. |
 | The squad is a row to swipe on phones, and shows everyone at once from tablets up | A short last row sits in the middle, so any number of people looks right. |
+| Guests and the admin have their own stylesheets: `site.css` and `admin.css` | Guests downloaded the admin’s styles too, a third of the file. A test fails when a public page uses a file that `site.css` leaves out. |
 
 ## Open questions for the couple
 
