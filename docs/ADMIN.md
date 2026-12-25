@@ -54,6 +54,13 @@ Only for the admin. Nothing here is in the snapshot or the public API, and a tes
 - In the expense form, “Whose is it?” and Category show the chosen one’s budget and what is planned from it so far. A box that isn’t obvious, and every budget, has an “i” button that explains it, with a tap, a hover or a key.
 - **Budgets:** one for the whole wedding, one each for groom, bride and wedding, and one for each category of the wedding’s own expenses, all set in one form, with a running total for each group. The bar is amber from 90% planned and red when it is over, and the words say the same.
 
+### Calculations `/admin/calculations` (Phase 5)
+Only for the admin, like Money. Working something out never counts as spending.
+- **A calculation:** name, whose it is and its category (each shows its budget), items with a quantity × price each, an extra or a discount in percent, and a note. The total, the price for each guest and what it leaves in the budgets follow while someone types.
+- **For each guest:** an item can be multiplied by the number of guests. The number is typed, or left empty to follow the sign-ups.
+- **Compare:** any two side by side, item by item, with what the cheaper one saves. “Copy to compare” makes the second option from the first. Either one can be added to the expenses from there.
+- **Add to expenses:** all as one expense, one for each item, or only one item. Nothing is added twice. The expense then shows how far its price is over or under the estimate.
+
 ### 4. Moderation `/admin/moderation`
 Tabs with counts: **Wishes** · **Songs** · **Leaderboard** · **Guest photos** (hidden until uploads open).
 - Wishes: message, name and time cards. Approve / hide, single or bulk. Flagged items (banned terms) sort first with a badge.

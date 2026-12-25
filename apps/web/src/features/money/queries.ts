@@ -1,15 +1,20 @@
 import type { Expense } from '@oo27/core/expenses';
 import { queryOptions, useMutation, useQueryClient } from '@tanstack/react-query';
+import { useNavigate } from '@tanstack/react-router';
 import { toast } from 'sonner';
 import { isRefused } from '@/features/admin/is-refused.ts';
 import { refreshQueries } from '@/lib/refresh.ts';
 import {
+  addToExpenses,
   getMoney,
+  removeCalculation,
   removeExpense,
   removePayment,
+  restoreCalculation,
   restoreExpense,
   restorePayment,
   saveBudgets,
+  saveCalculation,
   saveExpense,
   savePayment,
   setBought,
@@ -29,7 +34,7 @@ export const moneyOptions = () =>
 
 const failed = () => toast.error('That didn’t save. Check your connection and try again.');
 
-function useSave<Data>(mutationFn: (data: Data) => Promise<unknown>, saved: string) {
+function useSave<Data, Result>(mutationFn: (data: Data) => Promise<Result>, saved: string) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn,
@@ -59,6 +64,7 @@ function useRemove(
 }
 
 export function useMoneyMutations() {
+  const navigate = useNavigate();
   const queryClient = useQueryClient();
   return {
     save: useSave(
@@ -79,6 +85,31 @@ export function useMoneyMutations() {
       (id) => restorePayment({ data: id }),
       'Payment',
     ),
+    saveCalculation: useSave(
+      (data: Parameters<typeof saveCalculation>[0]['data']) => saveCalculation({ data }),
+      'Calculation saved',
+    ),
+    removeCalculation: useRemove(
+      (id) => removeCalculation({ data: id }),
+      (id) => restoreCalculation({ data: id }),
+      'Calculation',
+    ),
+    addToExpenses: useMutation({
+      mutationFn: (data: Parameters<typeof addToExpenses>[0]['data']) => addToExpenses({ data }),
+      onSuccess: (added) => {
+        if (added === 0) toast.info('That is already in your expenses.');
+        else {
+          toast.success(added === 1 ? 'Added to your expenses' : `${added} expenses added`, {
+            action: {
+              label: 'See expenses',
+              onClick: () => navigate({ to: '/admin/money', search: { tab: 'expenses' } }),
+            },
+          });
+        }
+      },
+      onError: failed,
+      onSettled: () => refreshQueries(queryClient, moneyKeys.all),
+    }),
     saveBudgets: useSave(
       (data: Parameters<typeof saveBudgets>[0]['data']) => saveBudgets({ data }),
       'Budgets saved',

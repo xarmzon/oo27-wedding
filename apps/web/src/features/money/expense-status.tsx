@@ -32,6 +32,19 @@ export function Paid({ expense: { paidKobo, owedKobo, totalKobo } }: { expense: 
   );
 }
 
+/** The price against what a calculation said, for an expense that came from one. */
+export function Estimate({ expense: { totalKobo, estimateKobo } }: { expense: Expense }) {
+  if (estimateKobo === null) return null;
+  const more = totalKobo - estimateKobo;
+  return (
+    <span className="block font-normal text-muted-foreground text-xs">
+      {more === 0
+        ? 'As estimated'
+        : `${formatNaira(Math.abs(more))} ${more > 0 ? 'over' : 'under'} the estimate of ${formatNaira(estimateKobo)}`}
+    </span>
+  );
+}
+
 /** `1 Jan 2027, in 7 days` */
 export function dueText(dueOn: string) {
   const days = daysUntil(dueOn);

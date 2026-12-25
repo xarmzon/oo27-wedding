@@ -85,7 +85,7 @@ Everything in 5.3 to 5.6 is only in the admin. It never enters the published con
 - **Money in:** aso-ebi payments from the orders, as a line of its own. It never hides what was spent.
 - Search, filters, sort, CSV export, Undo after a delete, and the activity log, as in the rest of the admin. Amounts are whole kobo.
 
-### 5.4 Calculations
+### 5.4 Calculations `/admin/calculations`
 
 - Named sums for “what would it cost?”, such as food for 300 guests. A list of lines (name, quantity × price each), with extra or discount in percent, and a total that follows while typing.
 - A quantity can follow the number of people coming, so the sum changes with the sign-ups.

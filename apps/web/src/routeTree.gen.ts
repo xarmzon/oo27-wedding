@@ -17,6 +17,7 @@ import { Route as PublicInviteRouteImport } from './routes/_public/invite'
 import { Route as AdminIndexRouteImport } from './routes/admin/index'
 import { Route as AdminActivityRouteImport } from './routes/admin/activity'
 import { Route as AdminAsoEbiRouteImport } from './routes/admin/aso-ebi'
+import { Route as AdminCalculationsRouteImport } from './routes/admin/calculations'
 import { Route as AdminGamesRouteImport } from './routes/admin/games'
 import { Route as AdminGuestsRouteImport } from './routes/admin/guests'
 import { Route as AdminModerationRouteImport } from './routes/admin/moderation'
@@ -71,6 +72,11 @@ const AdminActivityRoute = AdminActivityRouteImport.update({
 const AdminAsoEbiRoute = AdminAsoEbiRouteImport.update({
   id: '/aso-ebi',
   path: '/aso-ebi',
+  getParentRoute: () => AdminRouteRoute,
+} as any)
+const AdminCalculationsRoute = AdminCalculationsRouteImport.update({
+  id: '/calculations',
+  path: '/calculations',
   getParentRoute: () => AdminRouteRoute,
 } as any)
 const AdminGamesRoute = AdminGamesRouteImport.update({
@@ -156,6 +162,7 @@ export interface FileRoutesByFullPath {
   '/invite': typeof PublicInviteRoute
   '/admin/activity': typeof AdminActivityRoute
   '/admin/aso-ebi': typeof AdminAsoEbiRoute
+  '/admin/calculations': typeof AdminCalculationsRoute
   '/admin/games': typeof AdminGamesRoute
   '/admin/guests': typeof AdminGuestsRoute
   '/admin/moderation': typeof AdminModerationRoute
@@ -180,6 +187,7 @@ export interface FileRoutesByTo {
   '/invite': typeof PublicInviteRoute
   '/admin/activity': typeof AdminActivityRoute
   '/admin/aso-ebi': typeof AdminAsoEbiRoute
+  '/admin/calculations': typeof AdminCalculationsRoute
   '/admin/games': typeof AdminGamesRoute
   '/admin/guests': typeof AdminGuestsRoute
   '/admin/moderation': typeof AdminModerationRoute
@@ -206,6 +214,7 @@ export interface FileRoutesById {
   '/_public/invite': typeof PublicInviteRoute
   '/admin/activity': typeof AdminActivityRoute
   '/admin/aso-ebi': typeof AdminAsoEbiRoute
+  '/admin/calculations': typeof AdminCalculationsRoute
   '/admin/games': typeof AdminGamesRoute
   '/admin/guests': typeof AdminGuestsRoute
   '/admin/moderation': typeof AdminModerationRoute
@@ -233,6 +242,7 @@ export interface FileRouteTypes {
     | '/invite'
     | '/admin/activity'
     | '/admin/aso-ebi'
+    | '/admin/calculations'
     | '/admin/games'
     | '/admin/guests'
     | '/admin/moderation'
@@ -257,6 +267,7 @@ export interface FileRouteTypes {
     | '/invite'
     | '/admin/activity'
     | '/admin/aso-ebi'
+    | '/admin/calculations'
     | '/admin/games'
     | '/admin/guests'
     | '/admin/moderation'
@@ -282,6 +293,7 @@ export interface FileRouteTypes {
     | '/_public/invite'
     | '/admin/activity'
     | '/admin/aso-ebi'
+    | '/admin/calculations'
     | '/admin/games'
     | '/admin/guests'
     | '/admin/moderation'
@@ -371,6 +383,13 @@ declare module '@tanstack/react-router' {
       path: '/aso-ebi'
       fullPath: '/admin/aso-ebi'
       preLoaderRoute: typeof AdminAsoEbiRouteImport
+      parentRoute: typeof AdminRouteRoute
+    }
+    '/admin/calculations': {
+      id: '/admin/calculations'
+      path: '/calculations'
+      fullPath: '/admin/calculations'
+      preLoaderRoute: typeof AdminCalculationsRouteImport
       parentRoute: typeof AdminRouteRoute
     }
     '/admin/games': {
@@ -484,6 +503,7 @@ declare module '@tanstack/react-router' {
 interface AdminRouteRouteChildren {
   AdminActivityRoute: typeof AdminActivityRoute
   AdminAsoEbiRoute: typeof AdminAsoEbiRoute
+  AdminCalculationsRoute: typeof AdminCalculationsRoute
   AdminGamesRoute: typeof AdminGamesRoute
   AdminGuestsRoute: typeof AdminGuestsRoute
   AdminModerationRoute: typeof AdminModerationRoute
@@ -499,6 +519,7 @@ interface AdminRouteRouteChildren {
 const AdminRouteRouteChildren: AdminRouteRouteChildren = {
   AdminActivityRoute: AdminActivityRoute,
   AdminAsoEbiRoute: AdminAsoEbiRoute,
+  AdminCalculationsRoute: AdminCalculationsRoute,
   AdminGamesRoute: AdminGamesRoute,
   AdminGuestsRoute: AdminGuestsRoute,
   AdminModerationRoute: AdminModerationRoute,

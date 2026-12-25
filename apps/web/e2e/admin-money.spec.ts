@@ -201,6 +201,8 @@ test('boxes that need explaining have a tip', async ({ page }) => {
   await drawer(page, 'Add expense').getByRole('button', { name: 'Cancel' }).click();
   await choose(page, 'Live band', 'Record payment');
   await expect(tips('Record payment')).toHaveCount(2);
+  await expect(drawer(page, 'Record payment')).toContainText('₦200,000 paid so far');
+  await expect(drawer(page, 'Record payment')).toContainText('For a part payment');
 });
 
 test('an expense shows the budget of whoever and whatever is chosen', async ({ page }) => {
