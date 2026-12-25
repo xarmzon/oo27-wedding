@@ -20,13 +20,14 @@ export function GuestForm({ guest, close }: { guest: Guest; close: () => void })
     defaultValues,
     validators: { onChange: signupFormSchema },
     onSubmit: async ({ value }) => {
-      await update.mutateAsync({ id: guest.id, form: value }).then(close, () => {});
+      await update.mutateAsync({ id: guest.id, form: value });
+      close();
     },
   });
 
   return (
     <form.AppForm>
-      <DrawerForm title="Edit guest">
+      <DrawerForm draft={`guest:${guest.id}`} title="Edit guest">
         <form.AppField name="name">
           {(field) => <field.TextField label="Name" required />}
         </form.AppField>

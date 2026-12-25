@@ -99,13 +99,14 @@ function TravelForm({ row, tab, cities, close }: TravelFormProps) {
     },
     validators: { onChange: travelFormSchema },
     onSubmit: async ({ value }) => {
-      await save.mutateAsync({ kind: 'travel', id: row?.id, form: value }).then(close, () => {});
+      await save.mutateAsync({ kind: 'travel', id: row?.id, form: value });
+      close();
     },
   });
   const options = [...new Set([...cities, chosen])].filter(Boolean);
   return (
     <form.AppForm>
-      <DrawerForm title={`${row ? 'Edit' : 'Add'} item`}>
+      <DrawerForm draft={`travel:${row?.id ?? 'new'}`} title={`${row ? 'Edit' : 'Add'} item`}>
         <form.AppField name="title">
           {(field) => <field.TextField label="Title" required />}
         </form.AppField>
@@ -153,12 +154,13 @@ function TabForm({ tab, close }: { tab: Item<'travelTabs'>; close: () => void })
     defaultValues: { label: tab.label, tip: tab.tip },
     validators: { onChange: tabFormSchema },
     onSubmit: async ({ value }) => {
-      await save.mutateAsync({ id: tab.id, form: value }).then(close, () => {});
+      await save.mutateAsync({ id: tab.id, form: value });
+      close();
     },
   });
   return (
     <form.AppForm>
-      <DrawerForm title="Edit tab">
+      <DrawerForm draft={`travel-tab:${tab.id}`} title="Edit tab">
         <form.AppField name="label">
           {(field) => <field.TextField label="Tab name" required />}
         </form.AppField>

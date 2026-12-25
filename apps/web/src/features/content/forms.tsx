@@ -29,12 +29,13 @@ export function StoryForm({ row, close }: Props<'story'>) {
     },
     validators: { onChange: storyFormSchema },
     onSubmit: async ({ value }) => {
-      await save.mutateAsync({ kind: 'story', id: row?.id, form: value }).then(close, () => {});
+      await save.mutateAsync({ kind: 'story', id: row?.id, form: value });
+      close();
     },
   });
   return (
     <form.AppForm>
-      <DrawerForm title={title(row, 'milestone')}>
+      <DrawerForm draft={`story:${row?.id ?? 'new'}`} title={title(row, 'milestone')}>
         <form.AppField name="eyebrow">
           {(field) => (
             <field.TextField
@@ -65,12 +66,13 @@ export function MomentForm({ row, close }: Props<'moments'>) {
     defaultValues: { caption: row?.caption ?? '', photo: toPhoto(row) },
     validators: { onChange: momentFormSchema },
     onSubmit: async ({ value }) => {
-      await save.mutateAsync({ kind: 'moments', id: row?.id, form: value }).then(close, () => {});
+      await save.mutateAsync({ kind: 'moments', id: row?.id, form: value });
+      close();
     },
   });
   return (
     <form.AppForm>
-      <DrawerForm title={title(row, 'moment')}>
+      <DrawerForm draft={`moments:${row?.id ?? 'new'}`} title={title(row, 'moment')}>
         <form.AppField name="caption">
           {(field) => <field.TextField label="Caption" required />}
         </form.AppField>
@@ -95,12 +97,13 @@ export function SquadForm({ row, close }: Props<'squad'>) {
     },
     validators: { onChange: squadFormSchema },
     onSubmit: async ({ value }) => {
-      await save.mutateAsync({ kind: 'squad', id: row?.id, form: value }).then(close, () => {});
+      await save.mutateAsync({ kind: 'squad', id: row?.id, form: value });
+      close();
     },
   });
   return (
     <form.AppForm>
-      <DrawerForm title={title(row, 'person')}>
+      <DrawerForm draft={`squad:${row?.id ?? 'new'}`} title={title(row, 'person')}>
         <form.AppField name="name">
           {(field) => <field.TextField label="Name" required />}
         </form.AppField>
@@ -131,12 +134,13 @@ export function FaqForm({ row, close }: Props<'faq'>) {
     },
     validators: { onChange: faqFormSchema },
     onSubmit: async ({ value }) => {
-      await save.mutateAsync({ kind: 'faq', id: row?.id, form: value }).then(close, () => {});
+      await save.mutateAsync({ kind: 'faq', id: row?.id, form: value });
+      close();
     },
   });
   return (
     <form.AppForm>
-      <DrawerForm title={title(row, 'question')}>
+      <DrawerForm draft={`faq:${row?.id ?? 'new'}`} title={title(row, 'question')}>
         <form.AppField name="question">
           {(field) => <field.TextField label="Question" required />}
         </form.AppField>
@@ -168,12 +172,13 @@ export function ColourForm({ row, close }: Props<'colours'>) {
     },
     validators: { onChange: colourFormSchema },
     onSubmit: async ({ value }) => {
-      await save.mutateAsync({ kind: 'colours', id: row?.id, form: value }).then(close, () => {});
+      await save.mutateAsync({ kind: 'colours', id: row?.id, form: value });
+      close();
     },
   });
   return (
     <form.AppForm>
-      <DrawerForm title={title(row, 'colour')}>
+      <DrawerForm draft={`colours:${row?.id ?? 'new'}`} title={title(row, 'colour')}>
         <form.AppField name="role">
           {(field) => <field.TextField label="Who wears it" required />}
         </form.AppField>
@@ -194,12 +199,13 @@ export function NoteForm({ row, close }: Props<'notes'>) {
     defaultValues: { text: row?.text ?? '', visible: row?.visible ?? true },
     validators: { onChange: noteFormSchema },
     onSubmit: async ({ value }) => {
-      await save.mutateAsync({ kind: 'notes', id: row?.id, form: value }).then(close, () => {});
+      await save.mutateAsync({ kind: 'notes', id: row?.id, form: value });
+      close();
     },
   });
   return (
     <form.AppForm>
-      <DrawerForm title={title(row, 'note')}>
+      <DrawerForm draft={`notes:${row?.id ?? 'new'}`} title={title(row, 'note')}>
         <form.AppField name="text">
           {(field) => (
             <field.TextareaField

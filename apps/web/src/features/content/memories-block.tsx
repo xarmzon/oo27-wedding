@@ -101,12 +101,13 @@ function MemoryForm({ memory, close }: { memory: Memory; close: () => void }) {
     },
     validators: { onChange: memoryFormSchema },
     onSubmit: async ({ value }) => {
-      await save.mutateAsync({ id: memory.id, form: value }).then(close, () => {});
+      await save.mutateAsync({ id: memory.id, form: value });
+      close();
     },
   });
   return (
     <form.AppForm>
-      <DrawerForm title={`Edit memory ${memory.n}`}>
+      <DrawerForm draft={`memory:${memory.id}`} title={`Edit memory ${memory.n}`}>
         <form.AppField name="title">
           {(field) => <field.TextField label="Title" required />}
         </form.AppField>

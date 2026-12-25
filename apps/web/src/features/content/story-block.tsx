@@ -58,12 +58,13 @@ function QuoteForm({ quote, close }: { quote: string; close: () => void }) {
     defaultValues: { quote },
     validators: { onChange: quoteFormSchema },
     onSubmit: async ({ value }) => {
-      await save.mutateAsync(value.quote).then(close, () => {});
+      await save.mutateAsync(value.quote);
+      close();
     },
   });
   return (
     <form.AppForm>
-      <DrawerForm title="Edit quote">
+      <DrawerForm draft="quote" title="Edit quote">
         <form.AppField name="quote">
           {(field) => <field.TextareaField label="Quote" required />}
         </form.AppField>

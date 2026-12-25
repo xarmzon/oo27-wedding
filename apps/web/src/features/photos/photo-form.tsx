@@ -14,12 +14,13 @@ export function PhotoForm({ slot: { target, id, name, photo }, hint, close }: Pr
     defaultValues: { photo },
     validators: { onChange: photoFormSchema },
     onSubmit: async ({ value }) => {
-      await save.mutateAsync({ target, id, form: value }).then(close, () => {});
+      await save.mutateAsync({ target, id, form: value });
+      close();
     },
   });
   return (
     <form.AppForm>
-      <DrawerForm title={name} description={hint}>
+      <DrawerForm draft={`photo:${target}:${id ?? ''}`} title={name} description={hint}>
         <form.AppField name="photo">
           {(field) => <field.PhotoField label="Photo" upload={upload} />}
         </form.AppField>
