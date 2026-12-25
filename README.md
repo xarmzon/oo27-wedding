@@ -103,8 +103,8 @@ https://oo27-wedding.xarmzon.workers.dev still works.
 **Publish** in the admin deploys `main` again with the newest content from the database. Setting it up is in
 [docs/DATA.md](docs/DATA.md#turning-on-publish). Without a `BUILD_TOKEN`, a build uses the approved design’s content.
 
-Database migrations don't run on deploy. After merging a change that adds one, run `pnpm db:migrate:prod`. For a preview,
-run `pnpm db:migrate:preview`.
+Database migrations don't run on deploy. Before merging a change that adds a column or a table, run `pnpm db:migrate:prod`,
+because the new code needs it from its first minute. For a preview, run `pnpm db:migrate:preview`.
 
 ## Find your way around
 
