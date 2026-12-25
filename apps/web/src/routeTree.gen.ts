@@ -20,6 +20,7 @@ import { Route as AdminAsoEbiRouteImport } from './routes/admin/aso-ebi'
 import { Route as AdminGamesRouteImport } from './routes/admin/games'
 import { Route as AdminGuestsRouteImport } from './routes/admin/guests'
 import { Route as AdminModerationRouteImport } from './routes/admin/moderation'
+import { Route as AdminMoneyRouteImport } from './routes/admin/money'
 import { Route as AdminPublishRouteImport } from './routes/admin/publish'
 import { Route as AdminSettingsRouteImport } from './routes/admin/settings'
 import { Route as ApiAsoOrdersRouteImport } from './routes/api/aso-orders'
@@ -85,6 +86,11 @@ const AdminGuestsRoute = AdminGuestsRouteImport.update({
 const AdminModerationRoute = AdminModerationRouteImport.update({
   id: '/moderation',
   path: '/moderation',
+  getParentRoute: () => AdminRouteRoute,
+} as any)
+const AdminMoneyRoute = AdminMoneyRouteImport.update({
+  id: '/money',
+  path: '/money',
   getParentRoute: () => AdminRouteRoute,
 } as any)
 const AdminPublishRoute = AdminPublishRouteImport.update({
@@ -153,6 +159,7 @@ export interface FileRoutesByFullPath {
   '/admin/games': typeof AdminGamesRoute
   '/admin/guests': typeof AdminGuestsRoute
   '/admin/moderation': typeof AdminModerationRoute
+  '/admin/money': typeof AdminMoneyRoute
   '/admin/publish': typeof AdminPublishRoute
   '/admin/settings': typeof AdminSettingsRoute
   '/api/aso-orders': typeof ApiAsoOrdersRoute
@@ -176,6 +183,7 @@ export interface FileRoutesByTo {
   '/admin/games': typeof AdminGamesRoute
   '/admin/guests': typeof AdminGuestsRoute
   '/admin/moderation': typeof AdminModerationRoute
+  '/admin/money': typeof AdminMoneyRoute
   '/admin/publish': typeof AdminPublishRoute
   '/admin/settings': typeof AdminSettingsRoute
   '/api/aso-orders': typeof ApiAsoOrdersRoute
@@ -201,6 +209,7 @@ export interface FileRoutesById {
   '/admin/games': typeof AdminGamesRoute
   '/admin/guests': typeof AdminGuestsRoute
   '/admin/moderation': typeof AdminModerationRoute
+  '/admin/money': typeof AdminMoneyRoute
   '/admin/publish': typeof AdminPublishRoute
   '/admin/settings': typeof AdminSettingsRoute
   '/api/aso-orders': typeof ApiAsoOrdersRoute
@@ -227,6 +236,7 @@ export interface FileRouteTypes {
     | '/admin/games'
     | '/admin/guests'
     | '/admin/moderation'
+    | '/admin/money'
     | '/admin/publish'
     | '/admin/settings'
     | '/api/aso-orders'
@@ -250,6 +260,7 @@ export interface FileRouteTypes {
     | '/admin/games'
     | '/admin/guests'
     | '/admin/moderation'
+    | '/admin/money'
     | '/admin/publish'
     | '/admin/settings'
     | '/api/aso-orders'
@@ -274,6 +285,7 @@ export interface FileRouteTypes {
     | '/admin/games'
     | '/admin/guests'
     | '/admin/moderation'
+    | '/admin/money'
     | '/admin/publish'
     | '/admin/settings'
     | '/api/aso-orders'
@@ -382,6 +394,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminModerationRouteImport
       parentRoute: typeof AdminRouteRoute
     }
+    '/admin/money': {
+      id: '/admin/money'
+      path: '/money'
+      fullPath: '/admin/money'
+      preLoaderRoute: typeof AdminMoneyRouteImport
+      parentRoute: typeof AdminRouteRoute
+    }
     '/admin/publish': {
       id: '/admin/publish'
       path: '/publish'
@@ -468,6 +487,7 @@ interface AdminRouteRouteChildren {
   AdminGamesRoute: typeof AdminGamesRoute
   AdminGuestsRoute: typeof AdminGuestsRoute
   AdminModerationRoute: typeof AdminModerationRoute
+  AdminMoneyRoute: typeof AdminMoneyRoute
   AdminPublishRoute: typeof AdminPublishRoute
   AdminSettingsRoute: typeof AdminSettingsRoute
   AdminIndexRoute: typeof AdminIndexRoute
@@ -482,6 +502,7 @@ const AdminRouteRouteChildren: AdminRouteRouteChildren = {
   AdminGamesRoute: AdminGamesRoute,
   AdminGuestsRoute: AdminGuestsRoute,
   AdminModerationRoute: AdminModerationRoute,
+  AdminMoneyRoute: AdminMoneyRoute,
   AdminPublishRoute: AdminPublishRoute,
   AdminSettingsRoute: AdminSettingsRoute,
   AdminIndexRoute: AdminIndexRoute,

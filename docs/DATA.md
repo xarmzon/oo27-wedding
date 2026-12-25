@@ -50,6 +50,16 @@ Write it in `packages/db/src/schema/*.ts`. Indexes are noted per table.
 | `scores` | game (`quiz`\|`puzzle`\|`memory`), nickname, value (int), better (`high`\|`low`), voterHash, hidden | game + value |
 | `guest_uploads` | imageKey, uploaderName, status (`pending`\|`approved`\|`hidden`), sizeBytes, contentType | status |
 
+**Money (admin only, never in the snapshot or the public API)**
+
+| Table | Columns | Index |
+|---|---|---|
+| `expenses` | name, side (`groom`\|`bride`\|`wedding`), category, vendor, phoneE164, qty, unitPriceKobo, dueOn (`2027-03-31`), bought, note, deletedAt | |
+| `expense_payments` | expenseId, amountKobo, paidOn, paidBy (`groom`\|`bride`\|`both`\|`groom_family`\|`bride_family`\|`someone_else`), reference, deletedAt | expenseId |
+| `budgets` | scope (unique: `total`, `side_groom`, `category_food`…), amountKobo | |
+
+Totals, balances and statuses are worked out in `packages/core/src/expenses.ts` and never stored.
+
 **System**
 
 | Table | Columns |

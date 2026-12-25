@@ -14,6 +14,7 @@
 @source not "../../../../apps/web/src/features/games";
 @source not "../../../../apps/web/src/features/guests";
 @source not "../../../../apps/web/src/features/moderation";
+@source not "../../../../apps/web/src/features/money";
 @source not "../../../../apps/web/src/features/photos";
 @source not "../../../../apps/web/src/features/publish";
 @source not "../../../../apps/web/src/features/settings";

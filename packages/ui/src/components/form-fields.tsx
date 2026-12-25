@@ -186,7 +186,10 @@ export function SelectField({
   );
 }
 
-type ChipsFieldProps = GroupProps & { options: readonly string[]; className?: string };
+type ChipsFieldProps = GroupProps & {
+  options: readonly (string | { value: string; label: string })[];
+  className?: string;
+};
 
 /** One choice from a few short ones, all in view. */
 export function ChipsField({ options, className, ...group }: ChipsFieldProps) {
@@ -200,11 +203,15 @@ export function ChipsField({ options, className, ...group }: ChipsFieldProps) {
         className={cn('flex flex-wrap', className)}
         onValueChange={(value) => handleChange(String(value))}
       >
-        {options.map((option) => (
-          <RadioChip key={option} value={option}>
-            {option}
-          </RadioChip>
-        ))}
+        {options.map((option) => {
+          const { value, label } =
+            typeof option === 'string' ? { value: option, label: option } : option;
+          return (
+            <RadioChip key={value} value={value}>
+              {label}
+            </RadioChip>
+          );
+        })}
       </RadioGroup>
     </FormFieldGroup>
   );

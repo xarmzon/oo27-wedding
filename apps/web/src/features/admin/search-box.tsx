@@ -7,9 +7,16 @@ type Props = {
   onText: (text: string) => void;
   searched: string;
   onSearch: (q?: string) => void;
+  placeholder?: string;
 };
 
-export function SearchBox({ text, onText, searched, onSearch }: Props) {
+export function SearchBox({
+  text,
+  onText,
+  searched,
+  onSearch,
+  placeholder = 'Name or phone',
+}: Props) {
   const id = useId();
   const search = useEffectEvent(() => {
     if (text.trim() !== searched) onSearch(text.trim() || undefined);
@@ -25,7 +32,7 @@ export function SearchBox({ text, onText, searched, onSearch }: Props) {
       <Input
         id={id}
         type="search"
-        placeholder="Name or phone"
+        placeholder={placeholder}
         value={text}
         onChange={(event) => onText(event.target.value)}
       />
