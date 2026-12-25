@@ -28,7 +28,7 @@ export const WhoseFields = withFieldGroup({
       <>
         <WithTip
           about="Whose is it?"
-          tip="Groom or Bride for what is only for one of you. Wedding for what you share."
+          tip="Groom or Bride for what is only for one of you. Wedding for what you share. A gift to each other goes under whoever buys it."
         >
           <group.AppField name="side">
             {(field) => (

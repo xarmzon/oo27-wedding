@@ -2,8 +2,10 @@ import type { BudgetScope } from '@oo27/core/expenses';
 
 export const budgetHints: Record<BudgetScope, string> = {
   total: 'The most you want to spend on everything together. Every expense counts towards it.',
-  side_groom: 'Everything marked “Groom”: his agbada, suits, shoes, locs and so on.',
-  side_bride: 'Everything marked “Bride”: her gown, make-up, gele, hair, nails and so on.',
+  side_groom:
+    'Everything marked “Groom”: his agbada, suits, shoes, locs, his gift to the bride and so on.',
+  side_bride:
+    'Everything marked “Bride”: her gown, make-up, gele, hair, nails, her gift to the groom and so on.',
   side_wedding: 'Everything you share: the hall, food, music and all the categories below.',
   category_venue: 'The hall or grounds, with any deposit, cleaning, power and security.',
   category_food: 'The caterer, cooking, small chops, the cake and the people who serve.',
