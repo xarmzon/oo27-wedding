@@ -11,6 +11,7 @@
 @source not "../../../../apps/web/src/features/aso-ebi";
 @source not "../../../../apps/web/src/features/content";
 @source not "../../../../apps/web/src/features/dashboard";
+@source not "../../../../apps/web/src/features/calculations";
 @source not "../../../../apps/web/src/features/games";
 @source not "../../../../apps/web/src/features/guests";
 @source not "../../../../apps/web/src/features/moderation";
