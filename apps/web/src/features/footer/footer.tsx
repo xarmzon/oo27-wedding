@@ -9,6 +9,14 @@ const TAPS = 7;
 /** It starts loading here, to be ready by the last tap. */
 const CURIOUS = 4;
 
+function hint(taps: number, secret: { isFetching: boolean; isError: boolean }) {
+  const left = TAPS - taps;
+  if (taps === 0) return `Psst… we hid a secret here. Tap our logo ${TAPS} times to open it.`;
+  if (left > 0) return left === 1 ? 'One more tap…' : `Keep going! ${left} more taps…`;
+  if (secret.isFetching) return 'Opening it…';
+  return secret.isError ? 'That didn’t open. Tap the logo again.' : 'You found it!';
+}
+
 type Props = { bride: string; groom: string; day: string; hashtag: string };
 
 export function Footer({ bride, groom, day, hashtag }: Props) {
@@ -25,6 +33,7 @@ export function Footer({ bride, groom, day, hashtag }: Props) {
     },
     enabled: taps >= CURIOUS,
     staleTime: Number.POSITIVE_INFINITY,
+    retry: 1,
   });
   function tap() {
     setTaps((count) => Math.min(TAPS, count + 1));
@@ -54,7 +63,9 @@ export function Footer({ bride, groom, day, hashtag }: Props) {
         />
       </button>
       <p className="mt-5 font-semibold text-[17px] text-ivory md:hidden">With love, {names}</p>
-      <p className="mt-3 text-[13px] md:mt-1.5">psst… there’s a secret hidden on this page.</p>
+      <p role="status" className="mt-3 min-h-[2lh] text-balance text-[15px] md:mt-1.5 md:min-h-0">
+        {hint(taps, secret)}
+      </p>
       <div className="mx-auto mt-6 flex max-w-5xl flex-col items-center gap-2 md:flex-row md:justify-between">
         <p>
           <span className="hidden md:inline">{names} · </span>
