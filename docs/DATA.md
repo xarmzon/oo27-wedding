@@ -20,7 +20,7 @@ Write it in `packages/db/src/schema/*.ts`. Indexes are noted per table.
 
 | Table | Columns |
 |---|---|
-| `settings` | `key` (pk), `value` (json), `updatedBy`. Keys follow `seed.settings` (weddingDateTime, venue, venueVisible, invitationReleased, liveStreamUrl, liveStreamOpensAt, guestUploadsOpenAt, asoEbiDeadline, goingCountOffset, bank{…,visible}, shareText, secretMessage, seo{title,description,ogImageKey,ogImageAlt}, asoEbiMessage, heroPhoto{key,alt}, moderation{wishes:'pre'\|'post', songs:'pre'\|'post'}) |
+| `settings` | `key` (pk), `value` (json), `updatedBy`. Keys follow `seed.settings` (weddingDateTime, venue, venueVisible, invitationReleased, liveStreamUrl, liveStreamOpensAt, guestUploadsOpenAt, asoEbiDeadline, goingCountOffset, bank{…,visible}, shareText, secretMessage, seo{title,description,ogImageKey,ogImageAlt}, asoEbiMessage, heroPhoto{key,alt}, moderation{wishes:'pre'\|'post', songs:'pre'\|'post'}, squadVisible, shown when missing) |
 | `story_milestones` | eyebrow, title, text, imageKey, imageAlt, sort |
 | `memories` | n (1–6, unique), title, text, imageKey, imageAlt, unlockAt |
 | `moments` | caption, imageKey, imageAlt, sort |

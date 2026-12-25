@@ -21,6 +21,30 @@ test('the overview leads to each part and back', async ({ page }) => {
   await expect(squad).toBeVisible();
 });
 
+test('the whole squad section can be turned off and on', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'There is one switch, and phones would change it at the same time.');
+  await open(page, 'squad');
+  const show = page.getByRole('switch', { name: 'Show “Meet the squad” on the site' });
+  await expect(show).toBeChecked();
+  const saved = page.waitForResponse((response) => response.request().method() === 'POST');
+  await show.click();
+  await saved;
+  await expect(page.getByText('Guests won’t see the section.')).toBeVisible();
+  await expect(row(page, 'Best man')).toBeVisible();
+
+  const card = page.locator('main').getByRole('link', { name: /^Squad/ });
+  await page.getByRole('link', { name: 'Back to all content' }).click();
+  await expect(card).toContainText('Hidden');
+  await page.reload();
+  await expect(card).toContainText('Hidden', { timeout: 20_000 });
+
+  await card.click();
+  await show.click();
+  await expect(show).toBeChecked();
+  await page.getByRole('link', { name: 'Back to all content' }).click();
+  await expect(card).not.toContainText('Hidden');
+});
+
 test('an unknown part goes back to the overview', async ({ page }) => {
   await page.goto('/admin/content/nope');
   await expect(page).toHaveURL(/\/admin\/content$/, { timeout: 20_000 });

@@ -50,6 +50,7 @@ export function ContentPage() {
                 <CardText
                   {...blocks[block]}
                   badge={count > 0 && `${count} ${count === 1 ? 'placeholder' : 'placeholders'}`}
+                  isHidden={block === 'squad' && !data.squadVisible}
                   total={data[block].length}
                 />
               </Link>
@@ -64,9 +65,9 @@ export function ContentPage() {
 const card =
   'flex h-full items-center gap-4 rounded-2xl border bg-card p-4 transition-colors hover:border-primary/40';
 
-type CardProps = Block & { badge: string | false; total: number };
+type CardProps = Block & { badge: string | false; isHidden?: boolean; total: number };
 
-const CardText = ({ title, about, icon: Icon, badge, total }: CardProps) => (
+const CardText = ({ title, about, icon: Icon, badge, isHidden, total }: CardProps) => (
   <>
     <span className="grid size-11 shrink-0 place-items-center rounded-full bg-secondary text-secondary-foreground">
       <Icon className="size-5" aria-hidden />
@@ -74,7 +75,10 @@ const CardText = ({ title, about, icon: Icon, badge, total }: CardProps) => (
     <span className="grid min-w-0 flex-1 gap-1">
       <span className="font-semibold">{title}</span>
       <span className="text-muted-foreground text-sm">{about}</span>
-      {badge && <Badge variant="secondary">{badge}</Badge>}
+      <span className="flex flex-wrap gap-2 empty:hidden">
+        {badge && <Badge variant="secondary">{badge}</Badge>}
+        {isHidden && <Badge variant="outline">Hidden</Badge>}
+      </span>
     </span>
     <span className="text-muted-foreground tabular-nums">
       {total}

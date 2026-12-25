@@ -5,9 +5,10 @@ import { Navigate, useNavigate, useParams, useSearch } from '@tanstack/react-rou
 import type { ReactNode } from 'react';
 import { BlockHeader } from './block-header.tsx';
 import { blocks } from './blocks.ts';
-import { ColoursBlock, FaqBlock, MomentsBlock, NotesBlock, SquadBlock } from './list-blocks.tsx';
+import { ColoursBlock, FaqBlock, MomentsBlock, NotesBlock } from './list-blocks.tsx';
 import { MemoriesBlock } from './memories-block.tsx';
 import { type Content, contentOptions } from './queries.ts';
+import { SquadBlock } from './squad-block.tsx';
 import { StoryBlock } from './story-block.tsx';
 import { TravelBlock } from './travel-block.tsx';
 
@@ -37,7 +38,7 @@ function Block({ block, content }: { block: ContentBlock; content: Content }): R
     case 'moments':
       return <MomentsBlock rows={content.moments} />;
     case 'squad':
-      return <SquadBlock rows={content.squad} />;
+      return <SquadBlock content={content} />;
     case 'faq':
       return <FaqBlock rows={content.faq} />;
     case 'travel':

@@ -1,4 +1,5 @@
 import {
+  isSquadShown,
   type ListKind,
   type MemoryForm,
   type SaveItem,
@@ -149,7 +150,16 @@ export async function listContent(db: Db) {
     db
       .select({ key: settings.key, value: settings.value })
       .from(settings)
-      .where(inArray(settings.key, ['storyQuote', 'signup', 'quiz', 'weddingDateTime', HERO])),
+      .where(
+        inArray(settings.key, [
+          'storyQuote',
+          'squadVisible',
+          'signup',
+          'quiz',
+          'weddingDateTime',
+          HERO,
+        ]),
+      ),
   ]);
   const setting = (key: string) => texts.find((row) => row.key === key)?.value;
   const quote = setting('storyQuote');
@@ -173,6 +183,7 @@ export async function listContent(db: Db) {
     weddingAt: typeof wedding === 'string' ? wedding : null,
     hero: photoSchema.safeParse(setting(HERO)).data,
     quote: typeof quote === 'string' ? quote : '',
+    squadVisible: isSquadShown(setting('squadVisible')),
     cities: signup?.fromOptions ?? [],
   };
 }
@@ -318,6 +329,9 @@ export async function saveTab(db: Db, actor: string, id: string, form: TabForm) 
 
 export const saveQuote = (db: Db, actor: string, quote: string) =>
   saveValues(db, actor, { storyQuote: quote });
+
+export const showSquad = (db: Db, actor: string, visible: boolean) =>
+  saveValues(db, actor, { squadVisible: visible });
 
 export async function savePerGame(db: Db, actor: string, perGame: number) {
   const showing = await db.$count(

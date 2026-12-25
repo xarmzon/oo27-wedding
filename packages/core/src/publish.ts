@@ -48,6 +48,7 @@ export const settingNames: Record<string, string> = {
   shareText: 'Share message',
   secretMessage: 'Secret message',
   storyQuote: 'Story quote',
+  squadVisible: 'Showing the squad',
   quiz: 'Questions per game',
   heroPhoto: 'Main photo',
   moderation: 'Approving wishes and songs',
