@@ -36,6 +36,8 @@ type Run<Call extends WriteCall> = (
   db: Db,
   data: PublicData<Call>,
   ipHash: string,
+  /** For anything else that must not be stored as it is, such as the ID of a phone. */
+  hash: (text: string) => Promise<string>,
 ) => Promise<PublicOutput<Call>>;
 
 const noStore = { 'Cache-Control': 'no-store' };
@@ -56,10 +58,11 @@ export async function publicWrite<Call extends WriteCall>(
     const ip = request.headers.get('CF-Connecting-IP');
     if (!(await isPerson(checked.data.turnstile, turnstileSecret, ip))) throw new Refused('robot');
 
-    const ipHash = await saltedHash(salt, ip ?? '');
+    const hash = (text: string) => saltedHash(salt, text);
+    const ipHash = await hash(ip ?? '');
     if (!(await limiter.limit({ key: ipHash })).success) throw new Refused('tooMany');
 
-    const result = await run(db, checked.data as PublicData<Call>, ipHash);
+    const result = await run(db, checked.data as PublicData<Call>, ipHash, hash);
     return Response.json(output.parse(result), { headers: noStore });
   } catch (error) {
     if (!(error instanceof Refused)) console.error(`Public call ${call} failed`, error);

@@ -111,7 +111,7 @@ Every write: zod → Turnstile → rate limit (`RL_PUBLIC`, keyed by ipHash) →
 | `songs`, `suggestSong`, `voteSong` | `/api/songs`, `/api/songs/votes` | the top 50; a suggestion also counts as a vote | 6 |
 | `likely`, `voteLikely` | `/api/likely`, `/api/likely/votes` | votes for Sayo and Kayode | 5 |
 | `predictions`, `votePrediction` | `/api/predictions`, `/api/predictions/votes` | votes and answers of revealed predictions only | 5 |
-| `scores`, `sendScore` | `/api/scores` | the top 10 of a game. Impossible scores are refused (quiz above the number of questions, puzzle under 8 moves, memory under 10 s). One a minute per game and device | 5 |
+| `scores`, `sendScore` | `/api/scores` | the top 10 of a game, with each nickname on a phone once, at its best. A banned nickname is saved but hidden, and the answer doesn't say so. Impossible scores are refused (quiz above the number of questions, puzzle under 8 moves, memory under 10 s). One a minute per game, for each nickname on a device | 5 |
 | `sendPhoto` | `POST /api/photos` | from the wedding day, a photo already shrunk to at most 1.5 MB, 30 per device, waiting for approval | 8 |
 | | `GET /media/<key>` | streams from R2 with `Cache-Control: public, max-age=31536000, immutable`. A memory's photo is 404 before its `unlockAt` | 1 |
 
