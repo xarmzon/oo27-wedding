@@ -6,7 +6,8 @@
 |---|---|---|
 | `DB` | D1 | `oo27-prod`, plus `oo27-preview` for the preview environment and local dev |
 | `MEDIA` | R2 | `oo27-media`, plus `oo27-media-preview`. Private bucket, served only through the Worker |
-| `RL_PUBLIC` | Rate Limiting | e.g. 10 writes / 60 s per key on public endpoints |
+| `RL_PUBLIC` | Rate Limiting | 10 writes / 60 s per key on public endpoints |
+| `RL_VOTES` | Rate Limiting | 60 votes / 60 s per key, because a guest answers every question in one go |
 | `ASSETS` | Static Assets | prerendered pages and the client build |
 
 The other values and secrets are in [CLOUDFLARE.md](CLOUDFLARE.md): what each one does, and how to set it.
@@ -76,7 +77,7 @@ Totals, balances and statuses are worked out in `packages/core/src/expenses.ts` 
 | `publish_log` | actorEmail, triggeredAt, buildId (nullable), status, note |
 | `banned_terms` | term. Auto-flags wishes, songs and nicknames |
 
-`voterHash = HMAC_SHA256(HASH_SALT, ip + ua + date-bucket)`, used to de-duplicate votes. Store no raw IPs.
+`voterHash = HMAC_SHA256(HASH_SALT, device)`, used to de-duplicate votes. Store no raw IPs.
 
 ## Server functions (admin)
 
@@ -100,7 +101,7 @@ Naming: `admin.<feature>.<verb>`. One file per feature in `apps/web/src/server/a
 
 The contracts are in `packages/core/src/public-api.ts`: the address, input and output of every call, the reasons for a refusal and the words guests see. The endpoints ship with their pages, in the phase shown. Server and page both take their types from `publicApi`, so they can't drift apart.
 
-Every write: zod → Turnstile → rate limit (`RL_PUBLIC`, keyed by ipHash) → banned-terms flag → insert.
+Every write: zod → Turnstile → rate limit (`RL_PUBLIC`, or `RL_VOTES` for votes, keyed by ipHash) → banned-terms flag → insert.
 
 | Call | Address | Does | Phase |
 |---|---|---|---|
@@ -109,14 +110,14 @@ Every write: zod → Turnstile → rate limit (`RL_PUBLIC`, keyed by ipHash) →
 | `order` | `POST /api/aso-orders` | reserves aso-ebi. with an earlier `id`, changes that order. `closed` after the deadline, `soldOut` without enough stock, `started` once we took a payment or moved it on | 4 |
 | `wishes`, `sendWish` | `/api/wishes` | approved wishes, 20 at a time; a new one waits or shows at once, per the moderation setting | 6 |
 | `songs`, `suggestSong`, `voteSong` | `/api/songs`, `/api/songs/votes` | the top 50; a suggestion also counts as a vote | 6 |
-| `likely`, `voteLikely` | `/api/likely`, `/api/likely/votes` | votes for Sayo and Kayode | 5 |
-| `predictions`, `votePrediction` | `/api/predictions`, `/api/predictions/votes` | votes and answers of revealed predictions only | 5 |
+| `likely`, `voteLikely` | `/api/likely`, `/api/likely/votes` | votes for Sayo and Kayode on each question. A second vote changes nothing, and answers with the first one | 5 |
+| `predictions`, `votePrediction` | `/api/predictions`, `/api/predictions/votes` | votes and answers of revealed predictions only. A vote answers with only its own choice, so the count stays secret. `closed` after the reveal | 5 |
 | `scores`, `sendScore` | `/api/scores` | the top 10 of a game, with each nickname on a phone once, at its best. A banned nickname is saved but hidden, and the answer doesn't say so. Impossible scores are refused (quiz above the number of questions, puzzle under 8 moves, memory under 10 s). One a minute per game, for each nickname on a device | 5 |
 | `sendPhoto` | `POST /api/photos` | from the wedding day, a photo already shrunk to at most 1.5 MB, 30 per device, waiting for approval | 8 |
 | | `GET /media/<key>` | streams from R2 with `Cache-Control: public, max-age=31536000, immutable`. A memory's photo is 404 before its `unlockAt` | 1 |
 
 - A refusal is `{ error, fields? }` with the status from `refusals`. `fields` has a message for each wrong field.
-- `device` is a random ID the browser keeps. The server stores only an HMAC of it, made with `HASH_SALT`.
+- `device` is a random ID the browser keeps. Each person who votes on a shared phone gets one of their own. The server stores only an HMAC of it, made with `HASH_SALT`.
 - The file loads zod and the phone rules. A page may import its **types** freely, but must load its schemas together with the form, to stay inside the JS budget.
 
 ## Content snapshot (how prerendering gets admin content)
