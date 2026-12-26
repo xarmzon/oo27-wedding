@@ -8,6 +8,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@oo27/ui/components/dropdown-menu';
+import { Link } from '@tanstack/react-router';
 import {
   BanknoteIcon,
   EllipsisIcon,
@@ -15,14 +16,23 @@ import {
   PencilIcon,
   ReceiptTextIcon,
   ShoppingBagIcon,
+  SquareKanbanIcon,
   Trash2Icon,
+  UnlinkIcon,
 } from 'lucide-react';
 import type { OpenDialog } from './money-dialogs.tsx';
 import { useMoneyMutations } from './queries.ts';
 
-export function ExpenseMenu({ expense, open }: { expense: Expense; open: OpenDialog }) {
-  const { setBought } = useMoneyMutations();
-  const { payments, bought } = expense;
+type Props = {
+  expense: Expense;
+  open: OpenDialog;
+  /** Shown on its card already. */
+  isOnCard?: boolean;
+};
+
+export function ExpenseMenu({ expense, open, isOnCard }: Props) {
+  const { setBought, linkToCard } = useMoneyMutations();
+  const { id, payments, bought, card } = expense;
   return (
     <DropdownMenu>
       <DropdownMenuTrigger
@@ -49,6 +59,21 @@ export function ExpenseMenu({ expense, open }: { expense: Expense; open: OpenDia
           <PencilIcon />
           Edit
         </DropdownMenuItem>
+        {isOnCard ? (
+          <DropdownMenuItem
+            onClick={() => linkToCard.mutate({ kind: 'expense', id, taskId: null })}
+          >
+            <UnlinkIcon />
+            Take off this card
+          </DropdownMenuItem>
+        ) : (
+          card && (
+            <DropdownMenuItem render={<Link to="/admin/board" search={{ card: card.id }} />}>
+              <SquareKanbanIcon />
+              Open its card
+            </DropdownMenuItem>
+          )
+        )}
         {expense.phoneE164 && (
           <DropdownMenuItem
             render={

@@ -11,6 +11,7 @@ import {
   DropdownMenuTrigger,
 } from '@oo27/ui/components/dropdown-menu';
 import { CopyIcon, EllipsisIcon, PencilIcon, Trash2Icon, TriangleAlertIcon } from 'lucide-react';
+import { OnCard } from '../money/on-card.tsx';
 import type { Money } from '../money/queries.ts';
 import { AddMenu } from './add-menu.tsx';
 import type { CalculationDialog } from './calculations-page.tsx';
@@ -45,6 +46,7 @@ export function CalculationCard({ calculation, money, open }: Props) {
           <p className="text-muted-foreground text-sm">
             {[sideLabels[side], category && categoryLabels[category]].filter(Boolean).join(' · ')}
           </p>
+          <OnCard card={calculation.card} />
         </div>
         <p className="font-semibold text-xl tabular-nums">{formatNaira(sum.totalKobo)}</p>
       </div>

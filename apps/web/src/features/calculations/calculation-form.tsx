@@ -1,3 +1,4 @@
+import type { Task } from '@oo27/core/board';
 import {
   type Calculation,
   calculate,
@@ -70,16 +71,20 @@ const typed = ({ guests, lines, adjust, percent }: Values) => ({
 
 type Props = {
   calculation?: Calculation;
+  /** The card a new calculation is added from. */
+  task?: Task;
   isCopy?: boolean;
   money: Money;
   close: () => void;
-  compare: (ids: [string, string]) => void;
+  /** Shows a copy beside the first one after it is saved. */
+  compare?: (ids: [string, string]) => void;
 };
 
-export function CalculationForm({ calculation, isCopy = false, money, close, compare }: Props) {
+export function CalculationForm(props: Props) {
+  const { calculation, task, isCopy = false, money, close, compare } = props;
   const { saveCalculation } = useMoneyMutations();
   const [opened] = useState(() => {
-    if (!calculation) return empty;
+    if (!calculation) return task ? { ...empty, name: task.title, side: task.side } : empty;
     return isCopy ? toCopy(calculation) : toForm(calculation);
   });
   const id = isCopy ? undefined : calculation?.id;
@@ -87,12 +92,16 @@ export function CalculationForm({ calculation, isCopy = false, money, close, com
     defaultValues: opened,
     validators: { onChange: calculationFormSchema },
     onSubmit: async ({ value }) => {
-      const saved = await saveCalculation.mutateAsync({ id, form: value });
-      if (isCopy && calculation) compare([calculation.id, saved]);
+      const saved = await saveCalculation.mutateAsync({ id, taskId: task?.id, form: value });
+      if (isCopy && calculation && compare) compare([calculation.id, saved]);
       else close();
     },
   });
-  const draft = isCopy ? `calculation-copy:${calculation?.id}` : `calculation:${id ?? 'new'}`;
+  const draft = task
+    ? `calculation-on:${task.id}`
+    : isCopy
+      ? `calculation-copy:${calculation?.id}`
+      : `calculation:${id ?? 'new'}`;
 
   return (
     <form.AppForm>
@@ -100,7 +109,9 @@ export function CalculationForm({ calculation, isCopy = false, money, close, com
         draft={draft}
         title={isCopy ? 'Copy to compare' : id ? 'Edit calculation' : 'Add calculation'}
         description={
-          isCopy ? 'Change what is different. You see both side by side after you save.' : undefined
+          isCopy
+            ? 'Change what is different. You see both side by side after you save.'
+            : task && `It goes on the card “${task.title}”.`
         }
       >
         <form.AppField name="name">

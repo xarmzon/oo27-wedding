@@ -17,7 +17,7 @@ const sections = {
   'the dashboard and guests': ['', 'guests'],
   'aso-ebi': ['aso-ebi', 'aso-ebi?tab=packages', 'aso-ebi?tab=summary'],
   money: ['money', 'money?tab=expenses', 'money?tab=budgets', 'calculations'],
-  'the board and notes': ['board', 'board?tab=notes'],
+  'the board and notes': ['board', 'board?tab=notes', 'board?tab=analysis'],
   moderation: ['moderation', 'moderation?tab=songs&status=approved', 'moderation?tab=leaderboard'],
   content: ['content', 'content/story', 'content/memories', 'content/travel', 'content/photos'],
   games: ['games', 'games?tab=puzzle', 'games?tab=likely', 'games?tab=predictions'],

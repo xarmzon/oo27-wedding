@@ -3,11 +3,13 @@ import { queryOptions, useMutation, useQueryClient } from '@tanstack/react-query
 import { useNavigate } from '@tanstack/react-router';
 import { toast } from 'sonner';
 import { isRefused } from '@/features/admin/is-refused.ts';
+import { planningKey } from '@/features/admin/planning-key.ts';
 import { saveFailed, useRemove, useSave } from '@/features/admin/use-save.ts';
 import { refreshQueries } from '@/lib/refresh.ts';
 import {
   addToExpenses,
   getMoney,
+  linkToCard,
   removeCalculation,
   removeExpense,
   removePayment,
@@ -23,7 +25,7 @@ import {
 
 export type Money = Awaited<ReturnType<typeof getMoney>>;
 
-export const moneyKeys = { all: ['admin', 'money'] as const };
+export const moneyKeys = { all: [...planningKey, 'money'] as const };
 
 export const moneyOptions = () =>
   queryOptions({
@@ -38,34 +40,34 @@ export function useMoneyMutations() {
   const queryClient = useQueryClient();
   return {
     save: useSave(
-      moneyKeys.all,
+      planningKey,
       (data: Parameters<typeof saveExpense>[0]['data']) => saveExpense({ data }),
       'Expense saved',
     ),
     remove: useRemove(
-      moneyKeys.all,
+      planningKey,
       (id) => removeExpense({ data: id }),
       (id) => restoreExpense({ data: id }),
       'Expense',
     ),
     pay: useSave(
-      moneyKeys.all,
+      planningKey,
       (data: Parameters<typeof savePayment>[0]['data']) => savePayment({ data }),
       'Payment saved',
     ),
     removePayment: useRemove(
-      moneyKeys.all,
+      planningKey,
       (id) => removePayment({ data: id }),
       (id) => restorePayment({ data: id }),
       'Payment',
     ),
     saveCalculation: useSave(
-      moneyKeys.all,
+      planningKey,
       (data: Parameters<typeof saveCalculation>[0]['data']) => saveCalculation({ data }),
       'Calculation saved',
     ),
     removeCalculation: useRemove(
-      moneyKeys.all,
+      planningKey,
       (id) => removeCalculation({ data: id }),
       (id) => restoreCalculation({ data: id }),
       'Calculation',
@@ -84,10 +86,17 @@ export function useMoneyMutations() {
         }
       },
       onError: saveFailed,
-      onSettled: () => refreshQueries(queryClient, moneyKeys.all),
+      onSettled: () => refreshQueries(queryClient, planningKey),
+    }),
+    linkToCard: useMutation({
+      mutationFn: (data: Parameters<typeof linkToCard>[0]['data']) => linkToCard({ data }),
+      onSuccess: (_, { taskId }) =>
+        toast.success(taskId ? 'Put on the card' : 'Taken off the card'),
+      onError: saveFailed,
+      onSettled: () => refreshQueries(queryClient, planningKey),
     }),
     saveBudgets: useSave(
-      moneyKeys.all,
+      planningKey,
       (data: Parameters<typeof saveBudgets>[0]['data']) => saveBudgets({ data }),
       'Budgets saved',
     ),
@@ -110,7 +119,7 @@ export function useMoneyMutations() {
       onSuccess: (_, { expense, bought }) =>
         toast.success(`${expense.name}: ${bought ? 'bought' : 'not bought yet'}`),
       onError: saveFailed,
-      onSettled: () => refreshQueries(queryClient, moneyKeys.all),
+      onSettled: () => refreshQueries(queryClient, planningKey),
     }),
   };
 }

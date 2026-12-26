@@ -16,6 +16,7 @@ import { useMemo } from 'react';
 import { ExpenseMenu } from './expense-actions.tsx';
 import { dueText, Estimate, ExpenseBadge, Paid } from './expense-status.tsx';
 import type { OpenDialog } from './money-dialogs.tsx';
+import { OnCard } from './on-card.tsx';
 
 type Props = { expenses: Expense[]; open: OpenDialog };
 
@@ -57,6 +58,7 @@ const createColumns = (open: OpenDialog) =>
         <div className="grid min-w-40 gap-1 whitespace-normal">
           <span className="font-medium">{expense.name}</span>
           <span className="text-muted-foreground text-xs">{about(expense)}</span>
+          <OnCard card={expense.card} />
           {expense.note && (
             <span className="line-clamp-2 text-muted-foreground text-xs">{expense.note}</span>
           )}
@@ -138,6 +140,7 @@ export function ExpenseCards({ expenses, open }: Props) {
               <Badges expense={expense} />
             </div>
             <p className="text-muted-foreground text-sm">{about(expense)}</p>
+            <OnCard card={expense.card} />
             {expense.dueOn && expense.owedKobo > 0 && (
               <p className="text-muted-foreground text-sm">Pay by {dueText(expense.dueOn)}</p>
             )}

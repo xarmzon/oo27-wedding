@@ -20,6 +20,7 @@ import {
   PencilIcon,
   SearchCheckIcon,
   Trash2Icon,
+  WalletIcon,
 } from 'lucide-react';
 import type { OpenDialog } from './board-dialogs.tsx';
 
@@ -64,6 +65,10 @@ export function TaskMenu({ task, move, open }: { task: Task; move: MoveTask; ope
       <DropdownMenuContent align="end" className="w-52">
         <MoveItems task={task} move={move} />
         <DropdownMenuSeparator />
+        <DropdownMenuItem onClick={() => open({ type: 'expense', task })}>
+          <WalletIcon />
+          Add expense
+        </DropdownMenuItem>
         <DropdownMenuItem onClick={() => open({ type: 'task', task })}>
           <PencilIcon />
           Edit

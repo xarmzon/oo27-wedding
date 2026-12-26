@@ -1,4 +1,5 @@
 import { env } from 'cloudflare:workers';
+import { linkToCardSchema } from '@oo27/core/board-money';
 import {
   addToExpensesSchema,
   calculationIdSchema,
@@ -30,7 +31,9 @@ export const saveExpense = createServerFn({ method: 'POST' })
   .middleware([requireAdmin])
   .validator(saveExpenseSchema)
   .handler(({ data, context }) =>
-    orNotFound(money.saveExpense(createDb(env.DB), context.adminEmail, data.id, data.form)),
+    orNotFound(
+      money.saveExpense(createDb(env.DB), context.adminEmail, data.id, data.form, data.taskId),
+    ),
   );
 
 export const setBought = createServerFn({ method: 'POST' })
@@ -83,6 +86,7 @@ export const saveCalculation = createServerFn({ method: 'POST' })
       context.adminEmail,
       data.id,
       data.form,
+      data.taskId,
     );
     if (!id) throw notFound();
     return id;
@@ -107,4 +111,11 @@ export const addToExpenses = createServerFn({ method: 'POST' })
   .validator(addToExpensesSchema)
   .handler(({ data, context }) =>
     money.addToExpenses(createDb(env.DB), context.adminEmail, data.id, data.lineIds),
+  );
+
+export const linkToCard = createServerFn({ method: 'POST' })
+  .middleware([requireAdmin])
+  .validator(linkToCardSchema)
+  .handler(({ data, context }) =>
+    orNotFound(money.linkToCard(createDb(env.DB), context.adminEmail, data)),
   );

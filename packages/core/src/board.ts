@@ -10,7 +10,7 @@ import {
 } from './enums.ts';
 import { daysUntil } from './time.ts';
 
-export const boardTabs = ['board', 'notes'] as const;
+export const boardTabs = ['board', 'notes', 'analysis'] as const;
 export const MOST_STEPS = 30;
 export const SOON_DAYS = 7;
 const LONGEST_TITLE = 80;

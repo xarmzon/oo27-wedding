@@ -140,6 +140,7 @@ const fields: Record<string, [label: string, format?: Format]> = {
     'Extra or discount',
     (value) => `${Math.abs(Number(value)) / 100}% ${Number(value) < 0 ? 'discount' : 'extra'}`,
   ],
+  card: ['Card'],
   details: ['Details'],
   doer: ['Who does it', oneOf(doerLabels)],
   doerName: ['Their name'],

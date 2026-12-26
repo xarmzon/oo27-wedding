@@ -1,4 +1,5 @@
 import { toKobo } from '@oo27/core/aso-ebi';
+import type { linkToCardSchema } from '@oo27/core/board-money';
 import { type CalculationValues, expensesFrom } from '@oo27/core/calculations';
 import type { ExpenseCategory } from '@oo27/core/enums';
 import {
@@ -13,10 +14,11 @@ import { normalisePhone } from '@oo27/core/phone';
 import { toIsoDay } from '@oo27/core/time';
 import { type Db, schema, ulid } from '@oo27/db';
 import { and, asc, desc, eq, isNull, ne, sql } from 'drizzle-orm';
+import type { z } from 'zod';
 import { audit } from './audit.ts';
 import { peopleComing } from './live.ts';
 
-const { asoOrders, budgets, calculations, expensePayments, expenses, settings } = schema;
+const { asoOrders, budgets, calculations, expensePayments, expenses, settings, tasks } = schema;
 
 const expenseColumns = {
   id: expenses.id,
@@ -33,6 +35,7 @@ const expenseColumns = {
   estimateKobo: expenses.estimateKobo,
   calculationId: expenses.calculationId,
   calculationLineId: expenses.calculationLineId,
+  taskId: expenses.taskId,
   createdAt: expenses.createdAt,
 };
 const paymentColumns = {
@@ -53,6 +56,7 @@ const calculationColumns = {
   lines: calculations.lines,
   adjustBps: calculations.adjustBps,
   note: calculations.note,
+  taskId: calculations.taskId,
 };
 
 const NO_CATEGORY = 'none';
@@ -61,12 +65,22 @@ const known = <Row extends { category: ExpenseCategory | typeof NO_CATEGORY }>(r
   category: row.category === NO_CATEGORY ? null : row.category,
 });
 
+/** D1 drops one of two columns with the same name in a batch, so the title has a name of its own. */
+const cardTitle = sql<string | null>`${tasks.title}`.as('card_title');
+/** A deleted card counts as none, and comes back with Undo. */
+const withCard = <Row extends { taskId: string | null; cardTitle: string | null }>({
+  taskId,
+  cardTitle: title,
+  ...row
+}: Row) => ({ ...row, card: taskId && title !== null ? { id: taskId, title } : null });
+
 /** The whole budget in one read. A wedding has a few hundred expenses at most, so the page sorts and adds up. */
 export async function getMoney(db: Db) {
   const [rows, payments, limits, [aso], [wedding], sums, [people]] = await db.batch([
     db
-      .select(expenseColumns)
+      .select({ ...expenseColumns, cardTitle })
       .from(expenses)
+      .leftJoin(tasks, and(eq(tasks.id, expenses.taskId), isNull(tasks.deletedAt)))
       .where(isNull(expenses.deletedAt))
       .orderBy(desc(expenses.createdAt), desc(expenses.id)),
     db
@@ -83,8 +97,9 @@ export async function getMoney(db: Db) {
       .where(and(isNull(asoOrders.deletedAt), ne(asoOrders.status, 'cancelled'))),
     db.select({ value: settings.value }).from(settings).where(eq(settings.key, 'weddingDateTime')),
     db
-      .select(calculationColumns)
+      .select({ ...calculationColumns, cardTitle })
       .from(calculations)
+      .leftJoin(tasks, and(eq(tasks.id, calculations.taskId), isNull(tasks.deletedAt)))
       .where(isNull(calculations.deletedAt))
       .orderBy(desc(calculations.createdAt), desc(calculations.id)),
     peopleComing(db),
@@ -92,14 +107,14 @@ export async function getMoney(db: Db) {
   return {
     expenses: rows.map((row) =>
       withTotals(
-        known(row),
+        withCard(known(row)),
         payments.filter(({ expenseId }) => expenseId === row.id),
       ),
     ),
     budgets: Object.fromEntries(
       limits.map(({ scope, amountKobo }) => [scope, amountKobo]),
     ) as Budgets,
-    calculations: sums.map(known),
+    calculations: sums.map((row) => withCard(known(row))),
     /** What a calculation counts when it follows the sign-ups. */
     coming: people?.total ?? 0,
     asoPaidKobo: aso?.paidKobo ?? 0,
@@ -110,6 +125,43 @@ export async function getMoney(db: Db) {
 const activeExpense = (id: string) => and(eq(expenses.id, id), isNull(expenses.deletedAt));
 const activePayment = (id: string) =>
   and(eq(expensePayments.id, id), isNull(expensePayments.deletedAt));
+
+const findCard = async (db: Db, id: string | null | undefined) =>
+  id
+    ? (
+        await db
+          .select({ id: tasks.id, title: tasks.title })
+          .from(tasks)
+          .where(and(eq(tasks.id, id), isNull(tasks.deletedAt)))
+      )[0]
+    : undefined;
+
+/** Puts an expense or a calculation on a card, or takes it off with null. */
+export async function linkToCard(
+  db: Db,
+  actor: string,
+  { kind, id, taskId }: z.output<typeof linkToCardSchema>,
+) {
+  const table = kind === 'expense' ? expenses : calculations;
+  const isActive = and(eq(table.id, id), isNull(table.deletedAt));
+  const [row] = await db.select({ taskId: table.taskId }).from(table).where(isActive);
+  const card = await findCard(db, taskId);
+  if (!row || (taskId && !card)) return false;
+  if (row.taskId === taskId) return true;
+  const was = await findCard(db, row.taskId);
+  await db.batch([
+    db.update(table).set({ taskId }).where(isActive),
+    audit(db, {
+      actor,
+      action: 'update',
+      entity: kind,
+      entityId: id,
+      before: { card: was?.title ?? null },
+      after: { card: card?.title ?? null },
+    }),
+  ]);
+  return true;
+}
 
 async function findExpense(db: Db, id: string) {
   const [row] = await db.select(expenseColumns).from(expenses).where(activeExpense(id));
@@ -123,6 +175,7 @@ export async function saveExpense(
   actor: string,
   id: string | undefined,
   form: ExpenseValues,
+  taskId?: string,
 ) {
   const after = {
     name: form.name,
@@ -147,9 +200,16 @@ export async function saveExpense(
     return true;
   }
   const created = ulid();
+  const card = await findCard(db, taskId);
   await db.batch([
-    db.insert(expenses).values({ id: created, ...row }),
-    audit(db, { actor, action: 'create', entity: 'expense', entityId: created, after }),
+    db.insert(expenses).values({ id: created, ...row, taskId: card?.id }),
+    audit(db, {
+      actor,
+      action: 'create',
+      entity: 'expense',
+      entityId: created,
+      after: { ...after, card: card?.title },
+    }),
   ]);
   return true;
 }
@@ -300,6 +360,7 @@ export async function saveCalculation(
   actor: string,
   id: string | undefined,
   form: CalculationValues,
+  taskId?: string,
 ) {
   const sign = { none: 0, extra: 100, discount: -100 }[form.adjust];
   const after = {
@@ -326,9 +387,16 @@ export async function saveCalculation(
     return id;
   }
   const created = ulid();
+  const card = await findCard(db, taskId);
   await db.batch([
-    db.insert(calculations).values({ id: created, ...row }),
-    audit(db, { actor, action: 'create', entity: 'calculation', entityId: created, after }),
+    db.insert(calculations).values({ id: created, ...row, taskId: card?.id }),
+    audit(db, {
+      actor,
+      action: 'create',
+      entity: 'calculation',
+      entityId: created,
+      after: { ...after, card: card?.title },
+    }),
   ]);
   return created;
 }
@@ -381,6 +449,8 @@ export async function addToExpenses(db: Db, actor: string, id: string, lineIds?:
         ...after,
         category: calculation.category ?? NO_CATEGORY,
         calculationId: id,
+        // What a card’s calculation becomes belongs to that card too.
+        taskId: calculation.taskId,
       }),
       audit(db, { actor, action: 'create', entity: 'expense', entityId: created, after }),
     ];

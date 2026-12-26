@@ -1,3 +1,4 @@
+import type { Task } from '@oo27/core/board';
 import type { Expense, ExpensePayment } from '@oo27/core/expenses';
 import { formatNaira } from '@oo27/core/money';
 import {
@@ -21,7 +22,7 @@ type ConfirmDialog =
   | { type: 'delete'; expense: Expense }
   | { type: 'delete-payment'; expense: Expense; payment: ExpensePayment };
 export type MoneyDialog =
-  | { type: 'expense'; expense?: Expense }
+  | { type: 'expense'; expense?: Expense; task?: Task }
   | { type: 'pay'; expense: Expense; payment?: ExpensePayment }
   | { type: 'payments'; expense: Expense }
   | { type: 'budgets' }
@@ -51,7 +52,7 @@ export function MoneyDialogs({ dialog, money, open, close, isMobile }: Props) {
       >
         <DrawerContent>
           {dialog?.type === 'expense' && (
-            <ExpenseForm expense={dialog.expense} money={money} close={close} />
+            <ExpenseForm expense={dialog.expense} task={dialog.task} money={money} close={close} />
           )}
           {dialog?.type === 'pay' && (
             <PaymentForm expense={dialog.expense} payment={dialog.payment} close={close} />

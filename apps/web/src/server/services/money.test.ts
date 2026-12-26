@@ -9,10 +9,12 @@ import { type Db, schema } from '@oo27/db';
 import { buildSeed } from '@oo27/db/seed';
 import { afterAll, beforeAll, beforeEach, expect, it } from 'vitest';
 import { listActivity } from './activity.ts';
+import { removeTask, restoreTask } from './board.ts';
 import { getLive } from './live.ts';
 import {
   addToExpenses,
   getMoney,
+  linkToCard,
   removeCalculation,
   removeExpense,
   removePayment,
@@ -37,6 +39,7 @@ const {
   signups,
   expensePayments,
   expenses,
+  tasks,
 } = schema;
 const actor = 'kayode@example.com';
 
@@ -53,6 +56,7 @@ beforeEach(async () => {
     db.delete(expensePayments),
     db.delete(expenses),
     db.delete(calculations),
+    db.delete(tasks),
     db.delete(signups),
     db.delete(budgets),
     db.delete(asoOrders),
@@ -293,6 +297,56 @@ it('adds the whole as one expense, which stays when the calculation goes', async
   expect((await getMoney(db)).calculations).toHaveLength(1);
   await db.delete(calculations);
   expect(await only()).toMatchObject({ calculationId: null, estimateKobo: 12_950_000 });
+});
+
+const onCards = async () => {
+  const { expenses, calculations } = await getMoney(db);
+  return [...expenses, ...calculations].map(({ card }) => card?.title ?? null);
+};
+const addCard = async (id: string, title: string) => {
+  await db.insert(tasks).values({ id, title, side: 'wedding' });
+  return id;
+};
+const HALL = '01HZZZZZZZZZZZZZZZZZZZZZZA';
+const FOOD = '01HZZZZZZZZZZZZZZZZZZZZZZB';
+
+it('adds an expense from a card, moves it to another one and takes it off', async () => {
+  await addCard(HALL, 'Choose the hall');
+  await addCard(FOOD, 'Taste the menu');
+  await saveExpense(db, actor, undefined, form(), HALL);
+  expect(await onCards()).toEqual(['Choose the hall']);
+  const [expense] = (await getMoney(db)).expenses;
+  if (!expense) throw new Error('No expense');
+  const link = (taskId: string | null, id = expense.id) =>
+    linkToCard(db, actor, { kind: 'expense', id, taskId });
+
+  await saveExpense(db, actor, expense.id, form({ name: 'Bigger hall' }));
+  expect(await onCards()).toEqual(['Choose the hall']);
+  expect(await link(FOOD)).toBe(true);
+  expect(await onCards()).toEqual(['Taste the menu']);
+  const { rows } = await listActivity(db, { area: 'expense', page: 1 });
+  expect(rows[0]?.details).toEqual([
+    { label: 'Card', before: 'Choose the hall', after: 'Taste the menu' },
+  ]);
+
+  await removeTask(db, actor, FOOD);
+  expect(await onCards()).toEqual([null]);
+  expect(await link(FOOD)).toBe(false);
+  await restoreTask(db, actor, FOOD);
+  expect(await onCards()).toEqual(['Taste the menu']);
+  await link(null);
+  expect(await onCards()).toEqual([null]);
+  expect(await link(HALL, HALL)).toBe(false);
+});
+
+it('puts what a card’s calculation becomes on the same card', async () => {
+  await addCard(HALL, 'Choose the hall');
+  const id = await saveCalculation(db, actor, undefined, sum(), HALL);
+  if (!id) throw new Error('No calculation');
+  await addToExpenses(db, actor, id);
+  expect(await onCards()).toEqual(['Choose the hall', 'Choose the hall']);
+  await db.delete(tasks);
+  expect(await onCards()).toEqual([null, null]);
 });
 
 it('never reaches guests', async () => {
