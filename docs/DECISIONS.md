@@ -198,6 +198,11 @@ targets stay the same.
 | The puzzle uses the uploaded puzzle photos, or the same photo until there is one | It works before the couple adds any. |
 | Someone who plays often is on the leaderboard once | One fan would fill the top 10. The nickname and the phone together make a player, because families share a phone. |
 | A finished game asks “Who played?”, with one tap for each name used on that phone | Several people play on one phone, and saving under the last name by itself would mix up their scores. It takes the place of the “Playing as” box above the games. |
+| “Who’s more likely” and the predictions have a “Someone else’s turn” button | Several people share one phone, so each turn votes with a random ID of its own. Someone could use it to vote twice, but they are only for fun. |
+| A second vote on a question is told what the first one was | A reply can get lost on a bad connection. The guest would be stuck on “You’ve already voted”. |
+| A prediction shows only the guest’s own guess until the reveal | The design shows percentages straight away, but then people follow the crowd. After the reveal, everyone sees the answer and how others guessed. |
+| Votes have a limit of their own, 60 a minute for each connection | Eight questions and three predictions in one go would reach the limit of 10 for forms. |
+| The last question leads to every result on one list | In the design, “Next question” started again at a question already answered. |
 
 ## Open questions for the couple
 

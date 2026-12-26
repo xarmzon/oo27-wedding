@@ -99,7 +99,7 @@ Celebrations (sign-up, order, quiz finish, puzzle solved, secret) fire a short h
 - Quiz: 5 random of 15, options shuffled, feedback after each answer, score dots.
 - Puzzle: tap two tiles to swap. The gap closes when solved. Count moves.
 - Memory match: 6 pairs, timer starts on the first flip, lock during the mismatch delay.
-- Votes: one per question per device, results shown after voting.
+- Votes: one per question for each person, and several people can take turns on one phone. “Who’s more likely” shows the results after voting, and a prediction after its reveal.
 - Sign-up: name is required. If WhatsApp updates are on, a valid phone is required. Party size 1–6. On success, show "See you in Akure, {first name}!" + Add to my calendar + Change my answer.
 - Aso-ebi: selecting a package updates the total. Name and phone are required. On success, show "Reserved, {first name}!" with the summary.
 - Live stream: hidden until `liveStreamOpensAt`, then "Watch now". Before that, "Remind me on the day".
