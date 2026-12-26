@@ -69,7 +69,7 @@ test('an expense is added from a card, paid there, and asked about when it is do
   const pay = drawer(page, 'Record payment');
   await pay.getByRole('textbox', { name: 'Amount' }).fill('2,000');
   await pay.getByRole('combobox', { name: 'Who paid?' }).click();
-  await page.getByRole('option').first().click();
+  await page.getByRole('option', { name: 'Bride’s family', exact: true }).click();
   await pay.getByRole('button', { name: 'Record payment' }).click();
   await expect(view).toBeVisible();
   await expect(view).toContainText('Still to pay₦3,000');
