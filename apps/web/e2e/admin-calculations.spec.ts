@@ -84,7 +84,7 @@ test('a calculation adds up as it is typed, and is copied and compared', async (
 
   await remove(page, option);
   await remove(page, name);
-  await page.getByRole('button', { name: 'Undo' }).last().click();
+  await page.getByRole('button', { name: 'Undo' }).first().click();
   await expect(card(page, name)).toBeVisible();
   await remove(page, name);
 
