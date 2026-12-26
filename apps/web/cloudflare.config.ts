@@ -51,6 +51,11 @@ export default defineConfig(({ isPreview, mode }) => {
           namespace: isProduction ? '2701' : '2702',
           simple: { limit: 10, period: 60 },
         }),
+        // A guest votes on every question in one go, and a family shares one connection.
+        RL_VOTES: bindings.rateLimit({
+          namespace: isProduction ? '2703' : '2704',
+          simple: { limit: 60, period: 60 },
+        }),
         ASSETS: bindings.assets(),
         // Everywhere but production uses Cloudflare's public test keys, which let everyone through.
         // Production's TURNSTILE_SECRET and HASH_SALT are secrets, set on the Worker.

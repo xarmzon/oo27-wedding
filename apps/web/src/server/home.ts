@@ -41,6 +41,13 @@ export const getHome = createServerFn().handler(async () => {
       feedback,
     })),
     perGame: settings.perGame,
+    likely: content.likely.map(({ id, question }) => ({ id, question })),
+    predictions: content.predictions.map(({ id, question, options }) => ({
+      id,
+      question,
+      options,
+    })),
+    revealDay: formatDayMonth(weddingAt),
     puzzle: content.puzzle.flatMap(({ imageKey }) => imageKey ?? []),
     quote: settings.storyQuote,
     fromOptions: settings.fromOptions,

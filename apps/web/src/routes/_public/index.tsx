@@ -22,6 +22,8 @@ import { Story } from '@/features/story/story.tsx';
 import { Travel } from '@/features/travel/travel.tsx';
 import { Vault } from '@/features/vault/vault.tsx';
 import { PhotoViewer } from '@/features/viewer/photo-viewer.tsx';
+import { Likely } from '@/features/votes/likely.tsx';
+import { Predictions } from '@/features/votes/predictions.tsx';
 import { getHome } from '@/server/home.ts';
 
 export const Route = createFileRoute('/_public/')({
@@ -82,6 +84,16 @@ function Home() {
           quiz={home.quiz}
           perGame={home.perGame}
           puzzle={home.puzzle}
+          turnstileKey={home.turnstileKey}
+        />
+        <Likely
+          questions={home.likely}
+          names={[home.bride.short, home.groom.short]}
+          turnstileKey={home.turnstileKey}
+        />
+        <Predictions
+          predictions={home.predictions}
+          revealDay={home.revealDay}
           turnstileKey={home.turnstileKey}
         />
       </main>

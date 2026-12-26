@@ -35,6 +35,10 @@ import { Route as AdminContentIndexRouteImport } from './routes/admin/content/in
 import { Route as AdminContentBlockRouteImport } from './routes/admin/content/$block'
 import { Route as AdminContentPhotosRouteImport } from './routes/admin/content/photos'
 import { Route as ApiContentSnapshotRouteImport } from './routes/api/content.snapshot'
+import { Route as ApiLikelyIndexRouteImport } from './routes/api/likely/index'
+import { Route as ApiLikelyVotesRouteImport } from './routes/api/likely/votes'
+import { Route as ApiPredictionsIndexRouteImport } from './routes/api/predictions/index'
+import { Route as ApiPredictionsVotesRouteImport } from './routes/api/predictions/votes'
 
 const AdminRouteRoute = AdminRouteRouteImport.update({
   id: '/admin',
@@ -166,6 +170,26 @@ const ApiContentSnapshotRoute = ApiContentSnapshotRouteImport.update({
   path: '/api/content/snapshot',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiLikelyIndexRoute = ApiLikelyIndexRouteImport.update({
+  id: '/api/likely/',
+  path: '/api/likely/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiLikelyVotesRoute = ApiLikelyVotesRouteImport.update({
+  id: '/api/likely/votes',
+  path: '/api/likely/votes',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPredictionsIndexRoute = ApiPredictionsIndexRouteImport.update({
+  id: '/api/predictions/',
+  path: '/api/predictions/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPredictionsVotesRoute = ApiPredictionsVotesRouteImport.update({
+  id: '/api/predictions/votes',
+  path: '/api/predictions/votes',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/admin': typeof AdminRouteRouteWithChildren
@@ -193,7 +217,11 @@ export interface FileRoutesByFullPath {
   '/admin/content/$block': typeof AdminContentBlockRoute
   '/admin/content/photos': typeof AdminContentPhotosRoute
   '/api/content/snapshot': typeof ApiContentSnapshotRoute
+  '/api/likely/votes': typeof ApiLikelyVotesRoute
+  '/api/predictions/votes': typeof ApiPredictionsVotesRoute
   '/admin/content/': typeof AdminContentIndexRoute
+  '/api/likely/': typeof ApiLikelyIndexRoute
+  '/api/predictions/': typeof ApiPredictionsIndexRoute
 }
 export interface FileRoutesByTo {
   '/live-stream.ics': typeof LiveStreamDoticsRoute
@@ -220,7 +248,11 @@ export interface FileRoutesByTo {
   '/admin/content/$block': typeof AdminContentBlockRoute
   '/admin/content/photos': typeof AdminContentPhotosRoute
   '/api/content/snapshot': typeof ApiContentSnapshotRoute
+  '/api/likely/votes': typeof ApiLikelyVotesRoute
+  '/api/predictions/votes': typeof ApiPredictionsVotesRoute
   '/admin/content': typeof AdminContentIndexRoute
+  '/api/likely': typeof ApiLikelyIndexRoute
+  '/api/predictions': typeof ApiPredictionsIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -249,7 +281,11 @@ export interface FileRoutesById {
   '/admin/content/$block': typeof AdminContentBlockRoute
   '/admin/content/photos': typeof AdminContentPhotosRoute
   '/api/content/snapshot': typeof ApiContentSnapshotRoute
+  '/api/likely/votes': typeof ApiLikelyVotesRoute
+  '/api/predictions/votes': typeof ApiPredictionsVotesRoute
   '/admin/content/': typeof AdminContentIndexRoute
+  '/api/likely/': typeof ApiLikelyIndexRoute
+  '/api/predictions/': typeof ApiPredictionsIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -279,7 +315,11 @@ export interface FileRouteTypes {
     | '/admin/content/$block'
     | '/admin/content/photos'
     | '/api/content/snapshot'
+    | '/api/likely/votes'
+    | '/api/predictions/votes'
     | '/admin/content/'
+    | '/api/likely/'
+    | '/api/predictions/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/live-stream.ics'
@@ -306,7 +346,11 @@ export interface FileRouteTypes {
     | '/admin/content/$block'
     | '/admin/content/photos'
     | '/api/content/snapshot'
+    | '/api/likely/votes'
+    | '/api/predictions/votes'
     | '/admin/content'
+    | '/api/likely'
+    | '/api/predictions'
   id:
     | '__root__'
     | '/admin'
@@ -334,7 +378,11 @@ export interface FileRouteTypes {
     | '/admin/content/$block'
     | '/admin/content/photos'
     | '/api/content/snapshot'
+    | '/api/likely/votes'
+    | '/api/predictions/votes'
     | '/admin/content/'
+    | '/api/likely/'
+    | '/api/predictions/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -350,6 +398,10 @@ export interface RootRouteChildren {
   MediaSplatRoute: typeof MediaSplatRoute
   PublicIndexRoute: typeof PublicIndexRoute
   ApiContentSnapshotRoute: typeof ApiContentSnapshotRoute
+  ApiLikelyVotesRoute: typeof ApiLikelyVotesRoute
+  ApiPredictionsVotesRoute: typeof ApiPredictionsVotesRoute
+  ApiLikelyIndexRoute: typeof ApiLikelyIndexRoute
+  ApiPredictionsIndexRoute: typeof ApiPredictionsIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -536,6 +588,34 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiContentSnapshotRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/likely/': {
+      id: '/api/likely/'
+      path: '/api/likely'
+      fullPath: '/api/likely/'
+      preLoaderRoute: typeof ApiLikelyIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/likely/votes': {
+      id: '/api/likely/votes'
+      path: '/api/likely/votes'
+      fullPath: '/api/likely/votes'
+      preLoaderRoute: typeof ApiLikelyVotesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/predictions/': {
+      id: '/api/predictions/'
+      path: '/api/predictions'
+      fullPath: '/api/predictions/'
+      preLoaderRoute: typeof ApiPredictionsIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/predictions/votes': {
+      id: '/api/predictions/votes'
+      path: '/api/predictions/votes'
+      fullPath: '/api/predictions/votes'
+      preLoaderRoute: typeof ApiPredictionsVotesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -590,6 +670,10 @@ const rootRouteChildren: RootRouteChildren = {
   MediaSplatRoute: MediaSplatRoute,
   PublicIndexRoute: PublicIndexRoute,
   ApiContentSnapshotRoute: ApiContentSnapshotRoute,
+  ApiLikelyVotesRoute: ApiLikelyVotesRoute,
+  ApiPredictionsVotesRoute: ApiPredictionsVotesRoute,
+  ApiLikelyIndexRoute: ApiLikelyIndexRoute,
+  ApiPredictionsIndexRoute: ApiPredictionsIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

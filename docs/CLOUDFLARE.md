@@ -29,6 +29,8 @@ Never give a value in `cloudflare.config.ts` the same name as a production secre
 | `BUILD_TOKEN` | Production secret **and** build variable, the same value | Lets the build read your saved content | The build uses the sample content, or stops if the two differ |
 | `DEPLOY_HOOK_URL` | Production secret | Starts a build when you press Publish | Publish doesn’t work |
 | `SITE_URL` | Build variable | Where the build reads the content | It uses the live site, which is right |
+| `RL_PUBLIC` | `cloudflare.config.ts` | How many forms one internet connection may send: 10 a minute | Guests can’t send forms |
+| `RL_VOTES` | `cloudflare.config.ts` | How many votes one internet connection may send: 60 a minute | Guests can’t vote |
 | `STORAGE_PLAN` | `cloudflare.config.ts` | How much photo storage may be used. See [STORAGE.md](STORAGE.md) | – |
 | `DEV_ADMIN_EMAIL` | `.dev.vars` | Signs you in to the admin on your own machine | The local admin refuses you |
 
@@ -100,6 +102,11 @@ so forms don’t work on the live site’s `workers.dev` address.
 
 **Move to another domain:** add the new domain to the widget before the site moves.
 
+### Limits: `RL_PUBLIC` and `RL_VOTES`
+
+Change `limit` in `cloudflare.config.ts`. `period` can only be 10 or 60 seconds. Each limit needs a `namespace` number of
+its own in this Cloudflare account, and there is nothing to create in the dashboard.
+
 ### `HASH_SALT`
 
 Any long random value. Set it once and leave it. After a change, stored hashes no longer match new ones, so people could
@@ -127,6 +134,7 @@ Newest first. Names only, never values.
 
 | Date | Change |
 |---|---|
+| 26 Dec 2026 | Added the limit `RL_VOTES` to `cloudflare.config.ts`, for the votes. It starts with the deploy |
 | 24 Dec 2026 | Created the Turnstile widget `oo27-wedding` for `oobecomingadelolas.com.ng` |
 | 24 Dec 2026 | Added the production secrets `TURNSTILE_SECRET` and `HASH_SALT` |
 | 24 Dec 2026 | Added `TURNSTILE_SITE_KEY` to `cloudflare.config.ts` |

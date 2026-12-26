@@ -17,7 +17,10 @@ const page = z.coerce.number().int().min(1).max(1000).catch(1);
 /** From the Turnstile widget. It proves a person sent the form, and works once. */
 const turnstile = z.string().min(1, 'Wait a moment, then try again').max(2048);
 
-/** A random ID the browser keeps, so one phone votes once. The server stores only a hash of it. */
+/**
+ * A random ID the browser keeps, so one person votes once. Several people can use one phone, and each
+ * votes with an ID of their own. The server stores only a hash of it.
+ */
 const device = z.uuid();
 
 export const WISHES_PER_PAGE = 20;
@@ -221,7 +224,11 @@ export const publicApi = {
     path: '/api/likely/votes',
     /** 0 is Sayo, 1 is Kayode. */
     input: z.object({ id, choice: z.union([z.literal(0), z.literal(1)]), device, turnstile }),
-    output: z.object({ votes: z.tuple([count, count]) }),
+    /** `choice` is the vote that counts: the first one, if this voter has voted before. */
+    output: z.object({
+      choice: z.union([z.literal(0), z.literal(1)]),
+      votes: z.tuple([count, count]),
+    }),
   }),
   predictions: endpoint({
     method: 'GET',
@@ -236,8 +243,8 @@ export const publicApi = {
     method: 'POST',
     path: '/api/predictions/votes',
     input: z.object({ id, choice: z.number().int().min(0).max(3), device, turnstile }),
-    /** The votes stay secret until the reveal. */
-    output: z.object({}),
+    /** The vote that counts, as in `voteLikely`. How others voted stays secret until the reveal. */
+    output: z.object({ choice: count }),
   }),
   scores: endpoint({
     method: 'GET',
