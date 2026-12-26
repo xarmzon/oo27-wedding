@@ -9,6 +9,7 @@
 @source not "../../../../apps/web/src/features/activity";
 @source not "../../../../apps/web/src/features/admin";
 @source not "../../../../apps/web/src/features/aso-ebi";
+@source not "../../../../apps/web/src/features/board";
 @source not "../../../../apps/web/src/features/content";
 @source not "../../../../apps/web/src/features/dashboard";
 @source not "../../../../apps/web/src/features/calculations";

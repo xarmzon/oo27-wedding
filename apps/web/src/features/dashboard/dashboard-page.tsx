@@ -2,6 +2,7 @@ import { Skeleton } from '@oo27/ui/components/skeleton';
 import { useQuery } from '@tanstack/react-query';
 import { lazy, type ReactNode, Suspense } from 'react';
 import { StorageMeter } from '../photos/storage-meter.tsx';
+import { Due } from './due.tsx';
 import { Figures } from './figures.tsx';
 import { Latest } from './latest.tsx';
 import { dashboardOptions } from './queries.ts';
@@ -22,6 +23,13 @@ export function DashboardPage() {
         <>
           <Figures data={data} />
           <div className="grid gap-4 lg:grid-cols-2">
+            <Panel
+              title="On your board"
+              note="Overdue, or due in the next 7 days"
+              className="lg:col-span-2"
+            >
+              <Due tasks={data.due} />
+            </Panel>
             <Panel title="Sign-ups a day" note="The last 60 days" className="lg:col-span-2">
               <SignupsChart days={data.perDay} />
             </Panel>

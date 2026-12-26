@@ -17,6 +17,7 @@ import { Route as PublicInviteRouteImport } from './routes/_public/invite'
 import { Route as AdminIndexRouteImport } from './routes/admin/index'
 import { Route as AdminActivityRouteImport } from './routes/admin/activity'
 import { Route as AdminAsoEbiRouteImport } from './routes/admin/aso-ebi'
+import { Route as AdminBoardRouteImport } from './routes/admin/board'
 import { Route as AdminCalculationsRouteImport } from './routes/admin/calculations'
 import { Route as AdminGamesRouteImport } from './routes/admin/games'
 import { Route as AdminGuestsRouteImport } from './routes/admin/guests'
@@ -72,6 +73,11 @@ const AdminActivityRoute = AdminActivityRouteImport.update({
 const AdminAsoEbiRoute = AdminAsoEbiRouteImport.update({
   id: '/aso-ebi',
   path: '/aso-ebi',
+  getParentRoute: () => AdminRouteRoute,
+} as any)
+const AdminBoardRoute = AdminBoardRouteImport.update({
+  id: '/board',
+  path: '/board',
   getParentRoute: () => AdminRouteRoute,
 } as any)
 const AdminCalculationsRoute = AdminCalculationsRouteImport.update({
@@ -162,6 +168,7 @@ export interface FileRoutesByFullPath {
   '/invite': typeof PublicInviteRoute
   '/admin/activity': typeof AdminActivityRoute
   '/admin/aso-ebi': typeof AdminAsoEbiRoute
+  '/admin/board': typeof AdminBoardRoute
   '/admin/calculations': typeof AdminCalculationsRoute
   '/admin/games': typeof AdminGamesRoute
   '/admin/guests': typeof AdminGuestsRoute
@@ -187,6 +194,7 @@ export interface FileRoutesByTo {
   '/invite': typeof PublicInviteRoute
   '/admin/activity': typeof AdminActivityRoute
   '/admin/aso-ebi': typeof AdminAsoEbiRoute
+  '/admin/board': typeof AdminBoardRoute
   '/admin/calculations': typeof AdminCalculationsRoute
   '/admin/games': typeof AdminGamesRoute
   '/admin/guests': typeof AdminGuestsRoute
@@ -214,6 +222,7 @@ export interface FileRoutesById {
   '/_public/invite': typeof PublicInviteRoute
   '/admin/activity': typeof AdminActivityRoute
   '/admin/aso-ebi': typeof AdminAsoEbiRoute
+  '/admin/board': typeof AdminBoardRoute
   '/admin/calculations': typeof AdminCalculationsRoute
   '/admin/games': typeof AdminGamesRoute
   '/admin/guests': typeof AdminGuestsRoute
@@ -242,6 +251,7 @@ export interface FileRouteTypes {
     | '/invite'
     | '/admin/activity'
     | '/admin/aso-ebi'
+    | '/admin/board'
     | '/admin/calculations'
     | '/admin/games'
     | '/admin/guests'
@@ -267,6 +277,7 @@ export interface FileRouteTypes {
     | '/invite'
     | '/admin/activity'
     | '/admin/aso-ebi'
+    | '/admin/board'
     | '/admin/calculations'
     | '/admin/games'
     | '/admin/guests'
@@ -293,6 +304,7 @@ export interface FileRouteTypes {
     | '/_public/invite'
     | '/admin/activity'
     | '/admin/aso-ebi'
+    | '/admin/board'
     | '/admin/calculations'
     | '/admin/games'
     | '/admin/guests'
@@ -383,6 +395,13 @@ declare module '@tanstack/react-router' {
       path: '/aso-ebi'
       fullPath: '/admin/aso-ebi'
       preLoaderRoute: typeof AdminAsoEbiRouteImport
+      parentRoute: typeof AdminRouteRoute
+    }
+    '/admin/board': {
+      id: '/admin/board'
+      path: '/board'
+      fullPath: '/admin/board'
+      preLoaderRoute: typeof AdminBoardRouteImport
       parentRoute: typeof AdminRouteRoute
     }
     '/admin/calculations': {
@@ -503,6 +522,7 @@ declare module '@tanstack/react-router' {
 interface AdminRouteRouteChildren {
   AdminActivityRoute: typeof AdminActivityRoute
   AdminAsoEbiRoute: typeof AdminAsoEbiRoute
+  AdminBoardRoute: typeof AdminBoardRoute
   AdminCalculationsRoute: typeof AdminCalculationsRoute
   AdminGamesRoute: typeof AdminGamesRoute
   AdminGuestsRoute: typeof AdminGuestsRoute
@@ -519,6 +539,7 @@ interface AdminRouteRouteChildren {
 const AdminRouteRouteChildren: AdminRouteRouteChildren = {
   AdminActivityRoute: AdminActivityRoute,
   AdminAsoEbiRoute: AdminAsoEbiRoute,
+  AdminBoardRoute: AdminBoardRoute,
   AdminCalculationsRoute: AdminCalculationsRoute,
   AdminGamesRoute: AdminGamesRoute,
   AdminGuestsRoute: AdminGuestsRoute,

@@ -10,6 +10,7 @@ import {
   RocketIcon,
   SettingsIcon,
   ShirtIcon,
+  SquareKanbanIcon,
   UsersIcon,
   WalletIcon,
 } from 'lucide-react';
@@ -32,6 +33,7 @@ export const navGroups: { label: string; items: NavItem[] }[] = [
     items: [
       { to: '/admin/money', label: 'Money', icon: WalletIcon },
       { to: '/admin/calculations', label: 'Calculations', icon: CalculatorIcon },
+      { to: '/admin/board', label: 'Board', icon: SquareKanbanIcon },
     ],
   },
   {

@@ -185,6 +185,10 @@ targets stay the same.
 | The items of a calculation are stored in its own row, as JSON | They are always read and saved together. |
 | An expense keeps the estimate it started with, also when the calculation changes or is deleted | Otherwise a later edit would hide that something cost more than planned. |
 | An extra or discount goes into the price of each expense made from a calculation | The expenses then add up to the total of the calculation, to within a few kobo. |
+| Cards sort themselves inside a column: late first, then priority, then date | Nobody has to keep the order tidy, and what presses most is always on top. |
+| Dragging uses the browser’s own drag and drop, with no library | The menu covers phones and the keyboard, so a library would only add weight. |
+| “This week” is the next 7 days | On a Saturday, the rest of the calendar week would hide what is due on Monday. |
+| A note made into a card is deleted | The card holds every word of it, and two copies would drift apart. |
 
 ## Open questions for the couple
 
