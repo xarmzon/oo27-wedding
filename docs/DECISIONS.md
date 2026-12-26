@@ -192,6 +192,12 @@ targets stay the same.
 | An expense or a calculation is on one card at most, and a card can hold many | The money of the columns then adds up without counting anything twice. |
 | A calculation on a card shows its total but isn’t in “planned” | It counts once it becomes an expense, as on the Money page. |
 | Deleting a card leaves its expenses and calculations where they are | The money is still owed. Undo puts them back on the card. |
+| The games are not in the built page | They are different for every guest, and their code only loads when a guest comes near. The quiz answers can be read in the page’s source, which is fine for a game that is only for fun. |
+| Every puzzle needs at least 8 swaps | The pieces start in one loop, so no piece is in its place and no round is easier. The server refuses fewer than 8 moves. |
+| The memory match always uses the photo that comes with the site | Each part of it has a name, such as “The purse”, so someone who can’t see it can play too. An uploaded photo would have none. |
+| The puzzle uses the uploaded puzzle photos, or the same photo until there is one | It works before the couple adds any. |
+| Someone who plays often is on the leaderboard once | One fan would fill the top 10. The nickname and the phone together make a player, because families share a phone. |
+| A finished game asks “Who played?”, with one tap for each name used on that phone | Several people play on one phone, and saving under the last name by itself would mix up their scores. It takes the place of the “Playing as” box above the games. |
 
 ## Open questions for the couple
 

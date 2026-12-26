@@ -11,8 +11,9 @@ import { publicVault } from './services/vault.ts';
 
 /** Only what the page shows. Whatever this returns can be read by every guest. */
 export const getHome = createServerFn().handler(async () => {
+  const content = await siteContent();
   const { settings, memories, story, moments, travelTabs, travel, asoPackages, squad, faq } =
-    await siteContent();
+    content;
   const { bride, groom, weddingAt, city, venue, hashtag, hero, sharing } = settings;
   const { title, description, photo } = sharing;
   return {
@@ -32,6 +33,15 @@ export const getHome = createServerFn().handler(async () => {
     moments,
     squad,
     faq,
+    /** The answers too: the game runs in the browser, and only for fun. */
+    quiz: content.quiz.map(({ question, options, correctIndex, feedback }) => ({
+      question,
+      options,
+      correctIndex,
+      feedback,
+    })),
+    perGame: settings.perGame,
+    puzzle: content.puzzle.flatMap(({ imageKey }) => imageKey ?? []),
     quote: settings.storyQuote,
     fromOptions: settings.fromOptions,
     maxParty: settings.maxParty,

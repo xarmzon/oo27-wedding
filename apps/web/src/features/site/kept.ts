@@ -9,6 +9,7 @@ type Item = { id: string };
 export function keptList<Kept extends Item>(
   key: string,
   isKept: (value: Partial<Kept>) => boolean,
+  most = MOST,
 ) {
   const none: Kept[] = [];
   let items: Kept[] | undefined;
@@ -29,7 +30,7 @@ export function keptList<Kept extends Item>(
 
   function keep(item: Kept, replaces?: string) {
     const others = read().filter(({ id }) => id !== item.id && id !== replaces);
-    items = [item, ...others].slice(0, MOST);
+    items = [item, ...others].slice(0, most);
     try {
       localStorage.setItem(key, JSON.stringify(items));
     } catch {
