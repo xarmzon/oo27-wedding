@@ -61,6 +61,13 @@ Write it in `packages/db/src/schema/*.ts`. Indexes are noted per table.
 
 Totals, balances and statuses are worked out in `packages/core/src/expenses.ts` and `calculations.ts`, and never stored.
 
+**Board (admin only, never in the snapshot or the public API)**
+
+| Table | Columns |
+|---|---|
+| `tasks` | title, details, side (`groom`\|`bride`\|`wedding`), doer (`groom`\|`bride`\|`both`\|`someone_else`, nullable), doerName, dueOn (`2027-03-31`), priority (`low`\|`normal`\|`high`), status (`todo`\|`in_progress`\|`blocked`\|`in_review`\|`done`), waitingFor (only while blocked), checklist (JSON: id, text, done), doneAt, deletedAt |
+| `notes` | text (the first line is its heading), pinned, deletedAt |
+
 **System**
 
 | Table | Columns |

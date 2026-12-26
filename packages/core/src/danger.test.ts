@@ -21,6 +21,8 @@ it('says what there is, and leaves out what there is not', () => {
     expenses: 0,
     budgets: 0,
     calculations: 0,
+    tasks: 0,
+    notes: 0,
   };
   expect(listCounts(none)).toBe('');
   expect(listCounts({ ...none, signups: 1, wishes: 2, votes: 1200 })).toBe(

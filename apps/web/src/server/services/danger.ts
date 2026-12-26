@@ -11,9 +11,11 @@ const {
   calculations,
   expenses,
   likelyVotes,
+  notes,
   predictionVotes,
   scores,
   settings,
+  tasks,
 } = schema;
 const { signups, songs, songVotes, wishes } = schema;
 
@@ -31,22 +33,36 @@ async function countSamples(db: Db): Promise<SampleCounts> {
     samplesIn(expenses),
     samplesIn(budgets),
     samplesIn(calculations),
+    samplesIn(tasks),
+    samplesIn(notes),
     samplesIn(songVotes),
     samplesIn(likelyVotes),
     samplesIn(predictionVotes),
   ]);
-  const [guests, orders, notes, tracks, plays, spending, limits, sums, ...votes] = rows.map(
-    ([row]) => row?.total ?? 0,
-  );
+  const [
+    guests,
+    orders,
+    greetings,
+    tracks,
+    plays,
+    spending,
+    limits,
+    sums,
+    cards,
+    jotted,
+    ...votes
+  ] = rows.map(([row]) => row?.total ?? 0);
   return {
     signups: guests ?? 0,
     orders: orders ?? 0,
-    wishes: notes ?? 0,
+    wishes: greetings ?? 0,
     songs: tracks ?? 0,
     scores: plays ?? 0,
     expenses: spending ?? 0,
     budgets: limits ?? 0,
     calculations: sums ?? 0,
+    tasks: cards ?? 0,
+    notes: jotted ?? 0,
     votes: votes.reduce((all, total) => all + total, 0),
   };
 }
@@ -97,6 +113,8 @@ export async function purgeSamples(db: Db, actor: string) {
     db.delete(expenses).where(eq(expenses.isSample, true)),
     db.delete(budgets).where(eq(budgets.isSample, true)),
     db.delete(calculations).where(eq(calculations.isSample, true)),
+    db.delete(tasks).where(eq(tasks.isSample, true)),
+    db.delete(notes).where(eq(notes.isSample, true)),
     // A real song keeps only its real votes.
     db.update(songs).set({ votes: votesLeft }).where(ne(songs.votes, votesLeft)),
     audit(db, { actor, action: 'purge', entity, after: removed }),

@@ -138,6 +138,77 @@ function moneyRows(now: number): Insert[] {
   ];
 }
 
+/** Made-up plans: something in every column, with one card late and one due this week. */
+function boardRows(now: number): Insert[] {
+  const made = { isSample: true };
+  const at = (daysAgo: number) => new Date(now - daysAgo * DAY).toISOString();
+  const day = (daysAhead: number) => toIsoDay(new Date(now + daysAhead * DAY));
+  const steps = (...texts: string[]) =>
+    texts.map((text, i) => ({ id: ulid(now), text, done: i === 0 }));
+  const cards = [
+    {
+      title: 'Choose the hall',
+      status: 'in_review',
+      priority: 'high',
+      doer: 'both',
+      dueOn: day(4),
+      checklist: steps('Visit both halls', 'Ask about parking', 'Agree on a price'),
+    },
+    { title: 'Send the band their song list', status: 'todo', doer: 'bride', dueOn: day(-3) },
+    { title: 'Taste the menu', status: 'todo', priority: 'high', doer: 'both', dueOn: day(20) },
+    { title: 'Pick the souvenirs', status: 'todo', priority: 'low' },
+    {
+      title: 'Fit the agbada',
+      side: 'groom',
+      status: 'in_progress',
+      doer: 'groom',
+      dueOn: day(30),
+    },
+    {
+      title: 'Fit the wedding gown',
+      side: 'bride',
+      status: 'blocked',
+      waitingFor: 'The tailor to send a new date',
+      doer: 'bride',
+      dueOn: day(12),
+    },
+    {
+      title: 'Book a bus for family',
+      status: 'blocked',
+      waitingFor: 'The final number of people',
+      doer: 'someone_else',
+      doerName: 'Sample cousin',
+    },
+    { title: 'Tell both families the date', status: 'done', doneAt: at(9), doer: 'both' },
+  ] as const;
+  return [
+    {
+      table: schema.tasks,
+      rows: cards.map((card, i) => ({
+        id: ulid(now - i * DAY),
+        side: 'wedding',
+        ...card,
+        ...made,
+      })),
+    },
+    {
+      table: schema.notes,
+      rows: [
+        {
+          text: 'Questions for the hall\nHow late can the music play?\nIs there a generator?',
+          pinned: true,
+          ...made,
+        },
+        { text: 'Colours we liked at the last party: deep plum with a soft pink.', ...made },
+        {
+          text: 'Ideas for the first dance\nSomething slow, then something everyone knows',
+          ...made,
+        },
+      ],
+    },
+  ];
+}
+
 /** Made-up guests for trying out the admin. Every row has isSample set. */
 export function sampleRows(ids: ContentIds, now: number): Insert[] {
   const at = (daysAgo: number) => {
@@ -270,5 +341,6 @@ export function sampleRows(ids: ContentIds, now: number): Insert[] {
       ),
     },
     ...moneyRows(now),
+    ...boardRows(now),
   ];
 }

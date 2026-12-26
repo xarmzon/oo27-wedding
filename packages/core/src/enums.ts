@@ -34,6 +34,9 @@ export const payers = [
   'bride_family',
   'someone_else',
 ] as const;
+export const taskStatuses = ['todo', 'in_progress', 'blocked', 'in_review', 'done'] as const;
+export const taskPriorities = ['low', 'normal', 'high'] as const;
+export const taskDoers = ['groom', 'bride', 'both', 'someone_else'] as const;
 
 export type SignupStatus = (typeof signupStatuses)[number];
 export type OrderStatus = (typeof orderStatuses)[number];
@@ -44,3 +47,6 @@ export type TravelTabKey = (typeof travelTabKeys)[number];
 export type ExpenseSide = (typeof expenseSides)[number];
 export type ExpenseCategory = (typeof expenseCategories)[number];
 export type Payer = (typeof payers)[number];
+export type TaskStatus = (typeof taskStatuses)[number];
+export type TaskPriority = (typeof taskPriorities)[number];
+export type TaskDoer = (typeof taskDoers)[number];

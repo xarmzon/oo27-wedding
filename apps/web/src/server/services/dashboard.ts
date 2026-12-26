@@ -1,10 +1,11 @@
+import { SOON_DAYS } from '@oo27/core/board';
 import { toIsoDay } from '@oo27/core/time';
 import { type Db, schema } from '@oo27/db';
-import { and, asc, count, desc, eq, isNull, ne, type SQL, sql, sum } from 'drizzle-orm';
+import { and, asc, count, desc, eq, isNull, lte, ne, type SQL, sql, sum } from 'drizzle-orm';
 import { listPackages } from './aso-packages.ts';
 
 const { asoOrders, asoPackages, guestUploads, memories, scores, settings } = schema;
-const { signups, songs, wishes } = schema;
+const { signups, songs, tasks, wishes } = schema;
 
 const DAY = 86_400_000;
 export const DAYS_SHOWN = 60;
@@ -57,6 +58,17 @@ export async function getDashboard(db: Db, now = new Date()) {
         .select({ value: settings.value })
         .from(settings)
         .where(eq(settings.key, 'weddingDateTime')),
+      db
+        .select({ id: tasks.id, title: tasks.title, dueOn: tasks.dueOn, status: tasks.status })
+        .from(tasks)
+        .where(
+          and(
+            isNull(tasks.deletedAt),
+            ne(tasks.status, 'done'),
+            lte(tasks.dueOn, toIsoDay(new Date(now.getTime() + SOON_DAYS * DAY))),
+          ),
+        )
+        .orderBy(asc(tasks.dueOn), asc(tasks.id)),
     ]),
     db
       .select({
@@ -110,7 +122,7 @@ export async function getDashboard(db: Db, now = new Date()) {
         .limit(LATEST),
     ]),
   ]);
-  const [totals, cities, days, wishRows, songRows, uploadRows, plays, orderRows, [wedding]] =
+  const [totals, cities, days, wishRows, songRows, uploadRows, plays, orderRows, [wedding], due] =
     counts;
   const [guests, orders, notes] = newest;
   const review = {
@@ -143,6 +155,8 @@ export async function getDashboard(db: Db, now = new Date()) {
       }),
     },
     review,
+    /** Cards on the board that are late, or due within a week. */
+    due,
     plays: plays[0]?.total ?? 0,
     vault,
     latest: [

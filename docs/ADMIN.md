@@ -61,6 +61,15 @@ Only for the admin, like Money. Working something out never counts as spending.
 - **Compare:** any two side by side, item by item, with what the cheaper one saves. “Copy to compare” makes the second option from the first. Either one can be added to the expenses from there.
 - **Add to expenses:** all as one expense, one for each item, or only one item. Nothing is added twice. The expense then shows how far its price is over or under the estimate.
 
+### Board and notes `/admin/board` (Phase 5)
+Only for the admin, like Money.
+- **Board:** cards in five columns: To do, In progress, Blocked, In review and Done. A card has a title, details, whose it is, who does it, a due date, a priority and a checklist.
+- **Moving a card:** drag it with a mouse, or use “Move to” in its menu, on a phone or with the keyboard. Every move has Undo. Moving to Blocked asks what it is waiting for, and closing that question leaves the card where it was.
+- Late cards come first in a column, then by priority and by date. In Done, the last one finished is first.
+- Tapping a card opens it, with its steps to tick. The open card, the filters and the column a phone shows are in the address.
+- **Notes:** free text, with the first line as its heading. Pin, search, and “Make it a card”, which takes the place of the note.
+- The dashboard lists the cards that are overdue or due in the next 7 days.
+
 ### 4. Moderation `/admin/moderation`
 Tabs with counts: **Wishes** · **Songs** · **Leaderboard** · **Guest photos** (hidden until uploads open).
 - Wishes: message, name and time cards. Approve / hide, single or bulk. Flagged items (banned terms) sort first with a badge.

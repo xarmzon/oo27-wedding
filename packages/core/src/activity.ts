@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { doerLabels, statusLabels } from './board.ts';
 import { sampleData } from './danger.ts';
 import { budgetLabel, categoryLabels, payerLabels, sideLabels } from './expenses.ts';
 import { formatNaira } from './money.ts';
@@ -19,6 +20,8 @@ export const activityAreas = {
   expense: 'Expenses',
   budget: 'Budgets',
   calculation: 'Calculations',
+  task: 'Board',
+  note: 'Notes',
   all_data: 'All data',
   ...changeAreas,
 } as const;
@@ -75,7 +78,8 @@ const word: Format = (value) => {
 const money: Format = (value) => formatNaira(Number(value));
 const option: Format = (value, { options }) =>
   (Array.isArray(options) && options[Number(value)]) || `Answer ${Number(value) + 1}`;
-const status: Format = (value, all) => (value === 'pending' ? 'Waiting' : word(value, all));
+const statusWords: Record<string, string> = { pending: 'Waiting', ...statusLabels };
+const status: Format = (value, all) => statusWords[String(value)] ?? word(value, all);
 const oneOf =
   (labels: Record<string, string>): Format =>
   (value) =>
@@ -87,6 +91,10 @@ const calculationLines: Format = (value) =>
         .filter(Boolean)
         .join(' '),
     )
+    .join('\n');
+const checklist: Format = (value) =>
+  (Array.isArray(value) ? value : [])
+    .map(({ text, done }) => (done ? `${text} (done)` : text))
     .join('\n');
 const checked: Format = (value) => (value === 'pre' ? 'Yes' : 'No');
 
@@ -132,6 +140,13 @@ const fields: Record<string, [label: string, format?: Format]> = {
     'Extra or discount',
     (value) => `${Math.abs(Number(value)) / 100}% ${Number(value) < 0 ? 'discount' : 'extra'}`,
   ],
+  details: ['Details'],
+  doer: ['Who does it', oneOf(doerLabels)],
+  doerName: ['Their name'],
+  priority: ['Priority', word],
+  waitingFor: ['Waiting for'],
+  checklist: ['Checklist', checklist],
+  pinned: ['Pinned'],
   eyebrow: ['When or where'],
   title: ['Title'],
   artist: ['Artist'],
