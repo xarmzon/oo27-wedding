@@ -28,6 +28,7 @@ import { Route as AdminSettingsRouteImport } from './routes/admin/settings'
 import { Route as ApiAsoOrdersRouteImport } from './routes/api/aso-orders'
 import { Route as ApiHealthRouteImport } from './routes/api/health'
 import { Route as ApiLiveRouteImport } from './routes/api/live'
+import { Route as ApiScoresRouteImport } from './routes/api/scores'
 import { Route as ApiSignupsRouteImport } from './routes/api/signups'
 import { Route as MediaSplatRouteImport } from './routes/media.$'
 import { Route as AdminContentIndexRouteImport } from './routes/admin/content/index'
@@ -130,6 +131,11 @@ const ApiLiveRoute = ApiLiveRouteImport.update({
   path: '/api/live',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiScoresRoute = ApiScoresRouteImport.update({
+  id: '/api/scores',
+  path: '/api/scores',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiSignupsRoute = ApiSignupsRouteImport.update({
   id: '/api/signups',
   path: '/api/signups',
@@ -179,6 +185,7 @@ export interface FileRoutesByFullPath {
   '/api/aso-orders': typeof ApiAsoOrdersRoute
   '/api/health': typeof ApiHealthRoute
   '/api/live': typeof ApiLiveRoute
+  '/api/scores': typeof ApiScoresRoute
   '/api/signups': typeof ApiSignupsRoute
   '/media/$': typeof MediaSplatRoute
   '/': typeof PublicIndexRoute
@@ -205,6 +212,7 @@ export interface FileRoutesByTo {
   '/api/aso-orders': typeof ApiAsoOrdersRoute
   '/api/health': typeof ApiHealthRoute
   '/api/live': typeof ApiLiveRoute
+  '/api/scores': typeof ApiScoresRoute
   '/api/signups': typeof ApiSignupsRoute
   '/media/$': typeof MediaSplatRoute
   '/': typeof PublicIndexRoute
@@ -233,6 +241,7 @@ export interface FileRoutesById {
   '/api/aso-orders': typeof ApiAsoOrdersRoute
   '/api/health': typeof ApiHealthRoute
   '/api/live': typeof ApiLiveRoute
+  '/api/scores': typeof ApiScoresRoute
   '/api/signups': typeof ApiSignupsRoute
   '/media/$': typeof MediaSplatRoute
   '/_public/': typeof PublicIndexRoute
@@ -262,6 +271,7 @@ export interface FileRouteTypes {
     | '/api/aso-orders'
     | '/api/health'
     | '/api/live'
+    | '/api/scores'
     | '/api/signups'
     | '/media/$'
     | '/'
@@ -288,6 +298,7 @@ export interface FileRouteTypes {
     | '/api/aso-orders'
     | '/api/health'
     | '/api/live'
+    | '/api/scores'
     | '/api/signups'
     | '/media/$'
     | '/'
@@ -315,6 +326,7 @@ export interface FileRouteTypes {
     | '/api/aso-orders'
     | '/api/health'
     | '/api/live'
+    | '/api/scores'
     | '/api/signups'
     | '/media/$'
     | '/_public/'
@@ -333,6 +345,7 @@ export interface RootRouteChildren {
   ApiAsoOrdersRoute: typeof ApiAsoOrdersRoute
   ApiHealthRoute: typeof ApiHealthRoute
   ApiLiveRoute: typeof ApiLiveRoute
+  ApiScoresRoute: typeof ApiScoresRoute
   ApiSignupsRoute: typeof ApiSignupsRoute
   MediaSplatRoute: typeof MediaSplatRoute
   PublicIndexRoute: typeof PublicIndexRoute
@@ -474,6 +487,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiLiveRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/scores': {
+      id: '/api/scores'
+      path: '/api/scores'
+      fullPath: '/api/scores'
+      preLoaderRoute: typeof ApiScoresRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/signups': {
       id: '/api/signups'
       path: '/api/signups'
@@ -565,6 +585,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiAsoOrdersRoute: ApiAsoOrdersRoute,
   ApiHealthRoute: ApiHealthRoute,
   ApiLiveRoute: ApiLiveRoute,
+  ApiScoresRoute: ApiScoresRoute,
   ApiSignupsRoute: ApiSignupsRoute,
   MediaSplatRoute: MediaSplatRoute,
   PublicIndexRoute: PublicIndexRoute,

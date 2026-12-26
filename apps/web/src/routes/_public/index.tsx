@@ -9,6 +9,7 @@ import { Marquee } from '@/features/hero/marquee.tsx';
 import { Join } from '@/features/join/join.tsx';
 import { Moments } from '@/features/moments/moments.tsx';
 import { OnTheDay } from '@/features/on-the-day/on-the-day.tsx';
+import { Play } from '@/features/play/play.tsx';
 import { Reserve } from '@/features/reserve/reserve.tsx';
 import { OurDay } from '@/features/save-the-date/our-day.tsx';
 import { SaveTheDate } from '@/features/save-the-date/save-the-date.tsx';
@@ -77,6 +78,12 @@ function Home() {
           uploadsDay={home.uploadsDay}
         />
         <Faq questions={home.faq} />
+        <Play
+          quiz={home.quiz}
+          perGame={home.perGame}
+          puzzle={home.puzzle}
+          turnstileKey={home.turnstileKey}
+        />
       </main>
       <Footer
         bride={home.bride.short}

@@ -102,10 +102,14 @@ export function isPossibleScore(game: Game, value: number, perGame: number = PER
   return value >= min && value <= (game === 'quiz' ? Math.min(max, perGame) : max);
 }
 
+const nickname = line('a nickname', 20);
+/** What the guest fills in after the first game. */
+export const nicknameFormSchema = z.object({ nickname });
+
 export const scoreSchema = z
   .object({
     game: z.enum(games),
-    nickname: line('a nickname', 20),
+    nickname,
     value: z.number().int(),
     device,
     turnstile,
@@ -247,7 +251,10 @@ export const publicApi = {
     method: 'POST',
     path: '/api/scores',
     input: scoreSchema,
-    /** The place on the board, or null when it isn’t in the top 10. */
+    /**
+     * The player’s best score, which can be an earlier one, and its place on the board. The place is
+     * null when it isn’t in the top 10.
+     */
     output: z.object({ id, place: z.number().int().min(1).max(TOP_SCORES).nullable() }),
   }),
   sendPhoto: endpoint({

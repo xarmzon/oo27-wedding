@@ -70,7 +70,7 @@ Canvas boards were split only because of canvas height limits. On the site, `/` 
 13. **Meet the squad** `#squad`.
 14. **On the day** `#on-the-day`: live stream, guest photos (QR), add to home screen.
 15. **FAQ** `#faq`: native `<details>` accordion.
-16. **Play with us** `#play`: "Playing as" nickname, quiz (5 random from 15, shuffled options), 3×3 photo puzzle (rotates 3 images), memory match (12 cards), leaderboard (Quiz / Puzzle / Memory tabs). A nickname dialog appears on the first score.
+16. **Play with us** `#play`: quiz (5 random from 15, shuffled options), 3×3 photo puzzle (rotates 3 images), memory match (12 cards), leaderboard (Quiz / Puzzle / Memory tabs). A nickname dialog appears on the first score, and after that each game asks who played, because people share a phone.
 17. **Who's more likely to…** `#likely`: vote, then split bars.
 18. **Predictions** `#predictions`.
 19. **Love-note jar** `#notes`.
