@@ -43,6 +43,13 @@
       "when": 1798242770464,
       "tag": "0005_board",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "6",
+      "when": 1798245913321,
+      "tag": "0006_card_money",
+      "breakpoints": true
     }
   ]
 }

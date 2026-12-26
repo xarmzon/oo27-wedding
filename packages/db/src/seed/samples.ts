@@ -29,7 +29,7 @@ const voter = (i: number) => `sample-voter-${i}`;
 const fakeVendorPhone = (i: number) => `+4420794600${String(i).padStart(2, '0')}`;
 
 /** Made-up spending: one budget that is over, one nearly used, and something overdue. */
-function moneyRows(now: number): Insert[] {
+function moneyRows(now: number, cardOf: (title: string) => string | undefined): Insert[] {
   const made = { isSample: true };
   const day = (daysAhead: number) => toIsoDay(new Date(now + daysAhead * DAY));
   const naira = (amount: number) => amount * 100;
@@ -73,6 +73,7 @@ function moneyRows(now: number): Insert[] {
       name: 'Food, buffet',
       category: 'food',
       lines: [line('Buffet', 1, 5_800, true), line('Cooks and waiters', 6, 20_000)],
+      taskId: cardOf('Taste the menu'),
       adjustBps: -500,
       ...plan,
     },
@@ -86,6 +87,12 @@ function moneyRows(now: number): Insert[] {
       guests: null,
     },
   ] as const;
+  const cards: Record<string, string> = {
+    'Reception hall': 'Choose the hall',
+    'Live band': 'Send the band their song list',
+    'Wedding gown': 'Fit the wedding gown',
+    Agbada: 'Fit the agbada',
+  };
   const payer = ['groom', 'bride', 'both', 'groom_family', 'bride_family'] as const;
   const { totalKobo: calculationTotal } = calculate(calculations[0], 0);
   const expenses = list.map(([name, side, category, qty, price, due, vendor], i) => ({
@@ -99,6 +106,7 @@ function moneyRows(now: number): Insert[] {
     vendor,
     phoneE164: vendor && fakeVendorPhone(i),
     bought: name === 'Wedding gown',
+    taskId: cardOf(cards[name] ?? ''),
     ...(name === 'Food for guests' && {
       calculationId: calculations[0].id,
       estimateKobo: calculationTotal,
@@ -139,7 +147,7 @@ function moneyRows(now: number): Insert[] {
 }
 
 /** Made-up plans: something in every column, with one card late and one due this week. */
-function boardRows(now: number): Insert[] {
+function boardRows(now: number) {
   const made = { isSample: true };
   const at = (daysAgo: number) => new Date(now - daysAgo * DAY).toISOString();
   const day = (daysAhead: number) => toIsoDay(new Date(now + daysAhead * DAY));
@@ -181,16 +189,14 @@ function boardRows(now: number): Insert[] {
     },
     { title: 'Tell both families the date', status: 'done', doneAt: at(9), doer: 'both' },
   ] as const;
-  return [
-    {
-      table: schema.tasks,
-      rows: cards.map((card, i) => ({
-        id: ulid(now - i * DAY),
-        side: 'wedding',
-        ...card,
-        ...made,
-      })),
-    },
+  const tasks = cards.map((card, i) => ({
+    id: ulid(now - i * DAY),
+    side: 'wedding' as const,
+    ...card,
+    ...made,
+  }));
+  const rows: Insert[] = [
+    { table: schema.tasks, rows: tasks },
     {
       table: schema.notes,
       rows: [
@@ -207,6 +213,7 @@ function boardRows(now: number): Insert[] {
       ],
     },
   ];
+  return { rows, cardOf: (title: string) => tasks.find((task) => task.title === title)?.id };
 }
 
 /** Made-up guests for trying out the admin. Every row has isSample set. */
@@ -289,6 +296,7 @@ export function sampleRows(ids: ContentIds, now: number): Insert[] {
   const votes = (counts: readonly number[]) =>
     counts.flatMap((count, option) => Array.from({ length: count }, () => option));
 
+  const board = boardRows(now);
   return [
     { table: schema.signups, rows: signups },
     { table: schema.asoOrders, rows: orders },
@@ -340,7 +348,7 @@ export function sampleRows(ids: ContentIds, now: number): Insert[] {
         })),
       ),
     },
-    ...moneyRows(now),
-    ...boardRows(now),
+    ...board.rows,
+    ...moneyRows(now, board.cardOf),
   ];
 }

@@ -154,7 +154,12 @@ export type BudgetForm = z.input<typeof budgetFormSchema>;
 export const saveBudgetsSchema = budgetFormSchema.partial();
 export type BudgetValues = z.output<typeof saveBudgetsSchema>;
 
-export const saveExpenseSchema = z.object({ id: id.optional(), form: expenseFormSchema });
+export const saveExpenseSchema = z.object({
+  id: id.optional(),
+  /** The card a new expense is added from. */
+  taskId: id.optional(),
+  form: expenseFormSchema,
+});
 export const setBoughtSchema = z.object({ id, bought: z.boolean() });
 export const expenseIdSchema = id;
 export const savePaymentSchema = z.object({
@@ -171,6 +176,9 @@ export type ExpensePayment = {
   paidBy: Payer;
   reference: string | null;
 };
+
+/** The card on the board that something belongs to. */
+export type CardLink = { id: string; title: string };
 
 type SavedExpense = {
   id: string;
@@ -190,6 +198,7 @@ type SavedExpense = {
   calculationId: string | null;
   /** Null when the whole calculation became this one expense. */
   calculationLineId: string | null;
+  card: CardLink | null;
 };
 
 export type Expense = SavedExpense & {

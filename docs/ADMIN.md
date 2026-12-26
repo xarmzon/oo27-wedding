@@ -69,6 +69,10 @@ Only for the admin, like Money.
 - Tapping a card opens it, with its steps to tick. The open card, the filters and the column a phone shows are in the address.
 - **Notes:** free text, with the first line as its heading. Pin, search, and “Make it a card”, which takes the place of the note.
 - The dashboard lists the cards that are overdue or due in the next 7 days.
+- **Money on a card:** “Add expense” in a card’s menu opens the expense form with its name, whose it is and its date filled in. An open card also takes a new calculation, or one of either that exists already. It shows what is planned, paid and still to pay, and each expense there has the same menu as on the Money page, with “Take off this card” added. What a card’s calculation becomes stays on the card.
+- The Money and Calculations pages say which card something is on, and an expense’s menu opens it.
+- Moving a card to Done with something still to pay asks first. In the card’s own form, the Column box says how much is left.
+- **Analysis:** what is paid of what is planned in each column, with what waits in Blocked, estimates against real prices, and money by month.
 
 ### 4. Moderation `/admin/moderation`
 Tabs with counts: **Wishes** · **Songs** · **Leaderboard** · **Guest photos** (hidden until uploads open).

@@ -8,6 +8,7 @@ import {
 } from '@oo27/core/board';
 import { expenseSides, type TaskStatus, taskPriorities } from '@oo27/core/enums';
 import { optionsOf } from '@oo27/core/expenses';
+import { formatNaira } from '@oo27/core/money';
 import { Button } from '@oo27/ui/components/button';
 import { useAppForm } from '@oo27/ui/hooks/use-app-form';
 import { PlusIcon, XIcon } from 'lucide-react';
@@ -49,12 +50,14 @@ type Props = {
   task?: Task;
   /** The column a new card starts in. */
   status?: TaskStatus;
+  /** What is still to pay on the card. */
+  owedKobo?: number;
   /** The note a new card is made from. */
   note?: { id: string } & Pick<Values, 'title' | 'details'>;
   close: () => void;
 };
 
-export function TaskForm({ task, status = 'todo', note, close }: Props) {
+export function TaskForm({ task, status = 'todo', owedKobo = 0, note, close }: Props) {
   const { save } = useBoardMutations();
   const steps = useRef<HTMLFieldSetElement>(null);
   const [opened] = useState(() => {
@@ -129,7 +132,16 @@ export function TaskForm({ task, status = 'todo', note, close }: Props) {
         </form.AppField>
         <form.AppField name="status">
           {(field) => (
-            <field.SelectField label="Column" required options={optionsOf(statusLabels)} />
+            <field.SelectField
+              label="Column"
+              required
+              options={optionsOf(statusLabels)}
+              description={
+                field.state.value === 'done' && owedKobo > 0
+                  ? `${formatNaira(owedKobo)} is still to pay on this card.`
+                  : undefined
+              }
+            />
           )}
         </form.AppField>
         <form.Subscribe selector={({ values }) => values.status === 'blocked'}>

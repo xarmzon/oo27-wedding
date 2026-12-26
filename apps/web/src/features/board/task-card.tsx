@@ -1,10 +1,12 @@
 import { doerText, type Task } from '@oo27/core/board';
+import type { CardMoney } from '@oo27/core/board-money';
 import { sideLabels } from '@oo27/core/expenses';
+import { formatNaira } from '@oo27/core/money';
 import { formatDay } from '@oo27/core/time';
 import { Badge } from '@oo27/ui/components/badge';
 import { cn } from '@oo27/ui/lib/utils';
 import { Link } from '@tanstack/react-router';
-import { ListChecksIcon, UserIcon } from 'lucide-react';
+import { ListChecksIcon, UserIcon, WalletIcon } from 'lucide-react';
 import type { ReactNode } from 'react';
 import type { OpenDialog } from './board-dialogs.tsx';
 import { DueText } from './due-text.tsx';
@@ -12,6 +14,7 @@ import { type MoveTask, TaskMenu } from './task-menu.tsx';
 
 type Props = {
   task: Task;
+  money: Pick<CardMoney, 'plannedKobo' | 'owedKobo'>;
   move: MoveTask;
   open: OpenDialog;
   isDragged: boolean;
@@ -20,7 +23,7 @@ type Props = {
 
 export const cardId = (id: string) => `card-${id}`;
 
-export function TaskCard({ task, move, open, isDragged, onDrag }: Props) {
+export function TaskCard({ task, money, move, open, isDragged, onDrag }: Props) {
   const { id, title, side, priority, checklist, waitingFor, doneAt } = task;
   const doer = doerText(task);
   const steps = checklist.filter(({ done }) => done).length;
@@ -68,6 +71,11 @@ export function TaskCard({ task, move, open, isDragged, onDrag }: Props) {
         {checklist.length > 0 && (
           <Fact icon={<ListChecksIcon aria-hidden />}>
             {steps} of {checklist.length} done
+          </Fact>
+        )}
+        {money.plannedKobo > 0 && (
+          <Fact icon={<WalletIcon aria-hidden />}>
+            {money.owedKobo > 0 ? `${formatNaira(money.owedKobo)} to pay` : 'All paid'}
           </Fact>
         )}
         {doer && <Fact icon={<UserIcon aria-hidden />}>{doer}</Fact>}

@@ -42,6 +42,7 @@ function expense(values: Partial<Expense> & { paid?: [number, string?][] } = {})
       estimateKobo: null,
       calculationId: null,
       calculationLineId: null,
+      card: null,
       createdAt: '2027-01-01T00:00:00.000Z',
       ...rest,
     },

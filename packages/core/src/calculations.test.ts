@@ -25,6 +25,7 @@ const food: Calculation = {
   lines: [line('rice', 'Rice', 1, 4_000, true), line('cooks', 'Cooks', 5, 20_000)],
   adjustBps: 0,
   note: null,
+  card: null,
 };
 const link = (calculationLineId: string | null, calculationId = 'food') => ({
   calculationId,

@@ -6,7 +6,7 @@ import {
   expenseCategories,
   expenseSides,
 } from './enums.ts';
-import { type Expense, MOST_NAIRA, shortText, sum } from './expenses.ts';
+import { type CardLink, type Expense, MOST_NAIRA, shortText, sum } from './expenses.ts';
 import { numberText } from './numbers.ts';
 
 const id = z.ulid();
@@ -66,7 +66,12 @@ export const calculationFormSchema = z
 export type CalculationForm = z.input<typeof calculationFormSchema>;
 export type CalculationValues = z.output<typeof calculationFormSchema>;
 
-export const saveCalculationSchema = z.object({ id: id.optional(), form: calculationFormSchema });
+export const saveCalculationSchema = z.object({
+  id: id.optional(),
+  /** The card a new calculation is added from. */
+  taskId: id.optional(),
+  form: calculationFormSchema,
+});
 export const calculationIdSchema = id;
 /** Without `lineIds`, the whole calculation becomes one expense. */
 export const addToExpensesSchema = z.object({
@@ -93,6 +98,7 @@ export type Calculation = {
   /** In hundredths of a percent: 750 is 7.5% extra, and -1000 a 10% discount. */
   adjustBps: number;
   note: string | null;
+  card: CardLink | null;
 };
 
 type Sum = Pick<Calculation, 'guests' | 'lines' | 'adjustBps'>;
@@ -132,7 +138,7 @@ export function addedFrom(calculationId: string, expenses: readonly Link[]) {
 
 /** The expenses a calculation still can become. The extra or discount goes into each price. */
 export function expensesFrom(
-  calculation: Calculation,
+  calculation: Omit<Calculation, 'card'>,
   coming: number,
   expenses: readonly Link[],
   lineIds?: readonly string[],

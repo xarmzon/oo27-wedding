@@ -189,6 +189,9 @@ targets stay the same.
 | Dragging uses the browser’s own drag and drop, with no library | The menu covers phones and the keyboard, so a library would only add weight. |
 | “This week” is the next 7 days | On a Saturday, the rest of the calendar week would hide what is due on Monday. |
 | A note made into a card is deleted | The card holds every word of it, and two copies would drift apart. |
+| An expense or a calculation is on one card at most, and a card can hold many | The money of the columns then adds up without counting anything twice. |
+| A calculation on a card shows its total but isn’t in “planned” | It counts once it becomes an expense, as on the Money page. |
+| Deleting a card leaves its expenses and calculations where they are | The money is still owed. Undo puts them back on the card. |
 
 ## Open questions for the couple
 

@@ -17,15 +17,24 @@ import {
 } from '@oo27/ui/components/dropdown-menu';
 import { ArrowRightLeftIcon, PencilIcon } from 'lucide-react';
 import type { ReactNode } from 'react';
+import type { MoneyDialog } from '../money/money-dialogs.tsx';
+import type { Money } from '../money/queries.ts';
 import type { OpenDialog } from './board-dialogs.tsx';
 import { DueText } from './due-text.tsx';
 import { useBoardMutations } from './queries.ts';
 import { MoveItems, type MoveTask } from './task-menu.tsx';
+import { TaskMoney } from './task-money.tsx';
 
-type Props = { task: Task; move: MoveTask; open: OpenDialog };
+type Props = {
+  task: Task;
+  money: Money;
+  move: MoveTask;
+  open: OpenDialog;
+  openMoney: (dialog: MoneyDialog) => void;
+};
 
 /** The whole card, where steps are ticked without editing it. */
-export function TaskView({ task, move, open }: Props) {
+export function TaskView({ task, money, move, open, openMoney }: Props) {
   const { tick } = useBoardMutations();
   const { id, title, details, side, priority, status, waitingFor, checklist, dueOn } = task;
   const doer = doerText(task);
@@ -55,6 +64,7 @@ export function TaskView({ task, move, open }: Props) {
             <span className="capitalize">{priority}</span>
           </Fact>
         </dl>
+        <TaskMoney task={task} money={money} open={open} openMoney={openMoney} />
         {details && <p className="whitespace-pre-line break-words">{details}</p>}
         {checklist.length > 0 && (
           <section aria-labelledby="checklist" className="grid gap-1">

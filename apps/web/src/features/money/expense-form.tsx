@@ -1,3 +1,4 @@
+import type { Task } from '@oo27/core/board';
 import {
   type Expense,
   expenseFormSchema,
@@ -8,6 +9,7 @@ import { formatNaira } from '@oo27/core/money';
 import { formatNumberInput, parseNumber } from '@oo27/core/numbers';
 import { formatPhone } from '@oo27/core/phone';
 import { useAppForm } from '@oo27/ui/hooks/use-app-form';
+import { useState } from 'react';
 import { DrawerForm } from '../admin/drawer-form.tsx';
 import { BudgetsLeft } from './budgets-left.tsx';
 import { Estimate } from './expense-status.tsx';
@@ -41,15 +43,25 @@ const toForm = (expense: Expense): Values => ({
   note: expense.note ?? '',
 });
 
-type Props = { expense?: Expense; money: Money; close: () => void };
+type Props = {
+  expense?: Expense;
+  /** The card a new expense is added from. */
+  task?: Task;
+  money: Money;
+  close: () => void;
+};
 
-export function ExpenseForm({ expense, money, close }: Props) {
+export function ExpenseForm({ expense, task, money, close }: Props) {
   const { save } = useMoneyMutations();
+  const [opened] = useState(() => {
+    if (expense) return toForm(expense);
+    return task ? { ...empty, name: task.title, side: task.side, dueOn: task.dueOn ?? '' } : empty;
+  });
   const form = useAppForm({
-    defaultValues: expense ? toForm(expense) : empty,
+    defaultValues: opened,
     validators: { onChange: expenseFormSchema },
     onSubmit: async ({ value }) => {
-      await save.mutateAsync({ id: expense?.id, form: value });
+      await save.mutateAsync({ id: expense?.id, taskId: task?.id, form: value });
       close();
     },
   });
@@ -57,8 +69,9 @@ export function ExpenseForm({ expense, money, close }: Props) {
   return (
     <form.AppForm>
       <DrawerForm
-        draft={`expense:${expense?.id ?? 'new'}`}
+        draft={task ? `expense-on:${task.id}` : `expense:${expense?.id ?? 'new'}`}
         title={expense ? 'Edit expense' : 'Add expense'}
+        description={task && `It goes on the card “${task.title}”.`}
       >
         <form.AppField name="name">
           {(field) => <field.TextField label="What is it?" required />}
@@ -107,7 +120,7 @@ export function ExpenseForm({ expense, money, close }: Props) {
   );
 }
 
-function Outcome({ values, expense, money }: Omit<Props, 'close'> & { values: Values }) {
+function Outcome({ values, expense, money }: Omit<Props, 'close' | 'task'> & { values: Values }) {
   const totalKobo = expenseTotalKobo(parseNumber(values.qty), parseNumber(values.unitPrice));
   if (totalKobo === 0 || !Number.isSafeInteger(totalKobo)) return null;
   return (

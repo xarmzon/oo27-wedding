@@ -1,4 +1,5 @@
 import { type BoardSearch, columnsOf, doerLabels, type Task } from '@oo27/core/board';
+import { moneyOn } from '@oo27/core/board-money';
 import type { TaskStatus } from '@oo27/core/enums';
 import { optionsOf, sideLabels } from '@oo27/core/expenses';
 import { Button } from '@oo27/ui/components/button';
@@ -8,6 +9,7 @@ import { Choice } from '../admin/choice.tsx';
 import { ClearFilters } from '../admin/clear-filters.tsx';
 import { FilterButtons } from '../admin/filter-buttons.tsx';
 import { SearchBox } from '../admin/search-box.tsx';
+import type { Money } from '../money/queries.ts';
 import type { OpenDialog } from './board-dialogs.tsx';
 import { TaskCard } from './task-card.tsx';
 import { type MoveTask, statusIcons } from './task-menu.tsx';
@@ -15,6 +17,7 @@ import { type MoveTask, statusIcons } from './task-menu.tsx';
 type Search = Omit<BoardSearch, 'tab'>;
 type Props = {
   tasks: Task[];
+  money: Money;
   search: Search;
   onChange: (change: Partial<Search>) => void;
   move: MoveTask;
@@ -22,7 +25,7 @@ type Props = {
   isMobile: boolean;
 };
 
-export function BoardTab({ tasks, search, onChange, move, open, isMobile }: Props) {
+export function BoardTab({ tasks, money, search, onChange, move, open, isMobile }: Props) {
   const [text, setText] = useState(search.q ?? '');
   const [dragged, setDragged] = useState<string | null>(null);
   const [over, setOver] = useState<TaskStatus | null>(null);
@@ -116,6 +119,7 @@ export function BoardTab({ tasks, search, onChange, move, open, isMobile }: Prop
                 <li key={task.id}>
                   <TaskCard
                     task={task}
+                    money={moneyOn(task.id, money)}
                     move={move}
                     open={open}
                     isDragged={dragged === task.id}

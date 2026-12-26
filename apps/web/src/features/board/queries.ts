@@ -4,6 +4,7 @@ import type { TaskStatus } from '@oo27/core/enums';
 import { queryOptions, useMutation, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { isRefused } from '@/features/admin/is-refused.ts';
+import { planningKey } from '@/features/admin/planning-key.ts';
 import { saveFailed, useRemove, useSave } from '@/features/admin/use-save.ts';
 import { refreshQueries } from '@/lib/refresh.ts';
 import {
@@ -21,7 +22,7 @@ import {
 
 export type Board = Awaited<ReturnType<typeof getBoard>>;
 
-export const boardKeys = { all: ['admin', 'board'] as const };
+export const boardKeys = { all: [...planningKey, 'board'] as const };
 
 export const boardOptions = () =>
   queryOptions({
@@ -35,12 +36,12 @@ type Move = { task: Task; status: TaskStatus; waitingFor?: string };
 
 export function useBoardMutations() {
   const queryClient = useQueryClient();
-  const refresh = () => refreshQueries(queryClient, boardKeys.all);
+  const refresh = () => refreshQueries(queryClient, planningKey);
   /** Shows the change before it is saved. */
   const change = async (id: string, next: (task: Task) => Task) => {
     await queryClient.cancelQueries({ queryKey: boardKeys.all });
     queryClient.setQueryData<Board>(
-      boardKeys.all,
+      planningKey,
       (board) =>
         board && {
           ...board,
@@ -78,12 +79,12 @@ export function useBoardMutations() {
   return {
     move,
     save: useSave(
-      boardKeys.all,
+      planningKey,
       (data: Parameters<typeof saveTask>[0]['data']) => saveTask({ data }),
       'Card saved',
     ),
     remove: useRemove(
-      boardKeys.all,
+      planningKey,
       (id) => removeTask({ data: id }),
       (id) => restoreTask({ data: id }),
       'Card',
@@ -99,12 +100,12 @@ export function useBoardMutations() {
       onSettled: refresh,
     }),
     saveNote: useSave(
-      boardKeys.all,
+      planningKey,
       (data: Parameters<typeof saveNote>[0]['data']) => saveNote({ data }),
       'Note saved',
     ),
     removeNote: useRemove(
-      boardKeys.all,
+      planningKey,
       (id) => removeNote({ data: id }),
       (id) => restoreNote({ data: id }),
       'Note',
