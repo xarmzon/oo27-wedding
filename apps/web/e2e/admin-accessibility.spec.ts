@@ -5,6 +5,10 @@ async function findProblems(page: Page, path: string) {
   await page.goto(`/admin/${path}`);
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible({ timeout: 20_000 });
   await expect(page.locator('main [data-slot="skeleton"]')).toHaveCount(0, { timeout: 20_000 });
+  // A button that has just become usable is still fading in, and half-faded text has less contrast.
+  await page.waitForFunction(() =>
+    document.getAnimations().every((animation) => !(animation instanceof CSSTransition)),
+  );
   const { violations } = await new AxeBuilder({ page }).include('body').analyze();
   return violations.map(({ id, nodes }) => `${path || 'dashboard'}: ${id} ${nodes[0]?.html}`);
 }
